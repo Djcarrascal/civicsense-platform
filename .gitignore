@@ -1,0 +1,13 @@
+.env
+.DS_Store
+node_modules/
+target/
+dist/
+.angular/
+.venv/
+__pycache__/
+.pytest_cache/
+*.log
+models/
+.idea/
+.vscode/

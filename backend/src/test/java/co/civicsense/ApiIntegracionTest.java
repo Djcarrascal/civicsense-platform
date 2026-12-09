@@ -1,0 +1,273 @@
+package co.civicsense;
+
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** API completa contra PostGIS real y los datos procesados del repositorio. */
+@SpringBootTest(properties = {"civicsense.seguridad.clave=clave-solo-para-pruebas", "civicsense.seguridad.jwt-secreto=secreto-solo-para-pruebas-de-32-caracteres"})
+@AutoConfigureMockMvc
+class ApiIntegracionTest {
+    @ServiceConnection
+    static final PostgreSQLContainer BD = new PostgreSQLContainer(
+            DockerImageName.parse("imresamu/postgis:17-3.5-alpine").asCompatibleSubstituteFor("postgres"));
+    static HttpServer qvac;
+    static volatile int estadoQvac = 200;
+    static volatile String textoQvac = "";
+    static volatile String recibidoQvac = "";
+
+    static {
+        BD.start();
+        try {
+            qvac = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+            qvac.createContext("/consulta", x -> {
+                recibidoQvac = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                byte[] b = JsonMapper.builder().build().writeValueAsBytes(java.util.Map.of("texto", textoQvac, "modelo", "doble-de-prueba"));
+                x.getResponseHeaders().add("Content-Type", "application/json");
+                x.sendResponseHeaders(estadoQvac, b.length);
+                x.getResponseBody().write(b);
+                x.close();
+            });
+            qvac.start();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    @DynamicPropertySource
+    static void propiedades(DynamicPropertyRegistry r) {
+        r.add("civicsense.qvac.url", () -> "http://localhost:" + qvac.getAddress().getPort());
+    }
+
+    @AfterAll
+    static void apagar() { qvac.stop(0); }
+
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate db;
+    @Autowired JsonMapper json;
+    String token;
+
+    @BeforeEach
+    void entrar() throws Exception {
+        db.execute("TRUNCATE intervenciones, zonas RESTART IDENTITY");
+        token = leer(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"usuario\":\"funcionario\",\"clave\":\"clave-solo-para-pruebas\"}")).andExpect(status().isOk())).path("token").asString();
+    }
+
+    // ---------- acceso ----------
+    @Test
+    void elPublicoSoloVeAgregados() throws Exception {
+        for (String ruta : new String[] {"/api/inmuebles", "/api/inmuebles/CS-00001", "/api/plan", "/api/zonas", "/api/prioridades/inmuebles", "/api/calidad"}) {
+            mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/zonas").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk()).andExpect(header().string("X-Data-Source", "sintetico"))
+                .andExpect(jsonPath("$", hasSize(14))).andExpect(jsonPath("$[0].orden").value(1))
+                .andExpect(content().string(not(containsString("menores")))).andExpect(content().string(not(containsString("CS-0"))));
+    }
+
+    @Test
+    void rechazaCredencialesYTokensFalsos() throws Exception {
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"usuario\":\"funcionario\",\"clave\":\"otra\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/plan").header("Authorization", "Bearer a.b.c")).andExpect(status().isUnauthorized());
+    }
+
+    // ---------- datos y riesgo ----------
+    @Test
+    void cargaCompletaYCoherente() throws Exception {
+        assertEquals(910, contar("SELECT count(*) FROM inmuebles"));
+        assertEquals(1220, contar("SELECT count(*) FROM hogares"));
+        assertEquals(4560, contar("SELECT sum(personas) FROM hogares"));
+        assertEquals(0, contar("SELECT count(*) FROM inmuebles WHERE ST_X(geom) <> longitud OR ST_Y(geom) <> latitud"));
+        assertEquals(910, contar("SELECT count(DISTINCT id_inmueble) FROM evaluaciones_riesgo"));
+        assertTrue(contar("SELECT count(*) FROM evaluaciones_riesgo") > 910, "debe haber inmuebles con más de una amenaza");
+        // El nivel declarado coincide con el polígono que lo contiene (salvo redondeo de coordenadas).
+        assertTrue(contar("""
+                SELECT count(*) FROM inmuebles i WHERE nivel_amenaza <> coalesce((SELECT CASE WHEN bool_or(e.nivel_amenaza = 'alta') THEN 'alta' WHEN count(*) > 0 THEN 'media' END
+                FROM zonas_amenaza_elementos e WHERE e.id_zona = i.id_zona AND e.elemento = 'poligono' AND ST_Covers(e.geom, i.geom)), 'baja')""") <= 2);
+    }
+
+    @Test
+    void consolidaVariasAmenazasConElMaximo() throws Exception {
+        String id = db.queryForObject("SELECT id_inmueble FROM evaluaciones_riesgo GROUP BY 1 HAVING count(*) > 1 ORDER BY max(puntaje) - min(puntaje) DESC LIMIT 1", String.class);
+        int max = contar("SELECT max(puntaje) FROM evaluaciones_riesgo WHERE id_inmueble = '" + id + "'");
+        JsonNode f = leer(pedir(get("/api/inmuebles/" + id)).andExpect(status().isOk()));
+        assertEquals(max, f.path("principal").path("puntaje").asInt());
+        assertTrue(f.path("inmueble").path("evaluaciones").size() > 1);
+        double aportes = 0;
+        for (JsonNode a : f.path("principal").path("detalle").path("aportes")) aportes += a.asDouble();
+        assertEquals(max, aportes, 0.52);
+    }
+
+    @Test
+    void filtraYOrdenaInmuebles() throws Exception {
+        JsonNode p = leer(pedir(get("/api/prioridades/inmuebles?amenaza=deslizamiento&nivel=CRITICO&limite=1000")).andExpect(status().isOk()));
+        int anterior = 101;
+        for (JsonNode e : p.path("elementos")) {
+            assertEquals("CRITICO", e.path("nivel").asString());
+            assertTrue(e.path("puntaje").asInt() <= anterior);
+            anterior = e.path("puntaje").asInt();
+        }
+        assertEquals(p.path("total").asInt(), p.path("elementos").size());
+        pedir(get("/api/inmuebles?nivel=INVENTADO")).andExpect(status().isBadRequest());
+        pedir(get("/api/inmuebles/NO-EXISTE")).andExpect(status().isNotFound());
+        assertEquals(911, pedir(get("/api/prioridades/inmuebles.csv")).andReturn().getResponse().getContentAsString().lines().count());
+    }
+
+    @Test
+    void elPlanCubreCadaZonaYNoDuplicaElConsolidado() throws Exception {
+        JsonNode p = leer(pedir(get("/api/plan")).andExpect(status().isOk()));
+        assertEquals(910, p.path("consolidado").path("inmuebles").asInt());
+        assertEquals(4560, p.path("consolidado").path("personas").asInt());
+        assertEquals(14, p.path("zonas").size());
+        int suma = 0;
+        for (JsonNode z : p.path("zonas")) {
+            JsonNode r = z.path("zona").path("resumen");
+            suma += r.path("inmuebles").asInt();
+            assertTrue(r.path("medidaPrincipal").isString() && r.path("reglaPrincipal").isString());
+            assertTrue(r.path("meta").path("criticosDespues").asInt() <= r.path("meta").path("criticosAntes").asInt());
+        }
+        assertTrue(suma > 910, "las zonas se solapan, así que sumarlas debe dar más que el consolidado");
+        pedir(get("/api/plan/ZI-01/escenarios")).andExpect(status().isOk()).andExpect(jsonPath("$.escenarios", hasSize(3)));
+        pedir(get("/api/plan/ZX-99")).andExpect(status().isNotFound());
+    }
+
+    // ---------- casos espaciales ----------
+    @Test
+    void incluyeElInmuebleSobreElBordeYExcluyeElDeAfuera() throws Exception {
+        double[] p = punto("CS-00001");
+        double d = 0.00005;
+        // El vértice oeste del rectángulo pasa exactamente por la longitud del inmueble.
+        assertTrue(ids(rect(p[0], p[1] - d, p[0] + d, p[1] + d)).contains("CS-00001"), "borde");
+        assertTrue(ids(rect(p[0] - d, p[1] - d, p[0] + d, p[1] + d)).contains("CS-00001"), "dentro");
+        assertFalse(ids(rect(p[0] + d / 10, p[1] - d, p[0] + d, p[1] + d)).contains("CS-00001"), "fuera");
+    }
+
+    @Test
+    void zonaSinInmuebles() throws Exception {
+        analizar(rect(-74.9490, 11.0900, -74.9480, 11.0910)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.resumen.inmuebles").value(0)).andExpect(jsonPath("$.resumen.medidaPrincipal").value(nullValue()))
+                .andExpect(jsonPath("$.amenazas", hasSize(0))).andExpect(jsonPath("$.areaHa", closeTo(1.21, 0.05)));
+    }
+
+    @Test
+    void consolidarZonasSuperpuestasNoCuentaDosVeces() throws Exception {
+        long a = crear("A", rect(-74.8450, 10.9500, -74.8380, 10.9620)), b = crear("B", rect(-74.8420, 10.9500, -74.8350, 10.9620));
+        int na = resumen(a), nb = resumen(b);
+        int union = leer(pedir(post("/api/zonas/consolidado").contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[" + a + "," + b + "]}"))
+                .andExpect(status().isOk())).path("inmuebles").asInt();
+        assertTrue(na > 0 && nb > 0 && union < na + nb && union >= Math.max(na, nb));
+        assertEquals(contar("SELECT count(*) FROM inmuebles WHERE longitud BETWEEN -74.8450 AND -74.8350 AND latitud BETWEEN 10.95 AND 10.962"), union);
+        pedir(get("/api/zonas/" + a + "/resumen")).andExpect(jsonPath("$.amenazas[*].tipoAmenaza", hasItems("deslizamiento", "incendio_forestal")));
+        pedir(get("/api/zonas/prioridades")).andExpect(jsonPath("$", hasSize(2))).andExpect(jsonPath("$[0].orden").value(1));
+    }
+
+    @Test
+    void rechazaGeometriasInvalidasSinGuardar() throws Exception {
+        String cruzado = "{\"type\":\"Polygon\",\"coordinates\":[[[-74.8,10.95],[-74.79,10.96],[-74.79,10.95],[-74.8,10.96],[-74.8,10.95]]]}";
+        pedir(post("/api/zonas").contentType(MediaType.APPLICATION_JSON).content(zona("X", "INTERVENCION", cruzado)))
+                .andExpect(status().is(422)).andExpect(jsonPath("$.codigo").value("poligono_autointersectado"));
+        assertEquals(0, contar("SELECT count(*) FROM zonas"));
+    }
+
+    // ---------- ciclo de zonas e intervenciones ----------
+    @Test
+    void cicloDeVidaDeUnaZona() throws Exception {
+        long id = crear("Frente Loma Seca", rect(-74.8450, 10.9500, -74.8380, 10.9620));
+        pedir(put("/api/zonas/" + id).contentType(MediaType.APPLICATION_JSON).content(zona("Renombrada", "SEGUIMIENTO", rect(-74.8440, 10.9500, -74.8380, 10.9620))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.properties.nombre").value("Renombrada"));
+        pedir(post("/api/intervenciones").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"zonaId\":" + id + ",\"medida\":\"MITIGAR\",\"justificacion\":\"Alta proporción de riesgo\",\"prioridad\":\"ALTA\",\"costoEstimadoCop\":1000}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.estado").value("PROPUESTA")).andExpect(jsonPath("$.creadoPor").value("funcionario"));
+        pedir(patch("/api/intervenciones/1").contentType(MediaType.APPLICATION_JSON).content("{\"estado\":\"APROBADA\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("APROBADA"));
+        pedir(delete("/api/zonas/" + id)).andExpect(status().isNoContent());
+        pedir(get("/api/zonas")).andExpect(jsonPath("$.features", hasSize(0)));
+        assertEquals(1, contar("SELECT count(*) FROM zonas WHERE estado = 'ARCHIVADA'"));
+        pedir(put("/api/zonas/" + id).contentType(MediaType.APPLICATION_JSON).content(zona("Y", "SEGUIMIENTO", rect(-74.8440, 10.9500, -74.8380, 10.9620))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void validaLasEntradas() throws Exception {
+        String g = rect(-74.8450, 10.9500, -74.8380, 10.9620);
+        pedir(post("/api/zonas").contentType(MediaType.APPLICATION_JSON).content(zona("", "INTERVENCION", g))).andExpect(status().isBadRequest());
+        pedir(post("/api/zonas").contentType(MediaType.APPLICATION_JSON).content(zona("Sin amenaza", "AMENAZA", g))).andExpect(status().isBadRequest());
+        pedir(post("/api/zonas").contentType(MediaType.APPLICATION_JSON).content("{")).andExpect(status().isBadRequest());
+        pedir(post("/api/intervenciones").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"medida\":\"MITIGAR\",\"justificacion\":\"x\",\"prioridad\":\"ALTA\"}")).andExpect(status().isBadRequest());
+    }
+
+    // ---------- QVAC (doble HTTP: aquí se prueba el contrato, no la inferencia) ----------
+    @Test
+    void marcaElOrigenDeCadaRespuesta() throws Exception {
+        estadoQvac = 200;
+        textoQvac = "La zona es prioritaria por su nivel de amenaza.";
+        preguntar("¿Por qué es prioritaria?").andExpect(jsonPath("$.origen").value("QVAC")).andExpect(jsonPath("$.modelo").value("doble-de-prueba"));
+        assertFalse(recibidoQvac.contains("CS-0") || recibidoQvac.contains("HS-"), "el modelo no recibe identificadores");
+
+        textoQvac = "Hay 987654 inmuebles críticos.";
+        preguntar("¿Cuántos inmuebles críticos existen?").andExpect(jsonPath("$.origen").value("RESPALDO_DETERMINISTA"))
+                .andExpect(jsonPath("$.motivo", containsString("987654"))).andExpect(jsonPath("$.texto", containsString("riesgo crítico")));
+
+        estadoQvac = 503;
+        preguntar("¿Qué medidas se recomiendan?").andExpect(jsonPath("$.origen").value("RESPALDO_DETERMINISTA"))
+                .andExpect(jsonPath("$.motivo", containsString("no disponible"))).andExpect(jsonPath("$.modelo").value(nullValue()));
+    }
+
+    @Test
+    void complementarios() throws Exception {
+        pedir(get("/api/calidad")).andExpect(jsonPath("$.validaciones.*", everyItem(is(true))));
+        pedir(get("/api/eventos")).andExpect(jsonPath("$.features", hasSize(140)));
+        pedir(get("/api/lluvia/simulacion")).andExpect(jsonPath("$", hasSize(12)));
+        mvc.perform(get("/api/amenazas")).andExpect(jsonPath("$.features", hasSize(35)));
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
+    }
+
+    // ---------- utilidades ----------
+    private ResultActions preguntar(String q) throws Exception {
+        return pedir(post("/api/qvac/consulta").contentType(MediaType.APPLICATION_JSON).content("{\"idZonaAmenaza\":\"ZD-01\",\"pregunta\":\"" + q + "\"}")).andExpect(status().isOk());
+    }
+    private ResultActions pedir(MockHttpServletRequestBuilder r) throws Exception { return mvc.perform(r.header("Authorization", "Bearer " + token)); }
+    private JsonNode leer(ResultActions r) throws Exception { return json.readTree(r.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8)); }
+    private int contar(String sql) { return db.queryForObject(sql, Integer.class); }
+    private double[] punto(String id) { return db.queryForObject("SELECT longitud, latitud FROM inmuebles WHERE id_inmueble = ?", (rs, n) -> new double[] {rs.getDouble(1), rs.getDouble(2)}, id); }
+    private ResultActions analizar(String g) throws Exception { return pedir(post("/api/zonas/analizar").contentType(MediaType.APPLICATION_JSON).content("{\"geometria\":" + g + "}")); }
+    private int resumen(long id) throws Exception { return leer(pedir(get("/api/zonas/" + id + "/resumen"))).path("resumen").path("inmuebles").asInt(); }
+    private long crear(String nombre, String g) throws Exception {
+        return leer(pedir(post("/api/zonas").contentType(MediaType.APPLICATION_JSON).content(zona(nombre, "INTERVENCION", g))).andExpect(status().isCreated())).path("id").asLong();
+    }
+    private String ids(String g) throws Exception {
+        long id = crear("tmp", g);
+        return pedir(get("/api/zonas/" + id + "/inmuebles")).andReturn().getResponse().getContentAsString();
+    }
+    private static String zona(String n, String tipo, String g) { return "{\"nombre\":\"" + n + "\",\"tipo\":\"" + tipo + "\",\"geometria\":" + g + "}"; }
+    private static String rect(double x1, double y1, double x2, double y2) {
+        return String.format(Locale.ROOT, "{\"type\":\"Polygon\",\"coordinates\":[[[%1$.8f,%2$.8f],[%3$.8f,%2$.8f],[%3$.8f,%4$.8f],[%1$.8f,%4$.8f],[%1$.8f,%2$.8f]]]}", x1, y1, x2, y2);
+    }
+}

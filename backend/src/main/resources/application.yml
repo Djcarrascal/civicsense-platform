@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8090}
+spring:
+  application.name: civicsense
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/civicsense}
+    username: ${DB_USER:civicsense}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: none
+  servlet.multipart.max-request-size: 2MB
+management.endpoints.web.exposure.include: health
+civicsense:
+  datos-dir: ${DATOS_DIR:../data-pipeline/data/processed}
+  cors-origenes: ${CORS_ORIGENES:http://localhost:4200}
+  riesgo.pesos:
+    amenaza: 0.40
+    vulnerabilidad-fisica: 0.30
+    vulnerabilidad-social: 0.20
+    exposicion: 0.10
+  seguridad:
+    # Sin valor por defecto para las credenciales: el arranque falla si faltan.
+    usuario: ${FUNCIONARIO_USER:funcionario}
+    clave: ${FUNCIONARIO_PASSWORD}
+    jwt-secreto: ${JWT_SECRET}
+    vigencia: 8h
+  qvac:
+    url: ${QVAC_URL:http://localhost:11500}
+    espera: ${QVAC_ESPERA:90s}

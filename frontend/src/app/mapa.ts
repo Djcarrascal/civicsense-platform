@@ -1,0 +1,209 @@
+import { AfterViewInit, Component, effect, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import L from 'leaflet';
+import '@geoman-io/leaflet-geoman-free';
+import { Estado } from './estado';
+import { COLOR_AMENAZA, COLOR_NIVEL, NIVELES, num, Poligono, PropAmenaza, texto, Zona } from './modelos';
+
+const CENTRO: L.LatLngTuple = [10.972, -74.815];
+const TINTA = '#1b2130';
+const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
+
+@Component({
+  selector: 'app-mapa',
+  template: `
+    <div #lienzo class="lienzo" role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
+    <div class="leyenda" aria-label="Leyenda">
+      @if (e.sesion.actual()) {
+        <strong>Riesgo del inmueble</strong>
+        <ul>
+          @for (n of niveles; track n) {
+            <li><span class="punto" [class]="n" aria-hidden="true">{{ t(n)[0] }}</span>{{ t(n) }} <small>{{ rango[n] }}</small></li>
+          }
+        </ul>
+      }
+      <strong>Amenaza</strong>
+      <ul>
+        <li><i style="border-color:#1f5fbf"></i>Inundación</li>
+        <li><i style="border-color:#7a4a21"></i>Deslizamiento</li>
+        <li><i style="border-color:#a02c86"></i>Incendio</li>
+      </ul>
+    </div>
+    @if (sinMapaBase()) { <p class="sin-base">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
+  styles: `
+    :host { position: relative; display: block; min-height: 0 }
+    .lienzo { position: absolute; inset: 0; background: #e9ecef; z-index: 0 }
+    .leyenda { position: absolute; left: 12px; bottom: 12px; z-index: 1; background: var(--papel); border: 1px solid var(--linea); border-radius: 6px; padding: 10px 12px; font-size: 13px }
+    ul { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 3px }
+    ul:last-child { margin-bottom: 0 }
+    li { display: flex; align-items: center; gap: 7px }
+    small { color: var(--tenue); margin-left: auto; padding-left: 10px }
+    i { width: 18px; height: 11px; border: 2px solid; border-radius: 2px }
+    .sin-base { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1; margin: 0; padding: 8px 12px; background: var(--tinta); color: #fff; border-radius: 6px; font-size: 14px }
+    @media (max-width: 700px) { .leyenda { display: none } }`,
+})
+export class Mapa implements AfterViewInit, OnDestroy {
+  readonly e = inject(Estado);
+  readonly niveles = NIVELES;
+  readonly t = texto;
+  readonly rango = { CRITICO: '75–100', ALTO: '50–74', MEDIO: '25–49', BAJO: '0–24' };
+  readonly sinMapaBase = signal(false);
+  private lienzo = viewChild.required<ElementRef<HTMLDivElement>>('lienzo');
+  private mapa = signal<L.Map | null>(null);
+  /** Puntos más pequeños al alejarse, para que no tapen las zonas. */
+  private escala = signal(0.6);
+  private tamano?: ResizeObserver;
+  private editada?: Poligono;
+  private capas = {
+    amenazas: L.featureGroup(), zonas: L.featureGroup(), inmuebles: L.featureGroup(), eventos: L.featureGroup(), borrador: L.featureGroup(), foco: L.featureGroup(),
+  };
+
+  constructor() {
+    const pintar = (f: (m: L.Map) => void) => effect(() => { const m = this.mapa(); if (m) f(m); });
+    pintar(() => this.pintarAmenazas());
+    pintar(() => this.pintarZonas());
+    pintar(() => this.pintarInmuebles());
+    pintar(() => this.pintarEventos());
+    pintar((m) => this.pintarBorrador(m));
+    pintar((m) => this.enfocar(m));
+    pintar((m) => {
+      const c = this.e.capas();
+      for (const k of ['amenazas', 'zonas', 'inmuebles', 'eventos'] as const) {
+        if (c[k]) this.capas[k].addTo(m); else this.capas[k].remove();
+      }
+    });
+    pintar((m) => {
+      if (this.e.dibujando()) m.pm.enableDraw('Polygon', { snappable: false, allowSelfIntersection: false, pathOptions: { color: TINTA }, templineStyle: { color: TINTA }, hintlineStyle: { color: TINTA, dashArray: '5 5' } });
+      else m.pm.disableDraw();
+    });
+  }
+
+  ngAfterViewInit() {
+    const m = L.map(this.lienzo().nativeElement, { center: CENTRO, zoom: 13, minZoom: 11, zoomControl: false, preferCanvas: false });
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
+    L.control.scale({ imperial: false, position: 'bottomright' }).addTo(m);
+    // Teselas públicas de OSM: aptas para la demostración; en producción usar un servicio propio o contratado.
+    const base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, className: 'base', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(m);
+    base.on('tileerror', () => this.sinMapaBase.set(true)).on('tileload', () => this.sinMapaBase.set(false));
+    // Orden de pintado: amenazas, zonas, puntos. El lienzo de puntos deja pasar clics donde no hay ninguno.
+    for (const [nombre, z] of [['amenazas', 410], ['zonas', 420], ['puntos', 430], ['borrador', 440]] as const) m.createPane(nombre).style.zIndex = String(z);
+    m.pm.setLang('es');
+    m.on('zoomend', () => this.escala.set(m.getZoom() >= 15 ? 1 : m.getZoom() >= 14 ? 0.8 : 0.6));
+    m.on('pm:create', ({ layer }) => {
+      const geometria = (layer as L.Polygon).toGeoJSON().geometry as Poligono;
+      layer.remove();
+      this.e.proponer({ geometria, nombre: '', fuente: null, editando: null });
+    });
+    this.capas.borrador.addTo(m);
+    this.capas.foco.addTo(m);
+    this.tamano = new ResizeObserver(() => m.invalidateSize());
+    this.tamano.observe(this.lienzo().nativeElement);
+    this.mapa.set(m);
+  }
+
+  ngOnDestroy() {
+    this.tamano?.disconnect();
+    this.mapa()?.remove();
+  }
+
+  private pintarAmenazas() {
+    const g = this.capas.amenazas.clearLayers();
+    const fc = this.e.amenazas();
+    if (!fc) return;
+    L.geoJSON(fc, {
+      pane: 'amenazas',
+      style: (f) => {
+        const p = f!.properties as PropAmenaza;
+        const color = COLOR_AMENAZA[p.tipoAmenaza];
+        return p.elemento === 'cauce' ? { color, weight: 3, opacity: 0.9 }
+          : { color, weight: p.nivelAmenaza === 'alta' ? 1.5 : 1, opacity: 0.8, fillOpacity: p.nivelAmenaza === 'alta' ? 0.2 : 0.09 };
+      },
+      onEachFeature: (f, capa) => {
+        const p = f.properties as PropAmenaza;
+        capa.bindTooltip(this.rotulo(p.nombre, `${texto(p.tipoAmenaza)}${p.nivelAmenaza ? ` · amenaza ${p.nivelAmenaza}` : ' · cauce'}`), { sticky: true });
+        capa.on('click', () => this.e.elegir({ tipo: 'amenaza', id: p.idZona }));
+      },
+    }).addTo(g);
+  }
+
+  private pintarZonas() {
+    const g = this.capas.zonas.clearLayers();
+    const editando = this.e.borrador()?.editando?.id;
+    for (const z of this.e.zonas()) {
+      if (z.id === editando) continue;
+      L.geoJSON(z, { pane: 'zonas', style: { color: TINTA, weight: 2.5, dashArray: z.properties.tipo === 'SEGUIMIENTO' ? '2 6' : '9 5', fillColor: TINTA, fillOpacity: 0.05 } })
+        .bindTooltip(this.rotulo(z.properties.nombre, `Zona de ${texto(z.properties.tipo).toLowerCase()}`), { sticky: true })
+        .on('click', () => this.e.elegir({ tipo: 'zona', id: z.id })).addTo(g);
+    }
+  }
+
+  private pintarInmuebles() {
+    const g = this.capas.inmuebles.clearLayers();
+    // Los críticos se pintan al final para que queden encima.
+    const k = this.escala();
+    const orden = [...this.e.visibles()].sort((a, b) => a.properties.puntaje - b.properties.puntaje);
+    for (const i of orden) {
+      const p = i.properties;
+      const critico = p.nivel === 'CRITICO';
+      const [lon, lat] = i.geometry.coordinates;
+      L.circleMarker([lat, lon], { pane: 'puntos', radius: RADIO[p.nivel] * k, color: critico ? TINTA : '#fff', weight: (critico ? 1.8 : 1) * k, fillColor: COLOR_NIVEL[p.nivel], fillOpacity: 0.95 })
+        .bindTooltip(this.rotulo(`${texto(p.nivel)} · ${p.puntaje} de 100`, `${p.barrio} · ${num(p.personas)} personas`))
+        .on('click', () => this.e.elegir({ tipo: 'inmueble', id: String(i.id) })).addTo(g);
+    }
+  }
+
+  private pintarEventos() {
+    const g = this.capas.eventos.clearLayers();
+    for (const f of this.e.eventos()?.features ?? []) {
+      const [lon, lat] = f.geometry.coordinates;
+      L.marker([lat, lon], { pane: 'puntos', icon: L.divIcon({ className: 'evento', iconSize: [12, 12] }), keyboard: false })
+        .bindTooltip(this.rotulo(`${texto(f.properties.tipoAmenaza)}, ${f.properties.fecha}`, `${f.properties.viviendasAfectadas} viviendas afectadas`)).addTo(g);
+    }
+  }
+
+  private pintarBorrador(m: L.Map) {
+    const b = this.e.borrador();
+    if (b && b.geometria === this.editada) return; // el cambio viene del propio arrastre: no reconstruir la capa
+    const g = this.capas.borrador.clearLayers();
+    if (!b) return;
+    const capa = L.geoJSON(b.geometria, { pane: 'borrador', style: { color: '#1d4ed8', weight: 3, fillOpacity: 0.12 } }).addTo(g);
+    capa.eachLayer((l) => {
+      const pol = l as L.Polygon;
+      pol.pm.enable({ allowSelfIntersection: true, snappable: false });
+      pol.on('pm:edit', () => {
+        const geometria = (this.editada = pol.toGeoJSON().geometry as Poligono);
+        this.e.borrador.update((x) => x && { ...x, geometria });
+      });
+    });
+    if (!m.getBounds().contains(capa.getBounds())) m.fitBounds(capa.getBounds(), { padding: [60, 60] });
+  }
+
+  private enfocar(m: L.Map) {
+    const g = this.capas.foco.clearLayers();
+    const s = this.e.seleccion();
+    if (!s || s.tipo === 'borrador') return;
+    let limites: L.LatLngBounds | undefined;
+    const halo: L.PathOptions = { color: '#1d4ed8', weight: 4, fill: false, interactive: false };
+    if (s.tipo === 'inmueble') {
+      const i = this.e.inmuebles().find((x) => x.id === s.id);
+      if (!i) return;
+      const [lon, lat] = i.geometry.coordinates;
+      L.circleMarker([lat, lon], { ...halo, radius: 13 }).addTo(g);
+      limites = L.latLng(lat, lon).toBounds(500);
+    } else {
+      const geo = s.tipo === 'zona' ? this.e.zonas().find((z: Zona) => z.id === s.id)
+        : this.e.amenazas()?.features.find((f) => f.properties.idZona === s.id && f.properties.nivelAmenaza === 'media');
+      if (!geo) return;
+      limites = L.geoJSON(geo, { style: halo, interactive: false }).addTo(g).getBounds();
+    }
+    if (!m.getBounds().contains(limites) || m.getZoom() < 14) m.flyToBounds(limites, { padding: [50, 50], maxZoom: 17, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6 });
+  }
+
+  /** Nodos de texto, nunca HTML: los nombres los escriben personas. */
+  private rotulo(titulo: string, detalle: string) {
+    const d = document.createElement('div');
+    d.append(Object.assign(document.createElement('strong'), { textContent: titulo }), document.createElement('br'), detalle);
+    return d;
+  }
+}

@@ -1,0 +1,201 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import type { FeatureCollection, Point } from 'geojson';
+import { firstValueFrom, Observable } from 'rxjs';
+import {
+  Amenazas, Analisis, DatosZona, Escenarios, EstadoIa, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PropEvento,
+  PuestoZona, Resumen, RespuestaIa, TipoAmenaza, Zona, ZonaPublica,
+} from './modelos';
+import { DatosSesion, Sesion } from './sesion';
+
+export type Seleccion = { tipo: 'inmueble'; id: string } | { tipo: 'amenaza'; id: string } | { tipo: 'zona'; id: number } | { tipo: 'borrador' };
+export interface Borrador { geometria: Poligono; nombre: string; fuente: string | null; editando: Zona | null }
+export type Vista = 'plan' | 'inmuebles' | 'intervenciones' | 'calidad';
+export interface Filtros { texto: string; localidad: string; barrio: string; zona: string; amenaza: TipoAmenaza | ''; niveles: Record<Nivel, boolean> }
+export type Capa = 'inmuebles' | 'amenazas' | 'zonas' | 'eventos';
+
+export const SIN_FILTROS: Filtros = { texto: '', localidad: '', barrio: '', zona: '', amenaza: '', niveles: { CRITICO: true, ALTO: true, MEDIO: true, BAJO: true } };
+
+export function filtrar(inmuebles: Inmueble[], f: Filtros): Inmueble[] {
+  const q = f.texto.trim().toLowerCase();
+  return inmuebles.filter(({ id, properties: p }) =>
+    f.niveles[p.nivel] && (!f.localidad || p.localidad === f.localidad) && (!f.barrio || p.barrio === f.barrio)
+    && (!f.zona || p.zonas.includes(f.zona)) && (!f.amenaza || p.amenazas.includes(f.amenaza))
+    && (!q || String(id).toLowerCase().includes(q) || p.barrio.toLowerCase().includes(q)));
+}
+
+@Injectable({ providedIn: 'root' })
+export class Estado {
+  private http = inject(HttpClient);
+  readonly sesion = inject(Sesion);
+
+  readonly amenazas = signal<Amenazas | null>(null);
+  readonly publicas = signal<ZonaPublica[]>([]);
+  readonly origenDatos = signal<string | null>(null);
+  readonly inmuebles = signal<Inmueble[]>([]);
+  readonly eventos = signal<FeatureCollection<Point, PropEvento> | null>(null);
+  readonly plan = signal<Plan | null>(null);
+  readonly zonas = signal<Zona[]>([]);
+  readonly prioridadZonas = signal<PuestoZona[]>([]);
+  readonly intervenciones = signal<Intervencion[]>([]);
+  readonly ia = signal<EstadoIa | null>(null);
+
+  readonly filtros = signal<Filtros>(SIN_FILTROS);
+  readonly visibles = computed(() => filtrar(this.inmuebles(), this.filtros()));
+  readonly capas = signal<Record<Capa, boolean>>({ inmuebles: true, amenazas: true, zonas: true, eventos: false });
+  readonly vista = signal<Vista | null>(null);
+  readonly seleccion = signal<Seleccion | null>(null);
+  readonly borrador = signal<Borrador | null>(null);
+  readonly dibujando = signal(false);
+  readonly cargando = signal(true);
+  readonly aviso = signal<{ texto: string; error: boolean } | null>(null);
+  private relojAviso?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    void this.cargarPublico();
+    effect(() => {
+      const s = this.sesion.actual();
+      untracked(() => void (s ? this.cargarFuncionario() : this.limpiar()));
+    });
+  }
+
+  // ---------- carga ----------
+  async cargarPublico() {
+    try {
+      const [estado, amenazas, publicas] = await Promise.all([
+        this.get<{ origenDatos: string }>('/api/estado'), this.get<Amenazas>('/api/amenazas'), this.get<ZonaPublica[]>('/api/publico/zonas')]);
+      this.origenDatos.set(estado.origenDatos);
+      this.amenazas.set(amenazas);
+      this.publicas.set(publicas);
+    } catch (e) {
+      this.fallo(e);
+    } finally {
+      if (!this.sesion.actual()) this.cargando.set(false);
+    }
+  }
+
+  private async cargarFuncionario() {
+    this.cargando.set(true);
+    try {
+      const [inmuebles, plan, eventos] = await Promise.all([
+        this.get<{ features: Inmueble[] }>('/api/inmuebles'), this.get<Plan>('/api/plan'),
+        this.get<FeatureCollection<Point, PropEvento>>('/api/eventos'), this.refrescarZonas(), this.refrescarIntervenciones()]);
+      this.inmuebles.set(inmuebles.features);
+      this.plan.set(plan);
+      this.eventos.set(eventos);
+    } catch (e) {
+      this.fallo(e);
+    } finally {
+      this.cargando.set(false);
+    }
+    void this.refrescarIa();
+  }
+
+  private limpiar() {
+    for (const s of [this.inmuebles, this.zonas, this.prioridadZonas, this.intervenciones]) (s as { set(v: never[]): void }).set([]);
+    this.plan.set(null);
+    this.eventos.set(null);
+    this.ia.set(null);
+    this.borrador.set(null);
+    this.dibujando.set(false);
+    this.vista.set(null);
+    this.seleccion.set(null);
+  }
+
+  async refrescarIa() {
+    this.ia.set(await this.get<EstadoIa>('/api/qvac/estado').catch(() => null));
+  }
+
+  private async refrescarZonas() {
+    const [z, p] = await Promise.all([this.get<{ features: Zona[] }>('/api/zonas'), this.get<PuestoZona[]>('/api/zonas/prioridades')]);
+    this.zonas.set(z.features);
+    this.prioridadZonas.set(p);
+  }
+
+  private async refrescarIntervenciones() {
+    this.intervenciones.set(await this.get<Intervencion[]>('/api/intervenciones'));
+  }
+
+  // ---------- acciones ----------
+  async entrar(usuario: string, clave: string) {
+    this.sesion.abrir(await firstValueFrom(this.http.post<DatosSesion>('/api/auth/login', { usuario, clave })));
+  }
+
+  proponer(b: Borrador) {
+    this.dibujando.set(false);
+    this.borrador.set(b);
+    this.seleccion.set({ tipo: 'borrador' });
+  }
+
+  descartar() {
+    const z = this.borrador()?.editando;
+    this.borrador.set(null);
+    this.dibujando.set(false);
+    this.seleccion.set(z ? { tipo: 'zona', id: z.id } : null);
+  }
+
+  elegir(s: Seleccion | null) {
+    if (this.dibujando() || this.borrador()) return; // no perder un dibujo por un clic en el mapa
+    this.seleccion.set(s);
+  }
+
+  async guardarZona(d: DatosZona) {
+    const id = this.borrador()?.editando?.id;
+    const z = await firstValueFrom(id ? this.http.put<Zona>(`/api/zonas/${id}`, d) : this.http.post<Zona>('/api/zonas', d));
+    await this.refrescarZonas();
+    this.borrador.set(null);
+    this.seleccion.set({ tipo: 'zona', id: z.id });
+    this.avisar(id ? 'Zona actualizada' : `Zona «${z.properties.nombre}» registrada`);
+  }
+
+  async archivarZona(id: number) {
+    await firstValueFrom(this.http.delete(`/api/zonas/${id}`));
+    this.seleccion.set(null);
+    await this.refrescarZonas();
+    this.avisar('Zona archivada. Sus intervenciones se conservan');
+  }
+
+  async registrarIntervencion(i: Partial<Intervencion>) {
+    await firstValueFrom(this.http.post('/api/intervenciones', i));
+    await this.refrescarIntervenciones();
+    this.avisar('Intervención registrada como propuesta');
+  }
+
+  async cambiarIntervencion(id: number, estado: EstadoIntervencion) {
+    await firstValueFrom(this.http.patch(`/api/intervenciones/${id}`, { estado }));
+    await this.refrescarIntervenciones();
+  }
+
+  // ---------- consultas ----------
+  ficha(id: string) { return this.get<Ficha>(`/api/inmuebles/${encodeURIComponent(id)}`); }
+  analizar(geometria: Poligono) { return firstValueFrom(this.http.post<Analisis>('/api/zonas/analizar', { geometria })); }
+  analisisZona(id: number) { return this.get<Analisis>(`/api/zonas/${id}/resumen`); }
+  consolidar(ids: number[]) { return firstValueFrom(this.http.post<Resumen>('/api/zonas/consolidado', { ids })); }
+  escenarios(z: { zonaId?: number; idZonaAmenaza?: string }) {
+    return this.get<Escenarios>(z.zonaId ? `/api/zonas/${z.zonaId}/escenarios` : `/api/plan/${z.idZonaAmenaza}/escenarios`);
+  }
+  preguntar(z: { zonaId?: number; idZonaAmenaza?: string }, pregunta: string) {
+    return firstValueFrom(this.http.post<RespuestaIa>('/api/qvac/consulta', { ...z, pregunta }));
+  }
+  get<T>(url: string) { return firstValueFrom(this.http.get<T>(url)); }
+  blob(url: string) { return firstValueFrom(this.http.get(url, { responseType: 'blob' }) as Observable<Blob>); }
+
+  // ---------- avisos ----------
+  avisar(t: string, error = false) {
+    clearTimeout(this.relojAviso);
+    this.aviso.set({ texto: t, error });
+    this.relojAviso = setTimeout(() => this.aviso.set(null), error ? 8000 : 4000);
+  }
+  fallo(e: unknown) {
+    if (e instanceof HttpErrorResponse && e.status === 401) return;
+    this.avisar(mensajeError(e), true);
+  }
+}
+
+export function mensajeError(e: unknown): string {
+  if (e instanceof HttpErrorResponse) {
+    if (e.status === 0 || e.status === 502 || e.status === 504) return 'No hay conexión con el servidor. Revisa que el backend esté activo';
+    return (e.error as { mensaje?: string } | null)?.mensaje ?? `El servidor respondió con un error (${e.status})`;
+  }
+  return e instanceof Error ? e.message : 'Ocurrió un error inesperado';
+}

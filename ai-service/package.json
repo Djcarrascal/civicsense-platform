@@ -1,0 +1,16 @@
+{
+  "name": "civicsense-ai-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@qvac/sdk": "^0.26.0"
+  }
+}

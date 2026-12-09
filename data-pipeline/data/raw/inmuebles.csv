@@ -1,0 +1,916 @@
+id_inmueble,codigo_predial,barrio,localidad,latitud,longitud,id_zona,tipo_amenaza,nivel_amenaza,distancia_cauce_m,distancia_vegetacion_m,pendiente_pct,uso,ocupacion,material_predominante,estado_estructural,anio_construccion,pisos,alcantarillado,muro_contencion,eventos_previos,fecha_ultima_visita,num_hogares,num_personas
+CS-00001,,Puerto Iguana,Suroriente,10.962635,-74.779314,ZI-02,inundacion,alta,33,,2.3,Mixto,Informal,Madera,Malo,2025,1,false,,0,2023-11-27,2,16
+CS-00002,,Loma Seca,Suroccidente,10.960409,-74.843318,ZF-01,incendio_forestal,media,,58,5.7,Residencial,Informal,Material recuperado,Malo,2013,1,true,,1,2024-08-20,1,2
+CS-00003,,El Totumo,Suroccidente,10.959677,-74.809769,ZI-05,inundacion,alta,54,,5.4,Residencial,Informal,Madera,Malo,2007,1,false,,1,2024-03-31,1,2
+CS-00004,SINT-827035085,Brisas del Caño,Suroriente,10.93821,-74.786516,ZI-01,inundacion,alta,45,,3.1,Residencial,Formal,Concreto,Bueno,2015,1,true,,2,2025-05-08,1,3
+CS-00005,,Cuesta Blanca,Suroccidente,10.969324,-74.845,ZD-02,deslizamiento,alta,,,39.1,Residencial,Informal,Madera,Malo,2013,1,false,false,4,,1,4
+CS-00006,SINT-065570941,El Barranco,Norte-Centro Histórico,10.989749,-74.833129,ZD-04,deslizamiento,media,,,18.8,Residencial,Formal,Concreto,Bueno,1995,2,true,false,0,,1,5
+CS-00007,SINT-326367552,Altos del Roble,Riomar,11.006814,-74.816069,ZI-06,inundacion,alta,49,,3.3,Residencial,Formal,Concreto,Bueno,1977,1,true,,0,2025-12-24,1,4
+CS-00008,SINT-551216409,El Filo,Suroccidente,10.956739,-74.838565,ZD-01,deslizamiento,alta,,,36.0,Residencial,Formal,Ladrillo,Bueno,2014,1,true,true,3,2025-05-23,2,5
+CS-00009,SINT-973705693,La Marea,Riomar,11.01434,-74.839889,ZI-07,inundacion,baja,180,,8.4,Residencial,Formal,Concreto,Bueno,1973,1,true,,0,,1,5
+CS-00010,,Altos del Roble,Riomar,11.006022,-74.816759,ZI-06,inundacion,alta,56,,2.6,Residencial,Informal,Ladrillo,Regular,2004,1,false,,1,2025-08-31,1,8
+CS-00011,SINT-024205849,Loma Seca,Suroccidente,10.960885,-74.8436,ZF-01,incendio_forestal,media,,36,3.5,Comercial,Formal,Madera,Bueno,1970,1,true,,0,,0,0
+CS-00012,SINT-591715391,Altos del Roble,Riomar,11.008858,-74.814922,ZI-06,inundacion,media,80,,3.4,Residencial,Formal,Concreto,Bueno,2020,1,false,,4,2022-10-01,2,7
+CS-00013,,Cuesta Blanca,Suroccidente,10.968434,-74.842918,ZD-02,deslizamiento,media,,,22.5,Residencial,Informal,Madera,Regular,1997,1,false,false,0,2022-02-11,2,8
+CS-00014,SINT-514806276,Altos del Roble,Riomar,11.004161,-74.815417,ZI-06,inundacion,baja,195,,7.0,Residencial,Formal,Ladrillo,Bueno,1988,1,true,,0,2022-06-17,1,4
+CS-00015,,Brisas del Caño,Suroriente,10.940716,-74.78514,ZI-01,inundacion,media,67,,2.9,Residencial,Informal,Ladrillo,Malo,2005,1,true,,0,,1,5
+CS-00016,SINT-193191380,El Barranco,Norte-Centro Histórico,10.990835,-74.833717,ZD-04,deslizamiento,baja,,,10.5,Residencial,Formal,Ladrillo,Regular,1975,2,true,false,0,2024-01-11,1,4
+CS-00017,SINT-600547238,Siete Escalones,Metropolitana,10.926854,-74.808485,ZD-05,deslizamiento,media,,,30.2,Residencial,Formal,Ladrillo,Malo,1999,1,true,false,2,,1,2
+CS-00018,,Nuevo Amanecer,Suroccidente,10.943843,-74.822908,ZI-04,inundacion,alta,25,,5.2,Residencial,Informal,Ladrillo,Regular,2004,1,false,,1,,1,5
+CS-00019,SINT-772966386,Callejón Viejo,Norte-Centro Histórico,10.975821,-74.789481,ZI-03,inundacion,baja,198,,7.1,Residencial,Formal,Ladrillo,Bueno,2015,3,true,,0,,2,9
+CS-00020,,Cuesta Blanca,Suroccidente,10.97101,-74.844941,ZD-02,deslizamiento,alta,,,46.1,Residencial,Informal,Material recuperado,Regular,2018,1,false,true,1,2023-10-24,1,3
+CS-00021,SINT-718809122,Cuesta Blanca,Suroccidente,10.975025,-74.844289,ZD-02,deslizamiento,baja,,,17.6,Residencial,Formal,Material recuperado,Malo,1994,1,true,true,0,,1,6
+CS-00022,SINT-397786104,La Greda,Metropolitana,10.929735,-74.810502,ZD-05,deslizamiento,alta,,,36.7,Residencial,Formal,Ladrillo,Regular,1976,1,true,false,3,2025-11-08,2,8
+CS-00023,SINT-188651908,Callejón Viejo,Norte-Centro Histórico,10.974676,-74.790831,ZI-03,inundacion,baja,194,,7.9,Residencial,Formal,Concreto,Regular,2013,1,true,,0,2023-06-12,1,5
+CS-00024,,Cuesta Blanca,Suroccidente,10.970297,-74.842997,ZD-02,deslizamiento,media,,,23.7,Residencial,Informal,Ladrillo,Malo,2007,1,true,false,0,,2,10
+CS-00025,SINT-826336873,Vista al Río,Suroccidente,10.972103,-74.828636,ZD-03,deslizamiento,alta,,,28.5,Residencial,Formal,Concreto,Bueno,2014,1,true,false,0,,1,5
+CS-00026,SINT-103462968,La Barcaza,Norte-Centro Histórico,10.984293,-74.786757,ZI-03,inundacion,media,106,,2.1,Residencial,Formal,Concreto,Regular,2023,1,true,,2,2022-11-22,1,6
+CS-00027,SINT-805418641,Los Almendros,Riomar,11.003053,-74.818172,ZI-06,inundacion,baja,178,,8.4,Residencial,Formal,Concreto,Regular,1996,2,true,,1,2024-10-12,1,3
+CS-00028,SINT-315267264,Campo Arcilla,Norte-Centro Histórico,10.987302,-74.837271,ZD-04,deslizamiento,alta,,,36.7,Mixto,Formal,Ladrillo,Malo,1992,2,true,false,0,,2,9
+CS-00029,SINT-518116901,Cerro Trupial,Riomar,11.002696,-74.853566,ZF-02,incendio_forestal,media,,36,6.8,Residencial,Formal,Ladrillo,Bueno,1971,1,false,,0,,2,7
+CS-00030,SINT-524256785,El Barranco,Norte-Centro Histórico,10.987606,-74.835653,ZD-04,deslizamiento,alta,,,46.0,Residencial,Formal,Concreto,Regular,2023,1,true,true,1,2023-04-22,3,10
+CS-00031,SINT-993373673,El Barranco,Norte-Centro Histórico,10.990205,-74.832035,ZD-04,deslizamiento,baja,,,16.8,Residencial,Formal,Concreto,Bueno,2017,1,false,false,1,2022-11-29,1,1
+CS-00032,SINT-978096812,Las Garzas,Suroriente,10.94236,-74.78489,ZI-01,inundacion,alta,31,,3.6,Residencial,Formal,Madera,Regular,1985,2,true,,0,,1,6
+CS-00033,SINT-933569037,Los Almendros,Riomar,11.002576,-74.82023,ZI-06,inundacion,media,100,,7.7,Residencial,Formal,Ladrillo,Regular,1990,1,true,,0,2022-11-29,1,4
+CS-00034,,Las Garzas,Suroriente,10.941914,-74.784768,ZI-01,inundacion,media,64,,2.8,Mixto,Informal,Ladrillo,Regular,2011,1,false,,0,2024-03-30,1,2
+CS-00035,SINT-411784161,Loma Seca,Suroccidente,10.956356,-74.844267,ZD-01,deslizamiento,media,,,22.1,Residencial,Formal,Ladrillo,Bueno,2006,1,true,false,0,2024-10-11,1,5
+CS-00036,,Nuevo Amanecer,Suroccidente,10.939984,-74.821985,ZI-04,inundacion,alta,10,,5.1,Residencial,Informal,Ladrillo,Malo,2022,1,true,,2,2022-09-09,1,2
+CS-00037,SINT-326976056,Nuevo Amanecer,Suroccidente,10.946774,-74.82202,ZI-04,inundacion,media,147,,1.1,Mixto,Formal,Ladrillo,Regular,2001,2,true,,0,2024-09-28,1,8
+CS-00038,SINT-713144446,Playa Mangle,Riomar,11.022244,-74.834362,ZI-07,inundacion,baja,204,,8.1,Comercial,Formal,Concreto,Bueno,1992,1,true,,0,2025-10-15,0,0
+CS-00039,SINT-498935429,El Barranco,Norte-Centro Histórico,10.987952,-74.832082,ZD-04,deslizamiento,media,,,28.4,Residencial,Formal,Concreto,Bueno,2019,1,true,false,0,2022-10-12,1,2
+CS-00040,SINT-668684395,Cerro Trupial,Riomar,11.003595,-74.854427,ZF-02,incendio_forestal,baja,,139,6.6,Mixto,Formal,Concreto,Bueno,1994,1,true,,0,,1,3
+CS-00041,,Nuevo Amanecer,Suroccidente,10.941831,-74.822921,ZI-04,inundacion,alta,34,,3.2,Residencial,Informal,Madera,Malo,2023,1,true,,1,2022-08-06,3,14
+CS-00042,SINT-731575776,Playa Mangle,Riomar,-74.835338,11.021598,ZI-07,inundacion,media,112,,6.2,Residencial,Formal,Ladrillo,Malo,1982,1,true,,0,,2,5
+CS-00043,SINT-746080197,El Filo,Suroccidente,10.95351,-74.836487,ZD-01,deslizamiento,baja,,,17.7,Residencial,Formal,Ladrillo,Regular,1993,1,true,false,0,2024-08-14,1,5
+CS-00044,SINT-906776332,Altos del Roble,Riomar,11.00088,-74.849602,ZF-02,incendio_forestal,media,,75,5.4,Residencial,Formal,Ladrillo,Bueno,2008,1,true,,1,2023-09-09,2,6
+CS-00045,,La Greda,Metropolitana,10.930783,-74.811173,ZD-05,deslizamiento,alta,,,28.4,Mixto,Informal,Madera,Malo,2007,1,true,false,0,2024-03-22,1,7
+CS-00046,SINT-912368904,Callejón Viejo,Norte-Centro Histórico,10.977896,-74.791604,ZI-03,inundacion,media,128,,5.2,Residencial,Formal,Ladrillo,,1970,2,true,,0,2024-12-18,1,1
+CS-00047,SINT-740015862,Las Garzas,Suroriente,10.943598,-74.783931,ZI-01,inundacion,media,71,,3.2,Mixto,Formal,Ladrillo,Bueno,2025,3,true,,1,2022-08-13,1,4
+CS-00048,SINT-054819933,El Cardón,Suroccidente,10.96737,-74.845481,ZD-02,deslizamiento,media,,,28.5,Residencial,Formal,Ladrillo,Regular,1972,1,true,false,0,2022-05-20,1,5
+CS-00049,SINT-741855129,Villa Ceiba,Suroccidente,10.961411,-74.808367,ZI-05,inundacion,alta,28,,1.5,Residencial,Formal,Concreto,Bueno,2001,1,true,,1,,1,3
+CS-00050,SINT-464118615,El Totumo,Suroccidente,10.95863,-74.810376,ZI-05,inundacion,media,89,,2.7,Residencial,Formal,Ladrillo,Bueno,1985,2,true,,0,2024-12-25,1,2
+CS-00051,,Altos del Roble,Riomar,11.005161,-74.816249,ZI-06,inundacion,alta,52,,1.7,Residencial,Informal,Ladrillo,Malo,2026,1,true,,0,2026-06-16,1,2
+CS-00052,,El Trupillo,Suroriente,10.960821,-74.785077,ZI-02,inundacion,alta,24,,4.6,Mixto,Informal,Material recuperado,Malo,2026,1,false,,0,2026-07-16,3,8
+CS-00053,SINT-302793285,Las Garzas,Suroriente,10.943562,-74.782876,ZI-01,inundacion,baja,180,,9.4,Residencial,Formal,Concreto,Regular,1990,1,true,,0,2024-02-15,1,5
+CS-00054,SINT-947821687,La Barcaza,Norte-Centro Histórico,10.982372,-74.784913,ZI-03,inundacion,baja,187,,7.9,Comercial,Formal,Concreto,Bueno,1996,1,true,,0,2024-05-19,0,0
+CS-00055,,Puerto Iguana,Suroriente,10.960644,-74.780269,ZI-02,inundacion,media,147,,7.5,Residencial,Informal,Material recuperado,Malo,2003,1,true,,1,2022-12-19,1,2
+CS-00056,SINT-644784884,Altos del Roble,Riomar,11.004385,-74.815195,ZI-06,inundacion,baja,193,,2.1,Residencial,Formal,Concreto,Regular,1999,1,true,,1,2023-06-14,1,1
+CS-00057,SINT-068588882,Campo Arcilla,Norte-Centro Histórico,10.990337,-74.839573,ZD-04,deslizamiento,baja,,,11.6,Residencial,Formal,Ladrillo,Malo,1977,2,true,false,2,2025-04-27,1,6
+CS-00058,SINT-191953509,El Cardón,Suroccidente,10.971878,-74.846228,ZD-02,deslizamiento,media,,,22.5,Residencial,Formal,Concreto,Regular,1980,1,true,true,0,2024-02-17,1,2
+CS-00059,,Las Garzas,Suroriente,10.943336,-74.784057,ZI-01,inundacion,media,69,,4.5,Residencial,Informal,Ladrillo,Malo,2020,1,false,,0,2025-09-12,1,3
+CS-00060,SINT-695643445,El Barranco,Norte-Centro Histórico,10.98837,-74.834939,ZD-04,deslizamiento,alta,,,42.4,Residencial,Formal,Concreto,Bueno,1992,2,true,true,2,,2,8
+CS-00061,SINT-363503365,Vista al Río,Suroccidente,10.973604,-74.826865,ZD-03,deslizamiento,media,,,26.1,Residencial,Formal,Ladrillo,Bueno,2016,1,true,false,2,,3,8
+CS-00062,SINT-378717546,Callejón Viejo,Norte-Centro Histórico,10.976484,-74.791934,ZI-03,inundacion,alta,37,,3.9,Mixto,Formal,Concreto,Bueno,2010,1,true,,2,2023-03-18,2,4
+CS-00063,,Puerto Iguana,Suroriente,10.963245,-74.777604,ZI-02,inundacion,alta,55,,5.8,Residencial,Informal,Material recuperado,Malo,2016,1,false,,1,2024-02-13,2,10
+CS-00064,SINT-496247338,Cerro Trupial,Riomar,11.004473,-74.853723,ZF-02,incendio_forestal,baja,,157,2.8,Residencial,Formal,Madera,Bueno,1973,1,true,,1,2024-03-09,1,2
+CS-00065,,Cuesta Blanca,Suroccidente,10.971503,-74.844893,ZD-02,deslizamiento,alta,,,42.8,Residencial,Informal,Madera,,2013,1,false,false,1,2022-11-09,1,2
+CS-00066,,El Trupillo,Suroriente,10.961836,-74.783385,ZI-02,inundacion,alta,15,,2.9,Mixto,Informal,Ladrillo,Regular,2017,1,false,,2,2022-12-01,1,5
+CS-00067,SINT-000784308,Altos del Roble,Riomar,11.003572,-74.84856,ZF-02,incendio_forestal,alta,,25,4.0,Residencial,Formal,Ladrillo,Bueno,1974,1,true,,0,,2,8
+CS-00068,SINT-285115807,Nuevo Amanecer,Suroccidente,10.941736,-74.821652,ZI-04,inundacion,media,97,,1.5,Residencial,Formal,Concreto,Bueno,1968,1,true,,0,2025-02-20,1,4
+CS-00069,SINT-680680876,El Cardón,Suroccidente,10.968461,-74.847531,ZD-02,deslizamiento,media,,,26.8,Residencial,Formal,Concreto,Regular,2001,1,true,false,1,2022-04-03,1,4
+CS-00070,SINT-201978559,La Greda,Metropolitana,10.931579,-74.811656,ZD-05,deslizamiento,media,,,28.6,Residencial,Formal,Ladrillo,Bueno,1991,1,true,false,0,2022-05-29,1,6
+CS-00071,SINT-702491299,El Barranco,Norte-Centro Histórico,10.98767,-74.832673,ZD-04,deslizamiento,media,,,31.8,Residencial,Formal,Concreto,Regular,2024,2,true,false,0,2023-05-28,1,2
+CS-00072,,El Filo,Suroccidente,10.956617,-74.839759,ZD-01,deslizamiento,alta,,,35.5,Residencial,Informal,Material recuperado,Malo,2026,1,false,true,0,,1,4
+CS-00073,SINT-476767734,Vista al Río,Suroccidente,10.976248,-74.828453,ZD-03,deslizamiento,alta,,,28.0,Residencial,Formal,Ladrillo,Bueno,1991,2,true,false,3,2022-02-12,1,1
+CS-00074,,El Barranco,Norte-Centro Histórico,10.988715,-74.834676,ZD-04,deslizamiento,alta,,,35.5,Residencial,Informal,Ladrillo,Regular,2022,1,true,true,2,2023-11-21,1,5
+CS-00075,,Puerto Iguana,Suroriente,10.962949,-74.777884,ZI-02,inundacion,alta,31,,2.6,Residencial,Informal,Madera,Bueno,2018,1,true,,2,,2,5
+CS-00076,SINT-819188105,El Trupillo,Suroriente,10.961236,-74.783013,ZI-02,inundacion,alta,53,,5.1,Residencial,Formal,Concreto,Malo,2006,1,true,,0,2024-02-10,1,4
+CS-00077,SINT-368504533,Villa Ceiba,Suroccidente,10.96247,-74.807559,ZI-05,inundacion,media,85,,1.7,Residencial,Formal,Ladrillo,Bueno,2022,1,true,,0,2025-05-03,1,4
+CS-00078,SINT-778063177,Las Garzas,Suroriente,10.945655,-74.78386,ZI-01,inundacion,alta,20,,5.7,Residencial,Formal,Concreto,Bueno,1984,1,true,,1,2023-04-10,1,3
+CS-00079,SINT-263577673,La Barcaza,Norte-Centro Histórico,10.980157,-74.787645,ZI-03,inundacion,baja,162,,8.2,Residencial,Formal,Madera,Regular,1984,1,true,,0,2022-08-28,1,2
+CS-00080,,Nuevo Amanecer,Suroccidente,10.940739,-74.822052,ZI-04,inundacion,alta,16,,2.9,Residencial,Informal,Madera,Regular,2003,1,false,,1,2026-03-05,1,2
+CS-00081,SINT-877525383,El Barranco,Norte-Centro Histórico,-74.83598,10.986713,ZD-04,deslizamiento,alta,,,41.6,Residencial,Formal,Concreto,Bueno,2017,2,true,true,2,2022-05-02,2,11
+CS-00082,SINT-399574551,Villa Ceiba,Suroccidente,10.958865,-74.80885,ZI-05,inundacion,media,65,,4.4,Residencial,Formal,Ladrillo,Regular,2017,1,true,,2,2024-11-14,1,4
+CS-00083,,La Greda,Metropolitana,10.928496,-74.810344,ZD-05,deslizamiento,alta,,,36.3,Residencial,Informal,Ladrillo,Malo,1999,1,true,false,2,2024-04-14,1,6
+CS-00084,,Loma Seca,Suroccidente,10.959311,-74.840225,ZD-01,deslizamiento,media,,,18.0,Residencial,Informal,Ladrillo,Malo,2025,1,true,true,0,,2,10
+CS-00085,SINT-423626521,Campo Arcilla,Norte-Centro Histórico,10.990896,-74.83966,ZD-04,deslizamiento,baja,,,17.0,Residencial,Formal,Concreto,Bueno,1988,2,true,false,0,2025-10-13,1,4
+CS-00086,SINT-874367305,El Totumo,Suroccidente,10.96066,-74.810584,ZI-05,inundacion,baja,169,,9.4,Residencial,Formal,Concreto,Regular,1983,2,true,,0,2023-12-09,2,4
+CS-00087,,Siete Escalones,Metropolitana,10.930597,-74.80874,ZD-05,deslizamiento,alta,,,28.6,Residencial,Informal,Ladrillo,Bueno,2012,1,true,false,3,,1,5
+CS-00088,,El Totumo,Suroccidente,10.960558,-74.810422,ZI-05,inundacion,media,149,,2.0,Residencial,Informal,Madera,Regular,2009,1,true,,1,2026-02-25,2,5
+CS-00089,SINT-073137353,El Filo,Suroccidente,10.956804,-74.839816,ZD-01,deslizamiento,alta,,,30.3,Mixto,Formal,Ladrillo,Regular,1981,2,true,false,0,2023-12-15,2,7
+CS-00090,SINT-057140651,Los Almendros,Riomar,11.004455,-74.821322,ZI-06,inundacion,media,136,,6.1,Mixto,Formal,Concreto,Regular,1987,1,false,,2,2025-02-03,1,2
+CS-00091,SINT-360992711,Monte Claro,Suroccidente,10.961602,-74.840759,ZF-01,incendio_forestal,baja,,126,9.1,Residencial,Formal,Ladrillo,Bueno,2000,2,true,,0,,1,2
+CS-00092,SINT-623574652,Vista al Río,Suroccidente,10.973483,-74.827706,ZD-03,deslizamiento,alta,,,37.8,Residencial,Formal,Ladrillo,Malo,1983,1,true,false,2,2025-02-26,2,3
+CS-00093,SINT-582518396,El Trupillo,Suroriente,10.962637,-74.782488,ZI-02,inundacion,media,101,,4.2,Residencial,Formal,Ladrillo,Regular,1971,2,true,,0,,1,6
+CS-00094,SINT-317008560,Monte Claro,Suroccidente,10.960775,-74.840912,ZF-01,incendio_forestal,media,,28,7.0,Residencial,Formal,Concreto,Malo,1968,2,true,,0,2025-11-11,1,4
+CS-00095,SINT-530716457,La Barcaza,Norte-Centro Histórico,10.982113,-74.787438,ZI-03,inundacion,alta,13,,2.3,Comercial,Formal,Concreto,Bueno,1975,1,true,,0,2026-03-25,0,0
+CS-00096,SINT-735748738,Campo Arcilla,Norte-Centro Histórico,10.988241,-74.840942,ZD-04,deslizamiento,baja,,,9.9,Residencial,Formal,Ladrillo,Bueno,1980,2,true,true,0,2024-02-24,1,7
+CS-00097,SINT-557067187,Las Garzas,Suroriente,10.942941,-74.783842,ZI-01,inundacion,media,107,,3.5,Residencial,Formal,Concreto,Bueno,1970,1,true,,0,2024-05-16,2,4
+CS-00098,SINT-114663230,La Marea,Riomar,11.020826,-74.837731,ZI-07,inundacion,baja,152,,7.1,Residencial,Formal,Concreto,Bueno,2022,1,true,,0,,3,12
+CS-00099,SINT-874939912,Los Almendros,Riomar,11.00237,-74.82047,ZI-06,inundacion,media,100,,5.5,Residencial,Formal,Ladrillo,Regular,1970,1,true,,0,2024-03-22,1,2
+CS-00100,SINT-571417664,Callejón Viejo,Norte-Centro Histórico,10.981627,-74.789752,ZI-03,inundacion,media,118,,2.5,Mixto,Formal,Concreto,Regular,1976,1,true,,0,2022-05-25,2,11
+CS-00101,SINT-540693287,Callejón Viejo,Norte-Centro Histórico,10.976541,-74.790564,ZI-03,inundacion,alta,57,,5.3,Comercial,Formal,Concreto,Regular,2005,2,true,,1,2025-09-26,0,0
+CS-00102,SINT-463458784,La Greda,Metropolitana,10.926415,-74.812055,ZD-05,deslizamiento,baja,,,11.2,Residencial,Formal,Ladrillo,Regular,1984,1,true,false,0,2025-10-10,2,10
+CS-00103,SINT-975309727,La Marea,Riomar,11.014279,-74.840157,ZI-07,inundacion,baja,203,,2.0,Mixto,Formal,Ladrillo,Bueno,2006,1,true,,0,2023-12-19,1,4
+CS-00104,SINT-983969737,Altos del Roble,Riomar,11.001031,-74.845696,ZF-02,incendio_forestal,baja,,89,5.0,Residencial,Formal,Ladrillo,Bueno,2000,2,true,,0,2023-04-08,2,7
+CS-00105,,El Cardón,Suroccidente,10.971925,-74.845621,ZD-02,deslizamiento,alta,,,33.6,Residencial,Informal,Ladrillo,Malo,2009,1,true,false,1,2022-02-17,4,17
+CS-00106,,El Filo,Suroccidente,10.9569,-74.839237,ZD-01,deslizamiento,alta,,,40.2,Residencial,Informal,,Regular,2020,1,false,false,2,2024-07-01,1,3
+CS-00107,SINT-896379593,Las Garzas,Suroriente,10.945577,-74.78285,ZI-01,inundacion,media,71,,1.5,Residencial,Formal,Concreto,Bueno,1981,2,true,,0,,2,7
+CS-00108,,Nuevo Amanecer,Suroccidente,10.940511,-74.82167,ZI-04,inundacion,alta,45,,2.9,Residencial,Informal,Material recuperado,Regular,2013,1,true,,0,,2,9
+CS-00109,,Campo Arcilla,Norte-Centro Histórico,10.989251,-74.83616,ZD-04,deslizamiento,alta,,,46.4,Residencial,Informal,Material recuperado,Regular,2013,1,true,false,1,2026-04-08,2,6
+CS-00110,SINT-796222639,Altos del Roble,Riomar,11.002873,-74.845861,ZF-02,incendio_forestal,baja,,126,3.8,Residencial,Formal,Ladrillo,Bueno,1987,1,true,,0,2023-07-31,1,6
+CS-00111,,Cuesta Blanca,Suroccidente,10.970875,-74.843685,ZD-02,deslizamiento,alta,,,42.0,Residencial,Informal,Concreto,Bueno,2025,1,false,false,3,2025-07-25,1,2
+CS-00112,SINT-370558437,Playa Mangle,Riomar,11.021977,-74.835213,ZI-07,inundacion,media,121,,7.0,Mixto,Formal,Ladrillo,Bueno,2001,1,true,,0,,2,5
+CS-00113,,El Filo,Suroccidente,10.957476,-74.837404,ZD-01,deslizamiento,media,,,27.5,Residencial,Informal,Material recuperado,Malo,2022,1,false,false,2,,1,2
+CS-00114,,El Trupillo,Suroriente,10.961511,-74.786262,ZI-02,inundacion,media,117,,5.4,Mixto,Informal,Madera,Malo,2015,1,true,,0,2025-07-16,1,5
+CS-00115,,Loma Seca,Suroccidente,10.956235,-74.841082,ZD-01,deslizamiento,alta,,,37.2,Residencial,Informal,Ladrillo,Malo,2005,1,false,true,2,2023-02-23,1,5
+CS-00116,SINT-886357722,Campo Arcilla,Norte-Centro Histórico,10.988191,-74.840645,ZD-04,deslizamiento,baja,,,10.9,Residencial,Formal,Concreto,Bueno,1996,1,true,false,0,,1,4
+CS-00117,,El Trupillo,Suroriente,10.962254,-74.783299,ZI-02,inundacion,media,61,,7.5,Residencial,Informal,,Regular,2005,1,true,,0,2026-03-18,2,8
+CS-00118,SINT-917465773,La Marea,Riomar,11.015032,-74.838686,ZI-07,inundacion,media,87,,7.6,Residencial,Formal,Ladrillo,Bueno,2005,3,true,,0,2022-12-03,1,5
+CS-00119,SINT-770915863,El Totumo,Suroccidente,10.960988,-74.809536,ZI-05,inundacion,media,74,,6.0,Residencial,Formal,Madera,Bueno,1982,1,true,,0,,2,9
+CS-00120,,Loma Seca,Suroccidente,10.958325,-74.842861,ZD-01,deslizamiento,baja,,,11.2,Residencial,Informal,Ladrillo,Malo,2009,1,false,false,0,,1,3
+CS-00121,,Nuevo Amanecer,Suroccidente,10.940516,-74.821812,ZI-04,inundacion,alta,31,,3.1,Residencial,Informal,Material recuperado,Bueno,2016,1,false,,1,2022-02-18,1,6
+CS-00122,,Monte Claro,Suroccidente,10.957679,-74.840694,ZF-01,incendio_forestal,alta,,11,4.7,Residencial,Informal,Material recuperado,Bueno,1997,1,true,,2,2022-09-08,1,6
+CS-00123,,El Totumo,Suroccidente,10.957562,-74.810855,ZI-05,inundacion,media,92,,2.9,Residencial,Informal,Concreto,Malo,1998,1,false,,0,,1,3
+CS-00124,SINT-538209048,La Barcaza,Norte-Centro Histórico,10.981498,-74.788552,ZI-03,inundacion,alta,14,,1.4,Residencial,Formal,Ladrillo,Regular,1998,1,true,,0,2026-01-15,1,3
+CS-00125,SINT-988777936,Las Garzas,Suroriente,10.94557,-74.783281,ZI-01,inundacion,alta,37,,5.0,Residencial,Formal,Ladrillo,Bueno,2024,3,true,,2,2022-11-24,1,5
+CS-00126,,El Cardón,Suroccidente,10.969827,-74.845867,ZD-02,deslizamiento,alta,,,36.9,Residencial,Informal,Madera,Malo,2024,1,false,false,0,2025-04-19,2,5
+CS-00127,SINT-177696984,Matarratón,Suroccidente,10.940992,-74.823134,ZI-04,inundacion,media,82,,2.4,Comercial,Formal,Concreto,Malo,2013,1,true,,0,,0,0
+CS-00128,,El Filo,Suroccidente,10.959481,-74.839041,ZD-01,deslizamiento,media,,,16.4,Residencial,Informal,Madera,Bueno,2026,1,true,false,0,,1,5
+CS-00129,SINT-138026098,Villa Ceiba,Suroccidente,10.961432,-74.807618,ZI-05,inundacion,media,105,,5.6,Residencial,Formal,Concreto,Regular,1980,1,true,,2,,1,4
+CS-00130,,El Barranco,Norte-Centro Histórico,10.989156,-74.835106,ZD-04,deslizamiento,alta,,,38.0,Residencial,Informal,Ladrillo,Regular,2001,1,false,false,1,,2,7
+CS-00131,SINT-687026804,Campo Arcilla,Norte-Centro Histórico,10.988894,-74.837777,ZD-04,deslizamiento,alta,,,44.0,Residencial,Formal,Ladrillo,Regular,1969,1,true,false,0,2023-08-08,1,3
+CS-00132,,Nuevo Amanecer,Suroccidente,10.944122,-74.822837,ZI-04,inundacion,alta,19,,5.2,Residencial,Informal,Ladrillo,Regular,2024,1,true,,2,2024-10-15,1,7
+CS-00133,,Loma Seca,Suroccidente,10.956301,-74.840111,ZD-01,deslizamiento,alta,,,46.2,Residencial,Informal,Material recuperado,Regular,2020,1,true,true,3,2024-08-06,1,3
+CS-00134,,La Marea,Riomar,11.019834,-74.837977,ZI-07,inundacion,baja,193,,7.3,Residencial,Informal,Concreto,Regular,2023,1,false,,0,2026-01-04,1,6
+CS-00135,,Nuevo Amanecer,Suroccidente,10.945887,-74.822194,ZI-04,inundacion,media,85,,6.6,Residencial,Informal,Madera,Malo,2008,1,true,,4,2025-02-22,1,5
+CS-00136,SINT-868055415,Loma Seca,Suroccidente,10.957117,-74.843312,ZD-01,deslizamiento,media,,,24.9,Residencial,Formal,Material recuperado,Bueno,2014,1,true,false,2,2023-12-03,2,3
+CS-00137,,El Totumo,Suroccidente,10.959176,-74.809022,ZI-05,inundacion,alta,38,,5.6,Residencial,Informal,Ladrillo,Regular,2023,1,false,,1,2023-05-19,1,5
+CS-00138,,La Barcaza,Norte-Centro Histórico,10.9818,-74.78722,ZI-03,inundacion,alta,55,,2.0,Residencial,Informal,Madera,Regular,2011,1,false,,3,2024-11-11,1,4
+CS-00139,SINT-131246831,Playa Mangle,Riomar,11.014229,-74.836891,ZI-07,inundacion,media,128,,1.0,Residencial,Formal,Madera,Bueno,1997,1,true,,0,2022-07-31,1,1
+CS-00140,,La Marea,Riomar,11.01353,-74.838026,ZI-07,inundacion,alta,42,,4.1,Residencial,Informal,Ladrillo,Malo,2021,1,false,,2,2023-06-03,1,4
+CS-00141,,Siete Escalones,Metropolitana,10.930249,-74.809919,ZD-05,deslizamiento,alta,,,46.6,Residencial,Informal,Madera,Regular,2020,1,true,false,1,2022-05-14,2,5
+CS-00142,SINT-641298153,La Barcaza,Norte-Centro Histórico,10.984377,-74.786647,ZI-03,inundacion,media,105,,2.9,Residencial,Formal,Concreto,Bueno,1989,1,true,,0,2026-05-22,2,6
+CS-00143,SINT-694036500,La Greda,Metropolitana,10.92985,-74.812693,ZD-05,deslizamiento,media,,,21.2,Residencial,Formal,Concreto,Regular,1975,1,true,true,1,2024-12-15,1,3
+CS-00144,SINT-214023034,Las Garzas,Suroriente,10.941512,-74.784495,ZI-01,inundacion,media,109,,2.7,Residencial,Formal,Concreto,Bueno,1995,3,true,,2,2024-08-02,2,5
+CS-00145,SINT-815242814,La Marea,Riomar,11.017446,-74.838329,ZI-07,inundacion,baja,159,,7.7,Residencial,Formal,Ladrillo,Bueno,2014,2,true,,0,2024-03-29,1,2
+CS-00146,,El Trupillo,Suroriente,10.960621,-74.78527,ZI-02,inundacion,alta,28,,5.3,Residencial,Informal,Ladrillo,Regular,2006,1,false,,0,2026-05-15,1,4
+CS-00147,SINT-236747401,Loma Seca,Suroccidente,10.955491,-74.84281,ZF-01,incendio_forestal,media,,68,1.9,Residencial,Formal,Madera,Bueno,1987,1,true,,1,,1,4
+CS-00148,SINT-967691893,El Barranco,Norte-Centro Histórico,10.986388,-74.834653,ZD-04,deslizamiento,media,,,31.7,Residencial,Formal,Ladrillo,Malo,2011,2,true,false,1,2023-01-09,1,2
+CS-00149,,Loma Seca,Suroccidente,10.958249,-74.842973,ZF-01,incendio_forestal,alta,,7,1.9,Residencial,Informal,Ladrillo,,2009,1,true,,0,,1,3
+CS-00150,,Puerto Iguana,Suroriente,10.961537,-74.780875,ZI-02,inundacion,alta,35,,4.8,Residencial,Informal,Ladrillo,Regular,1996,1,true,,3,,2,10
+CS-00151,,Vista al Río,Suroccidente,10.973444,-74.825986,ZD-03,deslizamiento,media,,,23.2,Residencial,Informal,Material recuperado,Regular,2020,1,false,false,1,,1,4
+CS-00152,SINT-790002455,Altos del Roble,Riomar,11.004317,-74.84625,ZF-02,incendio_forestal,baja,,95,7.2,Residencial,Formal,Concreto,Bueno,1975,1,true,,0,2022-02-03,1,3
+CS-00153,SINT-496082063,El Trupillo,Suroriente,10.961388,-74.786477,ZI-02,inundacion,media,122,,3.3,Comercial,Formal,Ladrillo,Bueno,2008,2,true,,1,2024-05-26,0,0
+CS-00154,SINT-923175741,Loma Seca,Suroccidente,10.958562,-74.844659,ZF-01,incendio_forestal,media,,50,3.0,Residencial,Formal,Concreto,Regular,1977,1,true,,0,2025-05-15,1,6
+CS-00155,,Brisas del Caño,Suroriente,10.936848,-74.785246,ZI-01,inundacion,media,149,,6.6,Residencial,Informal,Ladrillo,Malo,1998,1,false,,1,2023-06-21,2,10
+CS-00156,,Matarratón,Suroccidente,10.947637,-74.82437,ZI-04,inundacion,alta,10,,2.9,Residencial,Informal,Madera,Malo,2001,1,false,,0,2023-04-02,2,6
+CS-00157,SINT-192277954,Puerto Iguana,Suroriente,10.960301,-74.779483,ZI-02,inundacion,baja,208,,5.9,Residencial,Formal,Concreto,Regular,2024,1,false,,0,2023-10-21,2,7
+CS-00158,,Puerto Iguana,Suroriente,10.961699,-74.776434,ZI-02,inundacion,media,146,,7.0,Residencial,Informal,Madera,Malo,2026,1,false,,0,2026-08-18,1,5
+CS-00159,,Matarratón,Suroccidente,10.942854,-74.823127,ZI-04,inundacion,alta,45,,4.1,Residencial,Informal,Ladrillo,Malo,2007,1,false,,1,2022-07-31,2,6
+CS-00160,,Matarratón,Suroccidente,10.940394,-74.823548,ZI-04,inundacion,media,149,,4.2,Residencial,Informal,Ladrillo,Malo,2022,1,true,,0,2025-07-06,1,4
+CS-00161,SINT-699948600,Callejón Viejo,Norte-Centro Histórico,10.975665,-74.791293,ZI-03,inundacion,media,78,,3.2,Residencial,Formal,Concreto,Bueno,2019,1,true,,0,2025-01-30,3,7
+CS-00162,,Matarratón,Suroccidente,10.947686,-74.82492,ZI-04,inundacion,alta,59,,1.7,Residencial,Informal,Madera,Regular,2013,1,false,,0,2022-02-26,2,10
+CS-00163,SINT-075071478,Villa Ceiba,Suroccidente,10.965992,-74.808054,ZI-05,inundacion,media,80,,5.6,Residencial,Formal,Concreto,Bueno,1998,2,true,,1,2025-10-08,1,3
+CS-00164,SINT-169346302,La Barcaza,Norte-Centro Histórico,10.984908,-74.786857,ZI-03,inundacion,baja,163,,9.5,Residencial,Formal,Concreto,Malo,2021,2,true,,0,2023-07-31,1,2
+CS-00165,,Nuevo Amanecer,Suroccidente,10.941776,-74.822196,ZI-04,inundacion,alta,42,,4.5,Residencial,Informal,Ladrillo,,2024,1,true,,0,2023-02-07,2,7
+CS-00166,,El Filo,Suroccidente,10.954362,-74.838817,ZD-01,deslizamiento,alta,,,30.2,Residencial,Informal,Madera,Malo,2015,1,false,false,1,2025-05-29,1,3
+CS-00167,,Nuevo Amanecer,Suroccidente,10.939887,-74.822386,ZI-04,inundacion,alta,55,,4.7,Residencial,Informal,,Malo,2015,1,false,,2,2026-05-04,1,2
+CS-00168,SINT-445255882,Villa Ceiba,Suroccidente,10.957934,-74.807821,ZI-05,inundacion,baja,200,,6.3,Residencial,Formal,Concreto,Bueno,1991,1,true,,0,2025-05-03,1,6
+CS-00169,,El Cardón,Suroccidente,10.970066,-74.846054,ZD-02,deslizamiento,alta,,,45.4,Mixto,Informal,Ladrillo,,2026,1,true,true,0,,1,6
+CS-00170,,Monte Claro,Suroccidente,10.95906,-74.839287,ZF-01,incendio_forestal,media,,22,6.5,Residencial,Informal,Ladrillo,Regular,2006,1,true,,2,2025-05-04,1,2
+CS-00171,SINT-218939108,Las Terrazas,Suroccidente,10.971847,-74.832121,ZD-03,deslizamiento,baja,,,13.5,Residencial,Formal,Ladrillo,Bueno,1972,1,true,false,0,2022-05-26,2,8
+CS-00172,SINT-449541500,Campo Arcilla,Norte-Centro Histórico,10.988536,-74.836253,ZD-04,deslizamiento,alta,,,45.9,Residencial,Formal,Ladrillo,Bueno,1984,2,true,false,0,2023-03-16,1,3
+CS-00173,SINT-716881719,Puerto Iguana,Suroriente,10.962111,-74.779249,ZI-02,inundacion,alta,25,,3.0,Residencial,Formal,Concreto,Bueno,1994,1,true,,3,2023-09-01,1,9
+CS-00174,SINT-440692342,Las Garzas,Suroriente,10.942444,-74.783892,ZI-01,inundacion,media,125,,4.1,Residencial,Formal,Ladrillo,Bueno,1972,1,true,,0,2025-08-03,1,5
+CS-00175,,Brisas del Caño,Suroriente,10.940661,-74.785576,ZI-01,inundacion,alta,21,,1.1,Residencial,Informal,Material recuperado,Malo,2003,1,true,,2,2023-01-16,1,5
+CS-00176,,Vista al Río,Suroccidente,10.975787,-74.828783,ZD-03,deslizamiento,alta,,,34.0,Mixto,Informal,Madera,Bueno,2019,1,true,false,2,2022-12-23,1,6
+CS-00177,SINT-836451993,Campo Arcilla,Norte-Centro Histórico,10.986958,-74.837949,ZD-04,deslizamiento,media,,,16.8,Comercial,Formal,Concreto,Regular,1993,1,true,false,0,2022-04-06,0,0
+CS-00178,,El Totumo,Suroccidente,10.956972,-74.80949,ZI-05,inundacion,media,71,,1.3,Residencial,Informal,Madera,Malo,2004,1,true,,1,2025-05-20,1,3
+CS-00179,,Loma Seca,Suroccidente,10.955094,-74.840834,ZD-01,deslizamiento,alta,,,30.5,Residencial,Informal,Material recuperado,Regular,2013,1,false,true,2,2025-11-05,2,8
+CS-00180,SINT-303886309,Playa Mangle,Riomar,11.02025,-74.835997,ZI-07,inundacion,alta,28,,5.7,Mixto,Formal,Ladrillo,Bueno,2010,1,true,,0,2022-05-17,1,4
+CS-00181,,El Filo,Suroccidente,10.956921,-74.838814,ZD-01,deslizamiento,alta,,,44.7,Residencial,Informal,Madera,,1997,1,true,true,1,2022-01-16,1,2
+CS-00182,,El Cardón,Suroccidente,10.972228,-74.845348,ZD-02,deslizamiento,alta,,,44.5,Residencial,Informal,Ladrillo,Malo,1996,1,true,false,0,2024-10-13,1,7
+CS-00183,SINT-122045175,Puerto Iguana,Suroriente,10.962166,-74.778914,ZI-02,inundacion,alta,29,,2.3,Residencial,Formal,Ladrillo,Regular,2003,2,true,,0,,2,6
+CS-00184,,El Filo,Suroccidente,10.957622,-74.839457,ZD-01,deslizamiento,alta,,,32.8,Residencial,Informal,Material recuperado,Malo,2006,1,true,false,1,2022-10-25,1,4
+CS-00185,,Cuesta Blanca,Suroccidente,10.968449,-74.844967,ZD-02,deslizamiento,alta,,,39.4,Residencial,Informal,Ladrillo,Bueno,2006,1,true,true,0,2022-12-20,1,3
+CS-00186,SINT-954370792,Loma Seca,Suroccidente,10.956437,-74.842241,ZD-01,deslizamiento,alta,,,33.8,Comercial,Formal,Madera,Regular,1995,2,true,true,0,2025-01-13,0,0
+CS-00187,SINT-066805926,La Greda,Metropolitana,10.926707,-74.811812,ZD-05,deslizamiento,media,,,27.1,Residencial,Formal,Concreto,Regular,1984,1,true,false,1,2022-12-27,1,2
+CS-00188,SINT-874518951,Las Terrazas,Suroccidente,10.977315,-74.830359,ZD-03,deslizamiento,media,,,27.5,Residencial,Formal,Concreto,Bueno,1972,2,true,false,1,2024-07-20,1,3
+CS-00189,,El Totumo,Suroccidente,10.959481,-74.810862,ZI-05,inundacion,baja,165,,5.0,Residencial,Informal,Material recuperado,Regular,2002,1,true,,2,,1,8
+CS-00190,,Nuevo Amanecer,Suroccidente,10.945606,-74.821567,ZI-04,inundacion,media,140,,5.5,Residencial,Informal,Madera,Regular,1998,1,false,,0,2024-01-02,1,2
+CS-00191,SINT-519561845,Loma Seca,Suroccidente,10.954403,-74.84077,ZD-01,deslizamiento,media,,,22.8,Residencial,Formal,Madera,Bueno,1974,1,true,true,0,2025-04-09,1,5
+CS-00192,,La Marea,Riomar,11.018028,-74.837345,ZI-07,inundacion,media,98,,3.2,Residencial,Informal,Madera,Malo,2023,1,true,,0,2024-09-04,2,13
+CS-00193,,El Filo,Suroccidente,10.95707,-74.836537,ZD-01,deslizamiento,media,,,29.1,Residencial,Informal,Ladrillo,Bueno,2010,1,false,false,1,2024-01-22,1,3
+CS-00194,SINT-900404339,Loma Seca,Suroccidente,10.957093,-74.840499,ZD-01,deslizamiento,alta,,,45.1,Comercial,Formal,Madera,Bueno,2017,1,true,false,0,2024-11-30,0,0
+CS-00195,SINT-612087177,Loma Seca,Suroccidente,10.956626,-74.845064,ZF-01,incendio_forestal,media,,66,2.4,Residencial,Formal,Ladrillo,Regular,2004,1,true,,1,2023-10-06,1,2
+CS-00196,SINT-556822081,La Greda,Metropolitana,10.92955,-74.810127,ZD-05,deslizamiento,alta,,,40.6,Residencial,Formal,Concreto,Regular,1969,1,true,false,0,,2,7
+CS-00197,SINT-505622969,Loma Seca,Suroccidente,10.959995,-74.844997,ZF-01,incendio_forestal,baja,,86,2.4,Residencial,Formal,Ladrillo,Bueno,2011,1,true,,0,2025-04-30,1,6
+CS-00198,SINT-052600767,Loma Seca,Suroccidente,10.955734,-74.846256,ZF-01,incendio_forestal,baja,,91,5.3,Residencial,Formal,Ladrillo,Bueno,1995,2,true,,0,2022-11-01,1,4
+CS-00199,SINT-581388622,El Cardón,Suroccidente,10.972144,-74.845086,ZD-02,deslizamiento,alta,,,34.5,Mixto,Formal,Concreto,Malo,1970,1,true,false,1,,1,5
+CS-00200,SINT-346250148,La Marea,Riomar,11.01675,-74.839129,ZI-07,inundacion,baja,201,,8.1,Residencial,Formal,Concreto,Bueno,1999,1,true,,0,,1,5
+CS-00201,SINT-523164870,La Marea,Riomar,11.01637,-74.839157,ZI-07,inundacion,baja,187,,8.3,Residencial,Formal,Concreto,Bueno,1970,2,true,,0,2026-02-04,1,7
+CS-00202,SINT-068094118,Vista al Río,Suroccidente,10.977335,-74.826981,ZD-03,deslizamiento,media,,,24.1,Residencial,Formal,Concreto,Bueno,2000,3,true,false,1,2023-03-29,2,7
+CS-00203,,Nuevo Amanecer,Suroccidente,10.942754,-74.822402,ZI-04,inundacion,alta,34,,1.3,Residencial,Informal,Material recuperado,Malo,2021,1,false,,2,2023-07-02,2,8
+CS-00204,SINT-299483358,ALTOS DEL ROBLE,Riomar,11.000696,-74.847544,ZF-02,incendio_forestal,media,,56,3.5,Residencial,Formal,Ladrillo,Malo,1985,2,true,,0,,1,2
+CS-00205,SINT-418487610,Campo Arcilla,Norte-Centro Histórico,10.990243,-74.836535,ZD-04,deslizamiento,media,,,21.5,Residencial,Formal,Concreto,Bueno,1978,1,true,false,0,2024-01-09,1,4
+CS-00206,SINT-175001685,Brisas del Caño,Suroriente,10.937749,-74.785586,ZI-01,inundacion,media,69,,1.4,Residencial,Formal,Concreto,Bueno,1987,2,true,,0,2025-05-29,1,7
+CS-00207,,Las Terrazas,Suroccidente,10.973143,-74.831615,ZD-03,deslizamiento,media,,,18.7,Residencial,Informal,Material recuperado,Malo,2026,1,false,false,0,,1,4
+CS-00208,SINT-619165289,La Marea,Riomar,11.014663,-74.839478,ZI-07,inundacion,baja,154,,7.1,Mixto,Formal,Concreto,Malo,1989,1,true,,0,,1,5
+CS-00209,SINT-338192529,Nuevo Amanecer,Suroccidente,10.943385,-74.821463,ZI-04,inundacion,media,135,,2.8,Residencial,Formal,Concreto,Regular,2014,3,true,,0,2022-06-24,1,3
+CS-00210,SINT-610928092,Nuevo Amanecer,Suroccidente,10.944155,-74.821423,ZI-04,inundacion,media,136,,1.8,Residencial,Formal,Ladrillo,Regular,1994,1,true,,3,2025-02-24,2,4
+CS-00211,SINT-609602931,Monte Claro,Suroccidente,10.959736,-74.839362,ZF-01,incendio_forestal,media,,64,7.3,Mixto,Formal,Concreto,Bueno,1971,1,true,,1,2023-10-15,2,5
+CS-00212,,Monte Claro,Suroccidente,10.956494,-74.840429,ZF-01,incendio_forestal,media,,24,1.5,Residencial,Informal,Ladrillo,Bueno,2026,1,false,,0,,2,6
+CS-00213,SINT-779423071,Vista al Río,Suroccidente,10.96968,-74.827899,ZD-03,deslizamiento,baja,,,9.5,Residencial,Formal,Concreto,Regular,1974,1,true,false,1,,2,8
+CS-00214,,Nuevo Amanecer,Suroccidente,10.93979,-74.820557,ZI-04,inundacion,media,128,,1.8,Mixto,Informal,Material recuperado,Malo,2004,1,false,,0,2024-05-14,1,5
+CS-00215,,Siete Escalones,Metropolitana,10.92485,-74.809075,ZD-05,deslizamiento,baja,,,8.3,Residencial,Informal,Ladrillo,Malo,2025,1,false,true,0,,1,4
+CS-00216,SINT-249578095,La Barcaza,Norte-Centro Histórico,10.982782,-74.788161,ZI-03,inundacion,media,95,,6.3,Comercial,Formal,Madera,Bueno,1976,1,true,,1,2023-12-24,0,0
+CS-00217,SINT-368587979,Cerro Trupial,Riomar,11.00309,-74.853349,ZF-02,incendio_forestal,media,,63,1.1,Residencial,Formal,Concreto,Bueno,1994,2,true,,3,2022-04-23,1,1
+CS-00218,SINT-446809203,La Marea,Riomar,11.015159,-74.838657,ZI-07,inundacion,media,88,,3.0,Residencial,Formal,Concreto,Bueno,1999,1,true,,0,,1,1
+CS-00219,SINT-254379915,El Barranco,Norte-Centro Histórico,10.984891,-74.833921,ZD-04,deslizamiento,baja,,,17.5,Residencial,Formal,Ladrillo,Regular,1984,1,true,false,0,,1,4
+CS-00220,,Puerto Iguana,Suroriente,10.962739,-74.779611,ZI-02,inundacion,alta,53,,3.0,Mixto,Informal,Madera,Malo,2016,1,true,,0,,3,17
+CS-00221,,Villa Ceiba,Suroccidente,10.961225,-74.807013,ZI-05,inundacion,baja,175,,5.1,Mixto,Informal,Concreto,Malo,2011,1,true,,0,2024-11-04,1,1
+CS-00222,SINT-939046278,Campo Arcilla,Norte-Centro Histórico,10.984373,-74.837462,ZD-04,deslizamiento,baja,,,10.7,Residencial,Formal,Ladrillo,Bueno,2023,2,true,false,0,2023-12-16,1,3
+CS-00223,SINT-649956415,Campo Arcilla,Norte-Centro Histórico,10.985505,-74.836756,ZD-04,deslizamiento,media,,,19.9,Residencial,Formal,Ladrillo,Regular,1998,1,true,false,2,2022-02-23,1,4
+CS-00224,,Villa Ceiba,Suroccidente,10.963842,-74.807797,ZI-05,inundacion,media,64,,2.7,Residencial,Informal,Material recuperado,Bueno,2012,1,false,,2,2022-11-04,1,2
+CS-00225,SINT-054956936,Callejón Viejo,Norte-Centro Histórico,10.977878,-74.790439,ZI-03,inundacion,alta,21,,5.2,Mixto,Formal,Ladrillo,Bueno,2015,2,true,,2,2025-09-02,2,11
+CS-00226,SINT-331679760,Las Terrazas,Suroccidente,10.972898,-74.83244,ZD-03,deslizamiento,baja,,,10.0,Residencial,Formal,Ladrillo,Regular,2021,2,true,false,0,2023-07-10,1,5
+CS-00227,SINT-738790450,Campo Arcilla,Norte-Centro Histórico,10.985257,-74.837684,ZD-04,deslizamiento,media,,,23.3,Residencial,Formal,Madera,Bueno,2007,1,false,false,2,,1,3
+CS-00228,,Callejón Viejo,Norte-Centro Histórico,10.981493,-74.789606,ZI-03,inundacion,media,96,,3.9,Residencial,Informal,Ladrillo,Bueno,2026,1,false,,0,,1,6
+CS-00229,,La Greda,Metropolitana,10.927337,-74.810662,ZD-05,deslizamiento,media,,,24.4,Mixto,Informal,Ladrillo,Malo,2025,1,false,false,0,2023-08-15,2,4
+CS-00230,,El Totumo,Suroccidente,10.961973,-74.809975,ZI-05,inundacion,baja,158,,6.1,Residencial,Informal,Madera,Bueno,2019,1,false,,0,2025-03-26,1,5
+CS-00231,SINT-078182549,Cerro Trupial,Riomar,11.001769,-74.851696,ZF-02,incendio_forestal,media,,29,7.3,Residencial,Formal,Ladrillo,Bueno,1985,1,true,,1,2024-09-03,1,5
+CS-00232,,Loma Seca,Suroccidente,10.955962,-74.841524,ZD-01,deslizamiento,alta,,,33.2,Residencial,Informal,Madera,Malo,2015,1,true,false,2,,1,2
+CS-00233,SINT-809753381,El Totumo,Suroccidente,10.963001,-74.809839,ZI-05,inundacion,baja,168,,2.5,Residencial,Formal,Concreto,Regular,1969,1,true,,0,2024-10-23,3,8
+CS-00234,SINT-342247501,Los Almendros,Riomar,-74.821862,11.004599,ZI-06,inundacion,baja,186,,9.2,Residencial,Formal,Ladrillo,Bueno,2002,1,true,,0,2025-07-15,1,6
+CS-00235,SINT-710512580,Los Almendros,Riomar,11.003031,-74.819856,ZI-06,inundacion,media,88,,6.4,Residencial,Formal,Ladrillo,Bueno,1974,1,true,,1,,1,1
+CS-00236,SINT-107821389,Campo Arcilla,Norte-Centro Histórico,10.987015,-74.838886,ZD-04,deslizamiento,media,,,28.2,Residencial,Formal,Concreto,Bueno,2001,1,true,true,1,2026-05-31,1,3
+CS-00237,SINT-002042360,Playa Mangle,Riomar,11.020508,-74.834791,ZI-07,inundacion,baja,162,,5.5,Residencial,Formal,Concreto,Regular,2002,2,true,,0,,1,4
+CS-00238,,Callejón Viejo,Norte-Centro Histórico,10.981171,-74.79068,ZI-03,inundacion,baja,174,,8.7,Residencial,Informal,Material recuperado,Regular,2000,1,false,,0,2026-02-10,1,3
+CS-00239,,Callejón Viejo,Norte-Centro Histórico,10.977164,-74.790357,ZI-03,inundacion,alta,29,,2.2,Residencial,Informal,Ladrillo,Regular,2004,1,false,,1,2025-08-29,1,5
+CS-00240,,Las Terrazas,Suroccidente,10.974361,-74.830328,ZD-03,deslizamiento,alta,,,31.7,Residencial,Informal,Madera,Regular,2019,1,true,false,2,2022-04-12,1,2
+CS-00241,,El Cardón,Suroccidente,10.968826,-74.845631,ZD-02,deslizamiento,alta,,,38.9,Residencial,Informal,Madera,Malo,2009,1,true,false,1,,2,9
+CS-00242,,Cuesta Blanca,Suroccidente,10.970609,-74.844847,ZD-02,deslizamiento,alta,,,41.1,Mixto,Informal,Material recuperado,Bueno,2018,1,true,false,2,2022-01-03,1,5
+CS-00243,SINT-512270741,Los Almendros,Riomar,11.004064,-74.82102,ZI-06,inundacion,media,82,,6.6,Residencial,Formal,Ladrillo,Bueno,1996,1,true,,0,2025-01-17,2,6
+CS-00244,SINT-021015224,Villa Ceiba,Suroccidente,10.963946,-74.806642,ZI-05,inundacion,baja,191,,4.5,Residencial,Formal,Ladrillo,Bueno,2004,1,true,,0,2024-11-18,3,10
+CS-00245,,Brisas del Caño,Suroriente,10.938637,-74.786267,ZI-01,inundacion,alta,32,,3.2,Mixto,Informal,Material recuperado,Regular,2025,1,false,,0,2023-07-13,1,5
+CS-00246,,Brisas del Caño,Suroriente,10.94021,-74.786722,ZI-01,inundacion,media,98,,2.5,Residencial,Informal,Madera,Regular,2009,1,false,,0,2025-06-12,1,5
+CS-00247,SINT-895166144,El Trupillo,Suroriente,10.960424,-74.783925,ZI-02,inundacion,media,126,,5.6,Residencial,Formal,Ladrillo,Bueno,1991,2,true,,0,2022-02-16,3,12
+CS-00248,SINT-350658241,Vista al Río,Suroccidente,10.96908,-74.827448,ZD-03,deslizamiento,baja,,,9.9,Residencial,Formal,Ladrillo,Regular,2023,1,true,false,0,,1,4
+CS-00249,,Loma Seca,Suroccidente,10.95569,-74.840436,ZD-01,deslizamiento,alta,,,38.9,Residencial,Informal,Madera,Malo,2026,1,true,false,0,2026-03-25,1,5
+CS-00250,SINT-284787144,Los Almendros,Riomar,11.005831,-74.8171,ZI-06,inundacion,media,63,,2.9,Residencial,Formal,Concreto,Regular,1997,1,true,,0,2023-12-02,1,4
+CS-00251,SINT-004415247,Las Terrazas,Suroccidente,10.973998,-74.830466,ZD-03,deslizamiento,alta,,,44.8,Residencial,Formal,Concreto,Regular,2013,2,true,false,3,,1,5
+CS-00252,SINT-481526282,Altos del Roble,Riomar,11.00946,-74.815746,ZI-06,inundacion,baja,191,,8.2,Residencial,Formal,Concreto,Bueno,1997,1,true,,0,,1,6
+CS-00253,,Las Terrazas,Suroccidente,10.976861,-74.830053,ZD-03,deslizamiento,media,,,20.3,Residencial,Informal,Concreto,Regular,2007,1,true,false,2,2022-06-13,2,8
+CS-00254,,El Trupillo,Suroriente,10.960516,-74.782125,ZI-02,inundacion,media,134,,3.4,Residencial,Informal,Madera,Bueno,2005,1,true,,0,2023-01-14,2,7
+CS-00255,,Loma Seca,Suroccidente,10.958473,-74.844832,ZF-01,incendio_forestal,media,,24,6.8,Residencial,Informal,Ladrillo,Bueno,2024,1,true,,0,2026-01-06,2,6
+CS-00256,,El Filo,Suroccidente,10.957564,-74.838581,ZD-01,deslizamiento,media,,,18.2,Residencial,Informal,Material recuperado,Malo,2017,1,true,false,0,2022-10-13,1,4
+CS-00257,,Cuesta Blanca,Suroccidente,10.970042,-74.844997,ZD-02,deslizamiento,alta,,,44.9,Residencial,Informal,Concreto,Malo,2024,1,false,false,1,2023-06-16,1,1
+CS-00258,,Siete Escalones,Metropolitana,10.926808,-74.808908,ZD-05,deslizamiento,media,,,27.2,Residencial,Informal,Madera,Malo,1996,1,false,false,0,,2,7
+CS-00259,,El Filo,Suroccidente,10.953963,-74.837434,ZD-01,deslizamiento,media,,,30.8,Residencial,Informal,Madera,Bueno,2026,1,false,false,0,,1,5
+CS-00260,,Brisas del Caño,Suroriente,10.94021,-74.786703,ZI-01,inundacion,media,96,,2.5,Residencial,Informal,Ladrillo,Malo,2026,1,true,,0,,3,6
+CS-00261,SINT-847365287,Villa Ceiba,Suroccidente,10.960589,-74.807912,ZI-05,inundacion,media,108,,1.0,Residencial,Formal,Ladrillo,Regular,2007,1,true,,0,2026-02-16,1,5
+CS-00262,SINT-662175708,Las Terrazas,Suroccidente,10.979027,-74.829185,ZD-03,deslizamiento,baja,,,12.4,Residencial,Formal,Concreto,Regular,1972,2,true,false,0,2024-04-06,2,3
+CS-00263,SINT-419126268,Las Terrazas,Suroccidente,10.976513,-74.829181,ZD-03,deslizamiento,media,,,16.3,Residencial,Formal,Ladrillo,Malo,2021,1,true,false,0,2022-02-11,2,5
+CS-00264,,Puerto Iguana,Suroriente,10.961729,-74.778434,ZI-02,inundacion,media,88,,7.1,Residencial,Informal,Ladrillo,Malo,2004,1,false,,2,2022-07-04,1,6
+CS-00265,,Brisas del Caño,Suroriente,10.938765,-74.787284,ZI-01,inundacion,media,144,,1.3,Residencial,Informal,Ladrillo,Regular,2013,1,false,,1,,1,5
+CS-00266,SINT-916348559,Nuevo Amanecer,Suroccidente,10.941276,-74.821305,ZI-04,inundacion,media,115,,7.2,Residencial,Formal,Madera,Regular,2021,1,true,,3,2024-12-26,1,2
+CS-00267,,Matarratón,Suroccidente,10.945219,-74.823044,ZI-04,inundacion,alta,27,,3.4,Residencial,Informal,Madera,Malo,2003,1,false,,0,2024-10-04,2,9
+CS-00268,SINT-449364385,La Marea,Riomar,11.015289,-74.83843,ZI-07,inundacion,media,70,,6.4,Residencial,Formal,Madera,Bueno,1985,1,true,,0,2026-05-22,2,5
+CS-00269,SINT-201548722,Campo Arcilla,Norte-Centro Histórico,10.988856,-74.83808,ZD-04,deslizamiento,alta,,,47.8,Residencial,Formal,Concreto,Regular,2020,1,true,false,3,2022-09-21,1,2
+CS-00270,,Altos del Roble,Riomar,11.004339,-74.847837,ZF-02,incendio_forestal,media,,61,6.1,Residencial,Informal,Ladrillo,Bueno,2020,1,false,,0,,1,2
+CS-00271,SINT-210464199,Vista al Río,Suroccidente,10.977796,-74.828278,ZD-03,deslizamiento,media,,,21.5,Residencial,Formal,Ladrillo,Regular,2016,1,true,false,0,,3,8
+CS-00272,,Cuesta Blanca,Suroccidente,10.967282,-74.843305,ZD-02,deslizamiento,media,,,27.3,Residencial,Informal,Madera,Regular,2012,1,false,false,1,2024-04-08,1,6
+CS-00273,,Monte Claro,Suroccidente,10.96146,-74.841703,ZF-01,incendio_forestal,baja,,109,9.2,Residencial,Informal,Madera,Malo,2026,1,false,,0,2026-06-06,2,11
+CS-00274,SINT-858531837,Cerro Trupial,Riomar,11.006397,-74.851061,ZF-02,incendio_forestal,baja,,139,9.1,Residencial,Formal,Concreto,Regular,2015,1,true,,0,,2,10
+CS-00275,SINT-762569708,Monte Claro,Suroccidente,10.960277,-74.838758,ZF-01,incendio_forestal,baja,,84,8.9,Residencial,Formal,Concreto,Bueno,1995,1,true,,0,,1,2
+CS-00276,SINT-454166329,Brisas del Caño,Suroriente,10.942652,-74.785881,ZI-01,inundacion,media,81,,7.6,Residencial,Formal,Ladrillo,Regular,1993,1,true,,0,2024-12-01,1,2
+CS-00277,,Cerro Trupial,Riomar,11.002075,-74.852189,ZF-02,incendio_forestal,media,,37,1.8,Residencial,Informal,Ladrillo,Bueno,2023,1,false,,1,2025-10-05,2,6
+CS-00278,,La Greda,Metropolitana,10.928574,-74.812188,ZD-05,deslizamiento,media,,,26.2,Mixto,Informal,Ladrillo,Malo,2005,1,false,true,1,2023-11-25,1,4
+CS-00279,,El Totumo,Suroccidente,10.959799,-74.810652,ZI-05,inundacion,baja,151,,7.3,Residencial,Informal,Material recuperado,Bueno,2024,1,true,,0,2022-07-17,2,10
+CS-00280,SINT-142025384,El Barranco,Norte-Centro Histórico,10.991037,-74.833237,ZD-04,deslizamiento,baja,,,17.0,Residencial,Formal,Concreto,Malo,2014,2,true,false,0,,1,5
+CS-00281,,Nuevo Amanecer,Suroccidente,10.944671,-74.822787,ZI-04,inundacion,alta,11,,2.3,Residencial,Informal,Ladrillo,Regular,2019,1,false,,0,2025-03-25,1,1
+CS-00282,,Puerto Iguana,Suroriente,10.962777,-74.777946,ZI-02,inundacion,alta,14,,3.3,Residencial,Informal,Ladrillo,Regular,2023,1,true,,0,2024-05-01,1,8
+CS-00283,SINT-259845474,Callejón Viejo,Norte-Centro Histórico,10.975206,-74.790414,ZI-03,inundacion,baja,178,,7.9,Residencial,Formal,Ladrillo,Regular,1992,2,true,,0,2023-08-07,2,8
+CS-00284,,El Barranco,Norte-Centro Histórico,10.989488,-74.832232,ZD-04,deslizamiento,media,,,25.9,Residencial,Informal,Ladrillo,Malo,2010,1,true,false,0,2022-04-07,1,3
+CS-00285,,Cuesta Blanca,Suroccidente,10.970416,-74.843854,ZD-02,deslizamiento,alta,,,30.8,Residencial,Informal,Ladrillo,Regular,2023,1,true,false,0,2026-02-02,1,3
+CS-00286,,El Totumo,Suroccidente,10.959991,-74.810322,ZI-05,inundacion,media,121,,2.4,Residencial,Informal,Madera,Regular,2019,1,true,,3,,1,5
+CS-00287,SINT-845560581,La Marea,Riomar,11.017897,-74.838119,ZI-07,inundacion,baja,165,,2.6,Residencial,Formal,Ladrillo,Bueno,1974,1,true,,0,2023-01-24,2,4
+CS-00288,SINT-274633486,Brisas del Caño,Suroriente,10.941049,-74.787385,ZI-01,inundacion,baja,181,,8.4,Residencial,Formal,Ladrillo,Regular,1990,1,true,,0,,1,5
+CS-00289,SINT-058167952,Loma Seca,Suroccidente,10.955718,-74.842975,ZF-01,incendio_forestal,media,,35,5.1,Mixto,Formal,Ladrillo,Bueno,2005,2,true,,0,2025-03-20,1,4
+CS-00290,SINT-560775441,Cerro Trupial,Riomar,11.002288,-74.853068,ZF-02,incendio_forestal,media,,54,2.8,Residencial,Formal,Concreto,Bueno,2017,2,false,,1,2025-01-07,2,6
+CS-00291,,El Totumo,Suroccidente,10.964847,-74.810448,ZI-05,inundacion,baja,193,,2.7,Residencial,Informal,Material recuperado,Malo,2023,1,true,,0,,2,6
+CS-00292,,Matarratón,Suroccidente,10.943625,-74.823537,ZI-04,inundacion,media,93,,1.5,Residencial,Informal,Ladrillo,,1998,1,true,,0,2022-11-26,1,6
+CS-00293,SINT-665945956,Monte Claro,Suroccidente,10.961205,-74.841365,ZF-01,incendio_forestal,baja,,91,7.7,Residencial,Formal,Concreto,Regular,2005,1,true,,0,,1,2
+CS-00294,SINT-478470726,Campo Arcilla,Norte-Centro Histórico,10.989251,-74.840546,ZD-04,deslizamiento,baja,,,14.6,Residencial,Formal,Ladrillo,Bueno,1972,2,true,false,0,2026-06-28,2,6
+CS-00295,,Loma Seca,Suroccidente,10.960505,-74.84507,ZF-01,incendio_forestal,baja,,139,9.5,Residencial,Informal,Material recuperado,Malo,2009,1,false,,0,2022-02-02,1,4
+CS-00296,,Las Terrazas,Suroccidente,10.97094,-74.831522,ZD-03,deslizamiento,baja,,,15.6,Residencial,Informal,Material recuperado,Malo,2016,1,false,false,0,,1,3
+CS-00297,SINT-313255421,El Filo,Suroccidente,10.955206,-74.835227,ZD-01,deslizamiento,baja,,,9.5,Residencial,Formal,Concreto,Regular,1985,1,true,false,0,,1,4
+CS-00298,,El Filo,Suroccidente,10.956184,-74.839974,ZD-01,deslizamiento,alta,,,34.6,Residencial,Informal,Madera,Malo,1999,1,true,true,2,2025-11-18,1,2
+CS-00299,SINT-272442908,Brisas del Caño,Suroriente,10.938995,-74.786274,ZI-01,inundacion,alta,40,,5.1,Residencial,Formal,Concreto,Bueno,2018,1,true,,1,,2,4
+CS-00300,,Loma Seca,Suroccidente,10.95551,-74.843031,ZF-01,incendio_forestal,media,,33,2.9,Residencial,Informal,Ladrillo,Malo,2026,1,true,,0,,2,4
+CS-00301,SINT-689145698,Loma Seca,Suroccidente,10.953856,-74.843103,ZD-01,deslizamiento,media,,,22.6,Residencial,Formal,Madera,Regular,1989,1,true,false,1,,1,3
+CS-00302,SINT-822004799,La Greda,Metropolitana,10.928388,-74.813163,ZD-05,deslizamiento,baja,,,13.1,Residencial,Formal,Concreto,Malo,1985,2,true,true,0,2022-04-04,2,11
+CS-00303,SINT-786086316,Los Almendros,Riomar,11.005443,-74.820083,ZI-06,inundacion,media,149,,6.9,Residencial,Formal,Concreto,Bueno,2023,1,true,,1,,2,6
+CS-00304,,El Totumo,Suroccidente,10.95882,-74.810984,ZI-05,inundacion,baja,159,,2.4,Residencial,Informal,Material recuperado,Regular,2003,1,true,,0,,2,7
+CS-00305,,La Barcaza,Norte-Centro Histórico,10.983972,-74.786986,ZI-03,inundacion,media,99,,1.9,Residencial,Informal,Madera,Regular,2020,1,true,,1,2025-04-26,1,3
+CS-00306,SINT-321757730,Altos del Roble,Riomar,11.007725,-74.812452,ZI-06,inundacion,baja,197,,2.4,Residencial,Formal,Ladrillo,Regular,2022,1,true,,0,2024-01-08,2,5
+CS-00307,SINT-750766942,Cuesta Blanca,Suroccidente,10.96771,-74.841995,ZD-02,deslizamiento,baja,,,11.9,Residencial,Formal,Concreto,Malo,1969,3,true,false,0,,2,9
+CS-00308,,Nuevo Amanecer,Suroccidente,10.944888,-74.822637,ZI-04,inundacion,alta,8,,5.9,Residencial,Informal,Ladrillo,Regular,2012,1,true,,0,,2,8
+CS-00309,SINT-342162106,Cuesta Blanca,Suroccidente,10.967426,-74.842593,ZD-02,deslizamiento,media,,,28.0,Residencial,Formal,Madera,Regular,1994,2,true,false,0,,1,6
+CS-00310,SINT-434255529,El Trupillo,Suroriente,10.963322,-74.783695,ZI-02,inundacion,baja,183,,9.1,Residencial,Formal,Ladrillo,Bueno,2006,1,true,,0,2026-05-14,2,10
+CS-00311,SINT-074476694,Las Garzas,Suroriente,10.946424,-74.784845,ZI-01,inundacion,baja,157,,8.5,Residencial,Formal,Ladrillo,Regular,1994,3,true,,1,,1,4
+CS-00312,SINT-416299988,Playa Mangle,Riomar,11.016722,-74.835155,ZI-07,inundacion,baja,181,,5.7,Residencial,Formal,Ladrillo,Regular,1995,2,true,,0,2025-03-28,2,9
+CS-00313,SINT-242744128,Altos del Roble,Riomar,11.006058,-74.814305,ZI-06,inundacion,baja,159,,2.9,Residencial,Formal,Concreto,Bueno,1986,1,true,,1,2025-09-07,1,8
+CS-00314,SINT-236966959,Altos del Roble,Riomar,11.007442,-74.815913,ZI-06,inundacion,media,71,,3.6,Residencial,Formal,Concreto,Bueno,2013,1,true,,0,2022-09-14,1,1
+CS-00315,SINT-062863830,Vista al Río,Suroccidente,10.974574,-74.828136,ZD-03,deslizamiento,alta,,,31.5,Residencial,Formal,Ladrillo,Bueno,1980,2,true,false,2,,2,8
+CS-00316,SINT-261379302,Las Terrazas,Suroccidente,10.973747,-74.831078,ZD-03,deslizamiento,media,,,23.0,Residencial,Formal,Ladrillo,Bueno,1997,1,true,false,0,,2,10
+CS-00317,SINT-718158826,El Trupillo,Suroriente,10.961102,-74.781615,ZI-02,inundacion,media,72,,4.3,Residencial,Formal,Ladrillo,Malo,2023,2,true,,0,2026-02-11,1,4
+CS-00318,SINT-152666984,El Filo,Suroccidente,10.956002,-74.838304,ZD-01,deslizamiento,alta,,,32.7,Residencial,Formal,Ladrillo,Malo,1990,2,false,false,3,,1,4
+CS-00319,,El Filo,Suroccidente,10.954624,-74.83958,ZD-01,deslizamiento,alta,,,36.0,Residencial,Informal,Madera,Malo,2023,1,true,false,2,2024-07-28,2,10
+CS-00320,,Loma Seca,Suroccidente,10.954562,-74.843605,ZF-01,incendio_forestal,baja,,121,2.2,Residencial,Informal,Ladrillo,Regular,2007,1,true,,0,2022-07-29,1,3
+CS-00321,,Puerto Iguana,Suroriente,10.962678,-74.779131,ZI-02,inundacion,alta,32,,1.0,Residencial,Informal,Ladrillo,Regular,2006,1,true,,0,2025-02-12,1,2
+CS-00322,SINT-815076432,Vista al Río,Suroccidente,10.977749,-74.826787,ZD-03,deslizamiento,baja,,,8.4,Residencial,Formal,Madera,Bueno,1983,1,true,false,0,2025-07-31,1,5
+CS-00323,,Monte Claro,Suroccidente,10.957889,-74.842407,ZF-01,incendio_forestal,alta,,17,3.6,Residencial,Informal,Madera,Regular,2011,1,false,,0,2022-07-09,1,5
+CS-00324,,Las Garzas,Suroriente,10.946597,-74.784386,ZI-01,inundacion,media,129,,4.2,Residencial,Informal,Ladrillo,Regular,2015,1,true,,0,2024-03-29,1,2
+CS-00325,SINT-801261743,El Barranco,Norte-Centro Histórico,10.988322,-74.833108,ZD-04,deslizamiento,media,,,29.1,Residencial,Formal,,Bueno,2017,2,false,false,0,2022-02-06,1,4
+CS-00326,SINT-016543141,La Greda,Metropolitana,10.929351,-74.811611,ZD-05,deslizamiento,alta,,,37.7,Mixto,Formal,Ladrillo,Bueno,2008,1,true,true,0,2025-10-02,1,3
+CS-00327,,Puerto Iguana,Suroriente,10.963681,-74.778549,ZI-02,inundacion,media,125,,5.7,Residencial,Informal,Madera,Malo,2023,1,true,,0,,2,9
+CS-00328,,El Barranco,Norte-Centro Histórico,10.990218,-74.831879,ZD-04,deslizamiento,baja,,,8.0,Residencial,Informal,Madera,Regular,2026,1,false,false,0,,1,2
+CS-00329,SINT-427850388,Altos del Roble,Riomar,11.008652,-74.815765,ZI-06,inundacion,media,134,,2.4,Residencial,Formal,Concreto,Bueno,1979,1,true,,1,2023-10-02,1,3
+CS-00330,,Nuevo Amanecer,Suroccidente,10.944831,-74.821331,ZI-04,inundacion,media,149,,3.5,Residencial,Informal,Madera,Bueno,2002,1,false,,0,,1,3
+CS-00331,SINT-365817775,El Totumo,Suroccidente,10.962655,-74.810081,ZI-05,inundacion,baja,191,,8.4,Residencial,Formal,Madera,Bueno,2010,1,true,,0,2022-02-04,2,6
+CS-00332,,Monte Claro,Suroccidente,10.958785,-74.842428,ZF-01,incendio_forestal,alta,,7,4.0,Mixto,Informal,Madera,Regular,2022,1,true,,2,2023-07-12,1,4
+CS-00333,,La Greda,Metropolitana,10.930521,-74.811106,ZD-05,deslizamiento,alta,,,34.9,Residencial,Informal,Ladrillo,Regular,2014,1,true,false,3,,2,7
+CS-00334,SINT-406226114,El Totumo,Suroccidente,10.959481,-74.81087,ZI-05,inundacion,baja,166,,4.7,Residencial,Formal,Concreto,Regular,1982,2,true,,0,,3,7
+CS-00335,SINT-544948544,Cerro Trupial,Riomar,11.003871,-74.851736,ZF-02,incendio_forestal,media,,55,6.0,Comercial,Formal,Ladrillo,Regular,2001,1,true,,0,,0,0
+CS-00336,,Nuevo Amanecer,Suroccidente,10.944876,-74.822291,ZI-04,inundacion,alta,46,,1.1,Residencial,Informal,Madera,Bueno,2013,1,false,,1,2025-09-04,1,3
+CS-00337,SINT-168573136,El Trupillo,Suroriente,10.960025,-74.785091,ZI-02,inundacion,media,91,,4.5,Residencial,Formal,Ladrillo,Bueno,2022,2,true,,0,2024-11-13,1,3
+CS-00338,SINT-670827322,El Cardón,Suroccidente,10.969932,-74.846343,ZD-02,deslizamiento,alta,,,42.7,Residencial,Formal,Ladrillo,Bueno,1977,1,true,false,4,2022-01-26,1,1
+CS-00339,SINT-367465382,Villa Ceiba,Suroccidente,10.964437,-74.808925,ZI-05,inundacion,alta,41,,4.3,Residencial,Formal,,Bueno,1969,2,true,,2,2022-09-05,1,3
+CS-00340,SINT-450221041,Altos del Roble,Riomar,11.007688,-74.812999,ZI-06,inundacion,baja,159,,3.0,Residencial,Formal,Concreto,Bueno,1975,2,true,,0,2024-10-29,1,6
+CS-00341,SINT-853223402,Loma Seca,Suroccidente,10.953234,-74.840388,ZD-01,deslizamiento,baja,,,17.1,Mixto,Formal,Madera,Regular,1972,1,true,false,0,2022-10-06,2,5
+CS-00342,SINT-419428739,Las Terrazas,Suroccidente,10.972168,-74.82965,ZD-03,deslizamiento,media,,,16.2,Residencial,Formal,,Bueno,2006,1,true,false,1,2023-05-15,2,9
+CS-00343,SINT-865539828,Altos del Roble,Riomar,11.009669,-74.814048,ZI-06,inundacion,media,79,,6.7,Residencial,Formal,Concreto,Regular,2003,2,true,,0,2022-06-23,1,1
+CS-00344,SINT-710733324,Callejón Viejo,Norte-Centro Histórico,10.974765,-74.790646,ZI-03,inundacion,baja,199,,9.5,Residencial,Formal,,Bueno,1978,1,true,,0,2022-05-10,1,6
+CS-00345,SINT-663656398,Playa Mangle,Riomar,11.017058,-74.835375,ZI-07,inundacion,media,143,,1.1,Residencial,Formal,Concreto,Bueno,2011,1,true,,0,2025-03-24,1,4
+CS-00346,,Loma Seca,Suroccidente,10.95581,-74.84238,ZD-01,deslizamiento,alta,,,36.0,Residencial,Informal,Madera,Malo,2002,1,false,false,0,,2,7
+CS-00347,SINT-932417792,La Marea,Riomar,11.017249,-74.838387,ZI-07,inundacion,baja,154,,5.7,Residencial,Formal,Concreto,Regular,1969,1,true,,0,,2,7
+CS-00348,SINT-367014755,El Trupillo,Suroriente,10.960807,-74.785798,ZI-02,inundacion,alta,25,,5.8,Residencial,Formal,,Regular,2004,2,true,,1,2025-08-10,1,4
+CS-00349,SINT-070412206,Monte Claro,Suroccidente,10.958601,-74.83931,ZF-01,incendio_forestal,media,,76,1.0,Residencial,Formal,Ladrillo,Malo,1985,1,true,,0,2024-12-18,1,7
+CS-00350,,Brisas del Caño,Suroriente,10.9397,-74.787029,ZI-01,inundacion,media,128,,7.5,Residencial,Informal,Ladrillo,Malo,2025,1,false,,0,,1,3
+CS-00351,SINT-881296509,Monte Claro,Suroccidente,10.958764,-74.840186,ZF-01,incendio_forestal,media,,55,2.8,Residencial,Formal,Concreto,Bueno,1998,1,true,,0,,1,3
+CS-00352,SINT-880506744,La Greda,Metropolitana,10.928378,-74.810415,ZD-05,deslizamiento,alta,,,31.4,Residencial,Formal,Concreto,Malo,2000,1,true,true,2,,1,2
+CS-00353,SINT-031002833,Villa Ceiba,Suroccidente,10.960325,-74.808885,ZI-05,inundacion,alta,18,,3.5,Mixto,Formal,Concreto,Bueno,2007,1,true,,3,2024-07-21,2,12
+CS-00354,SINT-067800647,Loma Seca,Suroccidente,10.955525,-74.842181,ZD-01,deslizamiento,alta,,,39.7,Residencial,Formal,Madera,Bueno,1985,2,true,false,1,,2,7
+CS-00355,SINT-314258650,Brisas del Caño,Suroriente,10.937764,-74.785328,ZI-01,inundacion,media,94,,5.4,Residencial,Formal,Concreto,Bueno,2019,1,true,,0,,1,3
+CS-00356,,Matarratón,Suroccidente,10.942117,-74.823864,ZI-04,inundacion,media,130,,7.2,Residencial,Informal,Ladrillo,Regular,2021,1,true,,0,2023-06-09,1,3
+CS-00357,,La Marea,Riomar,11.021365,-74.837901,ZI-07,inundacion,baja,168,,9.0,Residencial,Informal,Madera,Malo,2025,1,false,,0,2022-09-09,1,4
+CS-00358,,Matarratón,Suroccidente,10.947975,-74.823353,ZI-04,inundacion,media,104,,6.5,Residencial,Informal,Concreto,Malo,2015,1,true,,1,2022-08-15,1,4
+CS-00359,SINT-697479708,Playa Mangle,Riomar,11.022085,-74.834424,ZI-07,inundacion,baja,203,,6.7,Residencial,Formal,Ladrillo,Regular,2002,2,true,,0,2024-06-16,1,2
+CS-00360,,Loma Seca,Suroccidente,10.957208,-74.840358,ZD-01,deslizamiento,alta,,,46.9,Residencial,Informal,Madera,Malo,2008,1,true,true,2,2025-01-17,2,7
+CS-00361,,Matarratón,Suroccidente,10.946543,-74.823799,ZI-04,inundacion,alta,28,,4.1,Residencial,Informal,Ladrillo,Malo,2002,1,false,,0,2025-12-13,1,5
+CS-00362,,Nuevo Amanecer,Suroccidente,10.945987,-74.821849,ZI-04,inundacion,media,124,,5.7,Residencial,Informal,Ladrillo,Malo,2001,1,true,,0,,2,8
+CS-00363,,Villa Ceiba,Suroccidente,10.964919,-74.808058,ZI-05,inundacion,media,64,,6.8,Mixto,Informal,Material recuperado,Regular,2021,1,true,,0,2024-07-31,1,8
+CS-00364,SINT-915962936,Campo Arcilla,Norte-Centro Histórico,10.989197,-74.839573,ZD-04,deslizamiento,media,,,21.7,Residencial,Formal,Ladrillo,Malo,2000,2,true,false,0,,1,4
+CS-00365,SINT-460178526,El Barranco,Norte-Centro Histórico,10.985305,-74.833173,ZD-04,deslizamiento,baja,,,16.8,Residencial,Formal,Ladrillo,Bueno,1994,2,true,false,0,,1,2
+CS-00366,SINT-952105803,Altos del Roble,Riomar,11.00299,-74.846649,ZF-02,incendio_forestal,media,,46,4.5,Mixto,Formal,Concreto,Bueno,1997,1,true,,0,,1,2
+CS-00367,SINT-976611062,Altos del Roble,Riomar,11.007877,-74.81237,ZI-06,inundacion,baja,191,,8.1,Residencial,Formal,Concreto,Regular,1993,1,true,,0,,1,1
+CS-00368,SINT-818827854,Matarratón,Suroccidente,10.939517,-74.823663,ZI-04,inundacion,baja,199,,4.9,Residencial,Formal,Ladrillo,Regular,2022,3,true,,0,,2,8
+CS-00369,,Siete Escalones,Metropolitana,10.929524,-74.808654,ZD-05,deslizamiento,alta,,,40.2,Residencial,Informal,Madera,Regular,2026,1,true,false,0,,1,3
+CS-00370,SINT-396415611,Altos del Roble,Riomar,11.009538,-74.814367,ZI-06,inundacion,media,92,,3.2,Residencial,Formal,Ladrillo,Bueno,2010,1,true,,0,2026-01-29,1,5
+CS-00371,,El Cardón,Suroccidente,10.96745,-74.847769,ZD-02,deslizamiento,media,,,30.5,Mixto,Informal,Madera,Malo,2001,1,false,true,0,2024-02-24,1,4
+CS-00372,,Nuevo Amanecer,Suroccidente,10.943911,-74.82238,ZI-04,inundacion,alta,32,,2.3,Residencial,Informal,Ladrillo,Bueno,1997,1,true,,2,2022-02-10,2,4
+CS-00373,SINT-198501231,Los Almendros,Riomar,11.003195,-74.817454,ZI-06,inundacion,baja,188,,7.6,Residencial,Formal,Concreto,Regular,1969,1,true,,0,,2,6
+CS-00374,SINT-282186242,Cerro Trupial,Riomar,11.004176,-74.853719,ZF-02,incendio_forestal,baja,,114,6.8,Residencial,Formal,Concreto,Bueno,1996,2,true,,0,2022-02-10,1,5
+CS-00375,SINT-797341295,Cerro Trupial,Riomar,11.006693,-74.850232,ZF-02,incendio_forestal,baja,,147,3.3,Mixto,Formal,Concreto,Bueno,1998,1,true,,0,,2,8
+CS-00376,SINT-814268272,El Totumo,Suroccidente,10.957857,-74.811088,ZI-05,inundacion,media,129,,2.7,Mixto,Formal,Concreto,Regular,2023,2,true,,2,,1,3
+CS-00377,,Loma Seca,Suroccidente,10.955887,-74.841551,ZD-01,deslizamiento,alta,,,41.6,Residencial,Informal,Ladrillo,,2011,1,true,false,0,2023-12-15,1,4
+CS-00378,,Siete Escalones,Metropolitana,10.928191,-74.807257,ZD-05,deslizamiento,baja,,,8.7,Residencial,Informal,Material recuperado,Bueno,2010,1,true,false,1,,2,7
+CS-00379,,Cuesta Blanca,Suroccidente,10.966254,-74.84366,ZD-02,deslizamiento,baja,,,17.4,Residencial,Informal,Madera,Regular,2026,1,false,true,0,,2,7
+CS-00380,SINT-614890406,Altos del Roble,Riomar,11.00442,-74.849617,ZF-02,incendio_forestal,alta,,19,4.4,Residencial,Formal,Ladrillo,Bueno,2018,1,true,,1,2026-06-25,3,13
+CS-00381,SINT-438495168,Vista al Río,Suroccidente,10.97735,-74.828372,ZD-03,deslizamiento,media,,,29.1,Residencial,Formal,Ladrillo,Regular,2003,1,true,false,0,,1,4
+CS-00382,,La Greda,Metropolitana,10.930244,-74.811308,ZD-05,deslizamiento,alta,,,44.7,Residencial,Informal,Madera,Malo,2018,1,true,false,0,,3,13
+CS-00383,,Villa Ceiba,Suroccidente,10.95873,-74.808668,ZI-05,inundacion,media,88,,2.2,Residencial,Informal,Concreto,Regular,2023,1,true,,0,2025-06-03,2,11
+CS-00384,SINT-649111825,Villa Ceiba,Suroccidente,10.962901,-74.806838,ZI-05,inundacion,baja,160,,3.3,Residencial,Formal,Ladrillo,,2011,3,true,,0,,1,4
+CS-00385,,Nuevo Amanecer,Suroccidente,10.93991,-74.821399,ZI-04,inundacion,alta,47,,2.3,Residencial,Informal,Material recuperado,Malo,1998,1,true,,1,,1,4
+CS-00386,,Loma Seca,Suroccidente,10.957404,-74.840196,ZD-01,deslizamiento,alta,,,38.2,Residencial,Informal,Madera,Regular,2000,1,false,true,0,,1,3
+CS-00387,,Siete Escalones,Metropolitana,10.93017,-74.806658,ZD-05,deslizamiento,baja,,,15.9,Residencial,Informal,Madera,Regular,2009,1,true,false,1,,1,1
+CS-00388,SINT-503074719,El Totumo,Suroccidente,10.966492,-74.809619,ZI-05,inundacion,media,95,,4.2,Mixto,Formal,Ladrillo,Bueno,2018,1,true,,0,2022-11-11,1,2
+CS-00389,SINT-299003877,La Marea,Riomar,11.014934,-74.839764,ZI-07,inundacion,baja,194,,8.2,Residencial,Formal,Concreto,Bueno,2007,1,true,,0,2026-05-02,1,5
+CS-00390,,Vista al Río,Suroccidente,10.974683,-74.82798,ZD-03,deslizamiento,alta,,,28.9,Residencial,Informal,Material recuperado,Bueno,2003,1,true,false,1,2024-06-17,1,3
+CS-00391,,Cuesta Blanca,Suroccidente,10.972175,-74.8436,ZD-02,deslizamiento,media,,,19.2,Residencial,Informal,Madera,Regular,2018,1,true,false,1,,1,3
+CS-00392,SINT-887577549,Monte Claro,Suroccidente,10.960031,-74.838822,ZF-01,incendio_forestal,baja,,89,3.1,Residencial,Formal,Ladrillo,Regular,1978,1,false,,0,2025-09-11,2,3
+CS-00393,,Las Garzas,Suroriente,10.942055,-74.784313,ZI-01,inundacion,media,102,,6.8,Residencial,Informal,Madera,Regular,2019,1,true,,4,,1,4
+CS-00394,SINT-611394332,Vista al Río,Suroccidente,10.970264,-74.828353,ZD-03,deslizamiento,media,,,21.3,Mixto,Formal,Material recuperado,Regular,1972,1,true,false,0,2023-06-10,1,5
+CS-00395,SINT-272068070,Los Almendros,Riomar,11.002201,-74.819868,ZI-06,inundacion,baja,157,,2.2,Mixto,Formal,Ladrillo,Bueno,1981,1,true,,0,2025-12-23,1,4
+CS-00396,SINT-359271741,Las Garzas,Suroriente,10.937263,-74.784672,ZI-01,inundacion,baja,182,,4.6,Residencial,Formal,Concreto,Bueno,2015,1,true,,0,2026-06-26,1,4
+CS-00397,,El Filo,Suroccidente,10.956556,-74.838732,ZD-01,deslizamiento,alta,,,43.4,Residencial,Informal,Material recuperado,Regular,1998,1,true,false,1,,1,2
+CS-00398,SINT-661306893,La Marea,Riomar,11.017586,-74.838645,ZI-07,inundacion,baja,197,,6.6,Residencial,Formal,Concreto,Bueno,1991,1,true,,0,2025-11-13,1,8
+CS-00399,SINT-951047111,Loma Seca,Suroccidente,10.95755,-74.844466,ZF-01,incendio_forestal,alta,,3,3.0,Residencial,Formal,Concreto,Bueno,2009,1,true,,0,,1,2
+CS-00400,SINT-732089149,La Marea,Riomar,11.020808,-74.837954,ZI-07,inundacion,baja,177,,6.8,Residencial,Formal,Concreto,Bueno,1987,2,true,,0,2025-05-23,2,7
+CS-00401,SINT-365128666,El Trupillo,Suroriente,10.960156,-74.782004,ZI-02,inundacion,baja,174,,5.4,Residencial,Formal,Madera,Bueno,2015,2,true,,0,2024-10-14,1,5
+CS-00402,SINT-039041637,Siete Escalones,Metropolitana,10.928809,-74.807811,ZD-05,deslizamiento,media,,,23.5,Residencial,Formal,Ladrillo,Malo,2017,2,true,false,0,2025-08-13,1,4
+CS-00403,,Nuevo Amanecer,Suroccidente,10.942072,-74.822417,ZI-04,inundacion,alta,25,,4.0,Residencial,Informal,Ladrillo,Malo,2006,1,false,,2,,1,4
+CS-00404,SINT-543098178,Cerro Trupial,Riomar,11.001679,-74.850029,ZF-02,incendio_forestal,media,,23,4.0,Residencial,Formal,Concreto,Regular,1994,1,true,,0,,1,2
+CS-00405,SINT-145966445,Matarratón,Suroccidente,10.946517,-74.824909,ZI-04,inundacion,media,128,,5.7,Residencial,Formal,Concreto,Bueno,1972,1,true,,0,2025-10-21,1,1
+CS-00406,,El Totumo,Suroccidente,10.958109,-74.809856,ZI-05,inundacion,alta,16,,4.0,Residencial,Informal,Ladrillo,Regular,2013,1,true,,2,2025-05-13,1,4
+CS-00407,,El Totumo,Suroccidente,10.957307,-74.810323,ZI-05,inundacion,alta,27,,5.5,Residencial,Informal,Ladrillo,Malo,2010,1,true,,2,,1,5
+CS-00408,SINT-065105138,Altos del Roble,Riomar,11.007592,-74.816808,ZI-06,inundacion,baja,163,,9.0,Mixto,Formal,Ladrillo,Regular,2003,2,true,,0,2025-08-26,1,4
+CS-00409,,Las Terrazas,Suroccidente,10.972063,-74.830975,ZD-03,deslizamiento,media,,,27.4,Residencial,Informal,Ladrillo,Malo,2004,1,false,false,0,2026-07-05,1,3
+CS-00410,SINT-984079877,Puerto Iguana,Suroriente,10.963739,-74.777321,ZI-02,inundacion,media,99,,7.2,Residencial,Formal,Concreto,Regular,2020,1,true,,2,2023-07-31,2,13
+CS-00411,SINT-245457372,La Barcaza,Norte-Centro Histórico,10.985179,-74.787098,ZI-03,inundacion,baja,203,,9.2,Residencial,Formal,Concreto,Regular,2002,2,true,,0,2022-09-30,1,3
+CS-00412,SINT-460145049,Altos del Roble,Riomar,11.003499,-74.816953,ZI-06,inundacion,baja,175,,6.5,Residencial,Formal,Ladrillo,Bueno,2016,1,true,,0,2023-08-16,1,5
+CS-00413,SINT-939758705,Nuevo Amanecer,Suroccidente,10.940943,-74.820952,ZI-04,inundacion,media,136,,2.1,Residencial,Formal,Ladrillo,Malo,1969,2,true,,1,,2,10
+CS-00414,,El Trupillo,Suroriente,10.962225,-74.782824,ZI-02,inundacion,alta,56,,5.5,Residencial,Informal,Ladrillo,Regular,2014,1,true,,1,2025-08-13,1,5
+CS-00415,SINT-149362599,El Totumo,Suroccidente,10.961517,-74.810568,ZI-05,inundacion,baja,200,,7.8,Residencial,Formal,Ladrillo,Regular,1976,1,true,,0,,1,4
+CS-00416,SINT-323861094,Campo Arcilla,Norte-Centro Histórico,10.991021,-74.836883,ZD-04,deslizamiento,baja,,,15.0,Comercial,Formal,Ladrillo,Bueno,2019,2,true,false,0,,0,0
+CS-00417,SINT-152931062,Brisas del Caño,Suroriente,10.941314,-74.786217,ZI-01,inundacion,media,62,,1.1,Residencial,Formal,Concreto,Bueno,1991,2,true,,1,2024-03-20,1,4
+CS-00418,,Loma Seca,Suroccidente,10.954966,-74.840417,ZD-01,deslizamiento,alta,,,28.1,Mixto,Informal,Ladrillo,Bueno,2016,1,false,false,1,2026-06-07,1,3
+CS-00419,SINT-701257826,Monte Claro,Suroccidente,10.959689,-74.841192,ZF-01,incendio_forestal,media,,78,6.6,Residencial,Formal,Ladrillo,Bueno,1970,3,true,,1,,2,7
+CS-00420,SINT-402973251,El Trupillo,Suroriente,10.960637,-74.781399,ZI-02,inundacion,media,125,,7.3,Residencial,Formal,Concreto,Bueno,1969,2,true,,1,2024-02-02,2,7
+CS-00421,,Puerto Iguana,Suroriente,10.961652,-74.776812,ZI-02,inundacion,media,138,,4.9,Residencial,Informal,Madera,Malo,2007,1,false,,0,2024-01-22,1,3
+CS-00422,,El Totumo,Suroccidente,10.957078,-74.809616,ZI-05,inundacion,alta,54,,1.0,Mixto,Informal,Ladrillo,Regular,2020,1,true,,0,,1,6
+CS-00423,SINT-896133045,Loma Seca,Suroccidente,10.955935,-74.846369,ZF-01,incendio_forestal,baja,,95,5.9,Residencial,Formal,Concreto,Regular,2013,1,true,,0,2022-09-30,1,2
+CS-00424,SINT-977964211,El Totumo,Suroccidente,10.958363,-74.810499,ZI-05,inundacion,media,92,,4.0,Residencial,Formal,Concreto,Malo,1970,1,true,,1,,1,4
+CS-00425,,Matarratón,Suroccidente,10.944565,-74.823126,ZI-04,inundacion,alta,49,,5.7,Residencial,Informal,Madera,Malo,2021,1,true,,0,2023-06-10,1,4
+CS-00426,SINT-509576684,La Barcaza,Norte-Centro Histórico,10.977323,-74.788489,ZI-03,inundacion,baja,197,,6.5,Residencial,Formal,Ladrillo,Bueno,1973,1,true,,0,2024-10-12,1,5
+CS-00427,,Matarratón,Suroccidente,10.946758,-74.823747,ZI-04,inundacion,alta,10,,1.9,Residencial,Informal,Material recuperado,Bueno,2000,1,false,,2,2026-03-04,1,7
+CS-00428,SINT-336685292,Callejón Viejo,Norte-Centro Histórico,10.976364,-74.789434,ZI-03,inundacion,baja,162,,5.5,Comercial,Formal,Concreto,Bueno,2015,1,true,,1,2023-01-21,0,0
+CS-00429,,El Trupillo,Suroriente,10.961358,-74.785309,ZI-02,inundacion,alta,38,,1.8,Residencial,Informal,,Malo,2011,1,false,,1,2023-04-26,1,5
+CS-00430,SINT-589783235,El Barranco,Norte-Centro Histórico,10.989087,-74.833601,ZD-04,deslizamiento,media,,,32.0,Residencial,Formal,Concreto,,1974,1,true,true,1,,2,7
+CS-00431,SINT-008074640,El Cardón,Suroccidente,10.970353,-74.845602,ZD-02,deslizamiento,alta,,,47.2,Mixto,Formal,Ladrillo,Bueno,1986,1,true,false,1,2022-09-29,1,2
+CS-00432,SINT-143286126,Altos del Roble,Riomar,11.007794,-74.813383,ZI-06,inundacion,media,122,,1.7,Residencial,Formal,Concreto,Regular,2022,2,true,,1,2025-12-11,1,3
+CS-00433,SINT-008348581,El Filo,Suroccidente,10.956362,-74.83811,ZD-01,deslizamiento,alta,,,29.7,Residencial,Formal,Madera,Bueno,1991,2,true,false,3,,1,4
+CS-00434,SINT-519578632,El Cardón,Suroccidente,10.966675,-74.846871,ZD-02,deslizamiento,media,,,16.1,Residencial,Formal,Ladrillo,Regular,1995,3,true,false,0,,2,7
+CS-00435,,La Barcaza,Norte-Centro Histórico,10.982347,-74.788961,ZI-03,inundacion,media,114,,2.2,Residencial,Informal,Madera,Malo,2015,1,false,,1,2026-05-18,3,14
+CS-00436,SINT-670035967,El Barranco,Norte-Centro Histórico,10.984874,-74.83554,ZD-04,deslizamiento,media,,,26.6,Residencial,Formal,Concreto,Regular,2001,2,true,false,0,2024-09-23,1,3
+CS-00437,,Playa Mangle,Riomar,11.023094,-74.836894,ZI-07,inundacion,media,88,,2.6,Mixto,Informal,Concreto,Bueno,2023,1,false,,3,2026-04-09,1,5
+CS-00438,,Loma Seca,Suroccidente,10.955983,-74.842113,ZD-01,deslizamiento,alta,,,33.8,Residencial,Informal,Madera,Bueno,2011,1,false,true,0,2022-01-09,1,8
+CS-00439,SINT-121841194,El Cardón,Suroccidente,10.969341,-74.846119,ZD-02,deslizamiento,alta,,,39.3,Residencial,Formal,Ladrillo,Regular,2008,1,true,false,1,2026-03-04,1,2
+CS-00440,SINT-542941342,La Marea,Riomar,11.023009,-74.837573,ZI-07,inundacion,baja,156,,7.2,Residencial,Formal,Concreto,Regular,1972,3,true,,0,2024-07-24,1,2
+CS-00441,,El Filo,Suroccidente,10.954718,-74.839994,ZD-01,deslizamiento,alta,,,41.8,Residencial,Informal,Material recuperado,Regular,2001,1,false,false,0,2025-11-07,2,4
+CS-00442,SINT-862880999,Matarratón,Suroccidente,10.942424,-74.824247,ZI-04,inundacion,baja,169,,8.5,Residencial,Formal,Ladrillo,Regular,2010,2,true,,0,2023-04-19,1,3
+CS-00443,SINT-823882763,La Barcaza,Norte-Centro Histórico,10.976956,-74.788593,ZI-03,inundacion,baja,205,,7.0,Residencial,Formal,Concreto,Bueno,1968,1,true,,0,,1,5
+CS-00444,,El Filo,Suroccidente,10.955579,-74.838898,ZD-01,deslizamiento,alta,,,46.3,Residencial,Informal,Madera,Malo,2002,1,true,false,1,2025-04-06,1,6
+CS-00445,SINT-886533761,Campo Arcilla,Norte-Centro Histórico,10.986889,-74.840295,ZD-04,deslizamiento,baja,,,16.7,Residencial,Formal,Ladrillo,,2018,1,true,false,0,2025-07-27,1,9
+CS-00446,SINT-903057564,La Greda,Metropolitana,10.933397,-74.810264,ZD-05,deslizamiento,media,,,21.7,Residencial,Formal,Madera,Regular,1990,1,true,false,0,2024-01-22,1,3
+CS-00447,,Siete Escalones,Metropolitana,10.931543,-74.809392,ZD-05,deslizamiento,alta,,,46.5,Residencial,Informal,Ladrillo,Regular,2006,1,true,true,1,2024-08-22,2,6
+CS-00448,SINT-914905539,Los Almendros,Riomar,11.006929,-74.81745,ZI-06,inundacion,baja,180,,5.8,Residencial,Formal,Concreto,Bueno,2003,1,true,,1,2022-08-27,1,2
+CS-00449,,El Cardón,Suroccidente,10.972578,-74.847511,ZD-02,deslizamiento,baja,,,17.0,Residencial,Informal,Material recuperado,Regular,2026,1,true,true,0,,2,5
+CS-00450,,Brisas del Caño,Suroriente,10.942795,-74.786319,ZI-01,inundacion,media,131,,1.1,Residencial,Informal,Ladrillo,Regular,2026,1,true,,0,,1,5
+CS-00451,,Brisas del Caño,Suroriente,10.938464,-74.786591,ZI-01,inundacion,media,61,,3.9,Residencial,Informal,Ladrillo,Malo,2020,1,false,,0,2025-03-09,1,2
+CS-00452,,El Cardón,Suroccidente,10.968125,-74.845974,ZD-02,deslizamiento,alta,,,37.1,Residencial,Informal,Madera,Malo,1998,1,true,false,0,2022-01-23,1,6
+CS-00453,,El Filo,Suroccidente,10.955498,-74.83831,ZD-01,deslizamiento,alta,,,29.9,Residencial,Informal,Ladrillo,Malo,2013,1,false,false,0,,3,11
+CS-00454,,Nuevo Amanecer,Suroccidente,10.942013,-74.822943,ZI-04,inundacion,alta,33,,2.6,Residencial,Informal,Ladrillo,Regular,2026,1,false,,0,2026-05-17,3,15
+CS-00455,SINT-780025010,Las Garzas,Suroriente,10.939411,-74.784727,ZI-01,inundacion,media,125,,7.5,Residencial,Formal,Concreto,Regular,1984,1,true,,3,,1,2
+CS-00456,SINT-852282619,Las Garzas,Suroriente,10.94209,-74.783215,ZI-01,inundacion,baja,209,,4.2,Residencial,Formal,Ladrillo,Bueno,2017,1,true,,0,2022-03-12,1,2
+CS-00457,SINT-421767859,Callejón Viejo,Norte-Centro Histórico,10.978145,-74.789161,ZI-03,inundacion,media,95,,4.2,Residencial,Formal,Madera,Bueno,2013,1,true,,0,2025-02-22,2,5
+CS-00458,,El Totumo,Suroccidente,10.966405,-74.80924,ZI-05,inundacion,alta,53,,5.6,Residencial,Informal,Madera,Bueno,2011,1,false,,1,2022-07-04,1,3
+CS-00459,SINT-860609638,Matarratón,Suroccidente,10.947102,-74.823644,ZI-04,inundacion,alta,22,,1.2,Comercial,Formal,Madera,Bueno,2011,1,true,,0,2024-01-22,0,0
+CS-00460,,Callejón Viejo,Norte-Centro Histórico,10.980232,-74.790033,ZI-03,inundacion,media,65,,7.2,Residencial,Informal,Material recuperado,Malo,2026,1,false,,0,,1,5
+CS-00461,SINT-254765849,El Trupillo,Suroriente,10.960186,-74.784775,ZI-02,inundacion,media,100,,2.8,Residencial,Formal,Ladrillo,Bueno,2020,1,true,,0,2022-06-22,1,2
+CS-00462,SINT-999710044,Los Almendros,Riomar,11.006021,-74.819195,ZI-06,inundacion,baja,169,,9.4,Residencial,Formal,Concreto,Regular,2015,2,true,,0,2023-10-13,1,1
+CS-00463,SINT-769161687,La Greda,Metropolitana,10.925054,-74.811264,ZD-05,deslizamiento,baja,,,16.6,Residencial,Formal,Madera,Bueno,2001,1,true,true,0,2024-05-23,1,5
+CS-00464,,Cuesta Blanca,Suroccidente,10.969227,-74.843921,ZD-02,deslizamiento,alta,,,32.8,Residencial,Informal,Material recuperado,Regular,2004,1,true,false,3,2024-11-18,1,2
+CS-00465,SINT-132589583,El Barranco,Norte-Centro Histórico,10.987741,-74.833218,ZD-04,deslizamiento,media,,,21.3,Residencial,Formal,Concreto,Bueno,2016,1,true,false,0,2023-05-16,3,13
+CS-00466,SINT-206425244,Altos del Roble,Riomar,11.003837,-74.815821,ZI-06,inundacion,baja,198,,6.7,Residencial,Formal,Ladrillo,Bueno,2022,2,true,,0,2024-11-20,2,9
+CS-00467,,El Filo,Suroccidente,10.958208,-74.837592,ZD-01,deslizamiento,media,,,18.6,Residencial,Informal,Material recuperado,Malo,2013,1,false,false,2,,2,7
+CS-00468,SINT-811574571,Altos del Roble,Riomar,10.999854,-74.847922,ZF-02,incendio_forestal,baja,,143,7.7,Mixto,Formal,Ladrillo,Bueno,2020,2,true,,1,2022-01-28,2,8
+CS-00469,,Playa Mangle,Riomar,11.019918,-74.836595,ZI-07,inundacion,alta,42,,5.7,Residencial,Informal,Ladrillo,Regular,2022,1,true,,4,2023-09-06,1,4
+CS-00470,,La Greda,Metropolitana,10.928604,-74.811715,ZD-05,deslizamiento,media,,,27.9,Residencial,Informal,Ladrillo,Regular,2000,1,true,false,0,,1,5
+CS-00471,SINT-677363547,Campo Arcilla,Norte-Centro Histórico,10.989545,-74.840527,ZD-04,deslizamiento,baja,,,16.5,Residencial,Formal,Madera,Bueno,2005,1,true,false,0,,2,8
+CS-00472,SINT-103252950,La Barcaza,Norte-Centro Histórico,10.984363,-74.787041,ZI-03,inundacion,media,133,,7.5,Residencial,Formal,Ladrillo,Bueno,2018,1,true,,0,2024-03-26,1,4
+CS-00473,SINT-416590600,Brisas del Caño,Suroriente,10.939535,-74.787229,ZI-01,inundacion,media,149,,7.4,Residencial,Formal,Ladrillo,Bueno,1969,2,true,,0,2022-04-24,3,10
+CS-00474,,Loma Seca,Suroccidente,10.956421,-74.843084,ZD-01,deslizamiento,media,,,29.3,Mixto,Informal,Material recuperado,Malo,2006,1,true,false,2,2023-05-21,1,3
+CS-00475,,La Marea,Riomar,11.019198,-74.8378,ZI-07,inundacion,baja,181,,7.8,Residencial,Informal,Madera,Regular,2014,1,false,,0,2022-01-10,2,8
+CS-00476,,Vista al Río,Suroccidente,10.972991,-74.827204,ZD-03,deslizamiento,media,,,30.8,Residencial,Informal,Madera,Malo,2017,1,false,false,0,2024-03-03,2,12
+CS-00477,,Playa Mangle,Riomar,11.014037,-74.836518,ZI-07,inundacion,baja,173,,3.3,Residencial,Informal,Concreto,Malo,2004,1,false,,0,,2,6
+CS-00478,SINT-769440495,El Filo,Suroccidente,10.955039,-74.836303,ZD-01,deslizamiento,media,,,26.0,Mixto,Formal,Ladrillo,Regular,2020,2,true,false,1,,1,6
+CS-00479,,El Filo,Suroccidente,10.956842,-74.838673,ZD-01,deslizamiento,alta,,,43.4,Residencial,Informal,Madera,Regular,2025,1,true,true,0,2022-05-07,2,7
+CS-00480,SINT-203952609,Cuesta Blanca,Suroccidente,10.970712,-74.841986,ZD-02,deslizamiento,media,,,21.3,Comercial,Formal,Concreto,Malo,2000,2,true,false,0,,0,0
+CS-00481,SINT-168532879,Cuesta Blanca,Suroccidente,10.971031,-74.843642,ZD-02,deslizamiento,alta,,,37.2,Residencial,Formal,Ladrillo,Regular,1994,1,true,false,1,2023-11-11,1,7
+CS-00482,SINT-527869377,El Trupillo,Suroriente,10.962736,-74.782151,ZI-02,inundacion,media,112,,7.8,Comercial,Formal,Concreto,Malo,1971,2,true,,0,,0,0
+CS-00483,,El Trupillo,Suroriente,10.96193,-74.783017,ZI-02,inundacion,alta,24,,6.0,Residencial,Informal,Ladrillo,Regular,2021,1,false,,1,2023-06-25,1,3
+CS-00484,,La Greda,Metropolitana,10.929285,-74.811052,ZD-05,deslizamiento,alta,,,33.8,Residencial,Informal,Ladrillo,Bueno,2005,1,false,false,1,,1,6
+CS-00485,SINT-848043369,Las Terrazas,Suroccidente,10.975341,-74.82941,ZD-03,deslizamiento,alta,,,29.9,Residencial,Formal,Concreto,Bueno,2019,2,true,false,0,2025-10-11,2,5
+CS-00486,SINT-884213560,Las Garzas,Suroriente,10.938844,-74.784707,ZI-01,inundacion,media,132,,4.0,Residencial,Formal,Ladrillo,Malo,1973,2,true,,0,2024-09-23,2,8
+CS-00487,,Playa Mangle,Riomar,11.014596,-74.836001,ZI-07,inundacion,baja,206,,6.3,Residencial,Informal,Madera,Regular,2022,1,false,,0,2023-09-29,1,5
+CS-00488,SINT-162571762,Los Almendros,Riomar,11.004126,-74.817955,ZI-06,inundacion,media,73,,7.2,Residencial,Formal,Concreto,Bueno,1987,3,true,,2,2023-11-06,1,3
+CS-00489,,El Filo,Suroccidente,10.95661,-74.839146,ZD-01,deslizamiento,alta,,,35.0,Residencial,Informal,,Regular,2011,1,false,false,3,2025-08-11,1,1
+CS-00490,SINT-089827806,Callejón Viejo,Norte-Centro Histórico,10.980066,-74.789979,ZI-03,inundacion,alta,53,,1.6,Mixto,Formal,Concreto,Bueno,2001,1,true,,1,2025-11-02,2,5
+CS-00491,SINT-682835222,Brisas del Caño,Suroriente,10.93865,-74.787493,ZI-01,inundacion,baja,161,,9.8,Residencial,Formal,Ladrillo,Bueno,2014,1,true,,0,2026-04-01,1,5
+CS-00492,,Matarratón,Suroccidente,10.947562,-74.823622,ZI-04,inundacion,alta,54,,1.6,Residencial,Informal,Madera,Malo,2023,1,true,,2,2023-06-25,3,10
+CS-00493,SINT-540256078,Brisas del Caño,Suroriente,10.94171,-74.785591,ZI-01,inundacion,alta,10,,1.1,Residencial,Formal,,Bueno,1993,1,true,,3,2022-01-02,1,4
+CS-00494,SINT-146541165,CALLEJÓN VIEJO,Norte-Centro Histórico,10.977123,-74.790582,ZI-03,inundacion,alta,12,,4.8,Residencial,Formal,Ladrillo,Malo,2010,1,true,,0,,1,5
+CS-00495,SINT-411391113,Vista al Río,Suroccidente,10.978661,-74.828095,ZD-03,deslizamiento,baja,,,9.2,Residencial,Formal,Concreto,Malo,1997,3,true,true,0,,2,15
+CS-00496,SINT-602931051,El Cardón,Suroccidente,10.968193,-74.847431,ZD-02,deslizamiento,media,,,25.2,Residencial,Formal,Madera,Regular,1979,1,true,false,2,2023-03-16,1,4
+CS-00497,,El Totumo,Suroccidente,10.957848,-74.8097,ZI-05,inundacion,alta,10,,5.7,Residencial,Informal,Madera,Regular,2023,1,false,,3,2024-01-07,2,4
+CS-00498,SINT-994089055,Loma Seca,Suroccidente,10.956567,-74.842674,ZF-01,incendio_forestal,alta,,11,5.1,Residencial,Formal,,Bueno,2001,1,true,,1,2023-02-01,2,7
+CS-00499,SINT-821655659,El Filo,Suroccidente,10.957457,-74.835656,ZD-01,deslizamiento,baja,,,14.7,Residencial,Formal,Ladrillo,Regular,2004,2,true,false,0,2025-08-02,1,4
+CS-00500,SINT-923442384,Las Terrazas,Suroccidente,10.973537,-74.832589,ZD-03,deslizamiento,baja,,,11.9,Residencial,Formal,Concreto,Bueno,1972,2,true,false,0,2023-02-11,2,8
+CS-00501,,El Trupillo,Suroriente,10.962139,-74.783352,ZI-02,inundacion,alta,48,,5.4,Mixto,Informal,Madera,Malo,2013,1,true,,3,2025-06-29,4,18
+CS-00502,,La Barcaza,Norte-Centro Histórico,10.982449,-74.787644,ZI-03,inundacion,alta,30,,2.0,Residencial,Informal,Ladrillo,Malo,2024,1,false,,0,2026-04-19,1,3
+CS-00503,SINT-781756372,Campo Arcilla,Norte-Centro Histórico,10.985796,-74.837349,ZD-04,deslizamiento,media,,,26.6,Residencial,Formal,Ladrillo,Bueno,1977,2,true,false,0,,1,3
+CS-00504,,El Trupillo,Suroriente,10.962983,-74.783316,ZI-02,inundacion,media,141,,6.1,Residencial,Informal,Madera,Bueno,2019,1,false,,0,2023-08-18,1,5
+CS-00505,,Las Terrazas,Suroccidente,10.972934,-74.830546,ZD-03,deslizamiento,alta,,,33.5,Residencial,Informal,Madera,Regular,2009,1,true,false,3,2022-02-02,1,1
+CS-00506,,Brisas del Caño,Suroriente,10.938256,-74.785453,ZI-01,inundacion,media,64,,2.6,Mixto,Informal,Ladrillo,Bueno,2022,1,true,,0,2023-05-22,1,3
+CS-00507,,El Cardón,Suroccidente,10.970276,-74.846071,ZD-02,deslizamiento,alta,,,46.1,Residencial,Informal,Madera,Regular,2009,1,true,false,2,2024-06-22,1,6
+CS-00508,SINT-105802015,Brisas del Caño,Suroriente,10.938282,-74.787504,ZI-01,inundacion,media,144,,5.3,Residencial,Formal,Ladrillo,Regular,2011,1,true,,0,2025-12-21,1,5
+CS-00509,SINT-333805162,Cerro Trupial,Riomar,11.002582,-74.851597,ZF-02,incendio_forestal,alta,,14,5.4,Residencial,Formal,Concreto,Bueno,2000,1,true,,0,2023-07-03,1,4
+CS-00510,SINT-408201281,Las Garzas,Suroriente,10.942411,-74.784651,ZI-01,inundacion,alta,52,,1.5,Residencial,Formal,Concreto,Bueno,1977,1,false,,3,2025-03-10,4,22
+CS-00511,,Nuevo Amanecer,Suroccidente,10.945359,-74.822718,ZI-04,inundacion,alta,11,,4.2,Residencial,Informal,Madera,Bueno,2011,1,false,,2,2025-05-16,1,3
+CS-00512,SINT-677661364,Nuevo Amanecer,Suroccidente,10.943236,-74.822061,ZI-04,inundacion,media,71,,6.4,Mixto,Formal,Ladrillo,Bueno,1972,1,true,,0,,2,9
+CS-00513,,Villa Ceiba,Suroccidente,10.96162,-74.808285,ZI-05,inundacion,alta,29,,5.6,Residencial,Informal,Ladrillo,Regular,2017,1,false,,2,2024-04-02,2,5
+CS-00514,SINT-913458601,Callejón Viejo,Norte-Centro Histórico,10.979164,-74.790003,ZI-03,inundacion,alta,25,,4.7,Residencial,Formal,Concreto,Regular,2003,2,true,,0,2026-04-08,1,4
+CS-00515,SINT-930377710,Brisas del Caño,Suroriente,10.941455,-74.78526,ZI-01,inundacion,alta,33,,3.6,Residencial,Formal,Ladrillo,Regular,2003,1,true,,1,2025-02-03,1,1
+CS-00516,SINT-176652565,Brisas del Caño,Suroriente,10.942091,-74.785115,ZI-01,inundacion,alta,22,,6.0,Mixto,Formal,Madera,Regular,2000,2,false,,1,2026-06-05,1,4
+CS-00517,,Brisas del Caño,Suroriente,10.945352,-74.785335,ZI-01,inundacion,media,144,,8.0,Residencial,Informal,Material recuperado,Malo,2008,1,true,,1,,1,3
+CS-00518,,Siete Escalones,Metropolitana,10.925532,-74.809371,ZD-05,deslizamiento,media,,,28.1,Residencial,Informal,Ladrillo,Malo,2003,1,true,false,0,2024-11-17,2,6
+CS-00519,SINT-498317587,Las Garzas,Suroriente,10.947112,-74.783848,ZI-01,inundacion,media,126,,5.2,Mixto,Formal,Madera,Malo,1977,1,true,,0,2025-08-15,2,11
+CS-00520,SINT-578364991,El Barranco,Norte-Centro Histórico,10.984886,-74.833111,ZD-04,deslizamiento,baja,,,10.5,Residencial,Formal,Concreto,Bueno,2004,2,false,false,0,2026-02-28,1,1
+CS-00521,SINT-177255484,Las Garzas,Suroriente,10.946517,-74.784256,ZI-01,inundacion,media,112,,7.3,Residencial,Formal,Concreto,Bueno,1985,2,true,,0,,1,3
+CS-00522,SINT-006605502,Callejón Viejo,Norte-Centro Histórico,10.977518,-74.791603,ZI-03,inundacion,media,100,,1.3,Mixto,Formal,Concreto,Regular,1994,1,true,,0,2022-07-12,1,4
+CS-00523,,Matarratón,Suroccidente,10.947683,-74.824471,ZI-04,inundacion,alta,17,,4.7,Residencial,Informal,Madera,Malo,2006,1,false,,3,2025-03-02,1,5
+CS-00524,SINT-624520650,El Barranco,Norte-Centro Histórico,10.985156,-74.834937,ZD-04,deslizamiento,media,,,31.9,Residencial,Formal,Concreto,Bueno,1996,1,true,false,0,,1,4
+CS-00525,SINT-595930564,Loma Seca,Suroccidente,10.957882,-74.845732,ZF-01,incendio_forestal,media,,68,4.1,Residencial,Formal,Ladrillo,Bueno,1978,1,true,,0,,1,2
+CS-00526,SINT-301282858,Brisas del Caño,Suroriente,10.945645,-74.785844,ZI-01,inundacion,baja,208,,6.7,Residencial,Formal,Concreto,Malo,1980,1,true,,1,,1,3
+CS-00527,SINT-280370389,Las Terrazas,Suroccidente,10.972472,-74.829522,ZD-03,deslizamiento,alta,,,34.7,Residencial,Formal,Ladrillo,Bueno,2009,1,true,false,0,2024-10-23,2,7
+CS-00528,,Loma Seca,Suroccidente,10.953759,-74.841416,ZD-01,deslizamiento,media,,,29.1,Residencial,Informal,,Bueno,2002,1,false,true,0,,1,3
+CS-00529,SINT-433804291,Loma Seca,Suroccidente,10.954979,-74.844255,ZF-01,incendio_forestal,media,,29,2.4,Residencial,Formal,Ladrillo,Malo,2021,3,true,,0,2024-05-23,1,6
+CS-00530,,Siete Escalones,Metropolitana,10.928259,-74.807791,ZD-05,deslizamiento,media,,,23.6,Residencial,Informal,Material recuperado,Regular,2026,1,false,false,0,,1,4
+CS-00531,SINT-288214383,Loma Seca,Suroccidente,10.958813,-74.845937,ZF-01,incendio_forestal,baja,,112,6.8,Residencial,Formal,Concreto,Bueno,1971,1,true,,0,2022-03-06,1,3
+CS-00532,,El Filo,Suroccidente,10.955136,-74.839611,ZD-01,deslizamiento,alta,,,43.3,Residencial,Informal,Madera,,2021,1,true,false,1,2024-01-15,2,10
+CS-00533,,Loma Seca,Suroccidente,10.956092,-74.841715,ZD-01,deslizamiento,alta,,,47.9,Residencial,Informal,Madera,Regular,2016,1,false,true,0,,1,5
+CS-00534,SINT-764727064,La Barcaza,Norte-Centro Histórico,10.982698,-74.78569,ZI-03,inundacion,media,101,,3.1,Residencial,Formal,Concreto,Regular,2017,1,true,,0,2022-03-30,2,8
+CS-00535,SINT-909910533,Campo Arcilla,Norte-Centro Histórico,10.987407,-74.840226,ZD-04,deslizamiento,baja,,,10.0,Residencial,Formal,Ladrillo,Bueno,1988,1,true,false,0,,1,3
+CS-00536,,Callejón Viejo,Norte-Centro Histórico,10.976936,-74.791168,ZI-03,inundacion,alta,20,,4.0,Residencial,Informal,Concreto,Bueno,2026,1,false,,0,,1,3
+CS-00537,,Nuevo Amanecer,Suroccidente,10.939536,-74.821377,ZI-04,inundacion,alta,34,,4.8,Residencial,Informal,Concreto,Malo,2012,1,true,,1,2024-01-13,1,4
+CS-00538,SINT-301968412,El Barranco,Norte-Centro Histórico,10.987208,-74.832648,ZD-04,deslizamiento,media,,,29.8,Residencial,Formal,Ladrillo,Bueno,1971,1,true,false,0,2025-07-07,1,4
+CS-00539,SINT-951018099,Altos del Roble,Riomar,11.009833,-74.815139,ZI-06,inundacion,baja,174,,8.7,Residencial,Formal,Ladrillo,Regular,2006,1,true,,0,2022-03-19,1,4
+CS-00540,SINT-051612420,El Cardón,Suroccidente,10.969358,-74.847335,ZD-02,deslizamiento,media,,,23.6,Residencial,Formal,Ladrillo,Malo,2000,1,true,true,0,2022-04-10,1,5
+CS-00541,SINT-848992526,Altos del Roble,Riomar,11.004919,-74.847569,ZF-02,incendio_forestal,baja,,77,2.6,Residencial,Formal,Concreto,Bueno,1987,2,true,,0,2026-03-10,1,1
+CS-00542,,Cuesta Blanca,Suroccidente,10.969083,-74.843974,ZD-02,deslizamiento,alta,,,35.5,Residencial,Informal,Material recuperado,Malo,2017,1,false,false,1,2024-07-15,1,5
+CS-00543,,Cuesta Blanca,Suroccidente,10.971089,-74.843828,ZD-02,deslizamiento,alta,,,34.7,Residencial,Informal,Material recuperado,Bueno,2005,1,false,false,1,2026-02-25,2,6
+CS-00544,,Villa Ceiba,Suroccidente,10.961684,-74.808439,ZI-05,inundacion,alta,11,,4.4,Residencial,Informal,Madera,Regular,1999,1,false,,2,2026-04-17,2,7
+CS-00545,,Las Terrazas,Suroccidente,10.973094,-74.829531,ZD-03,deslizamiento,alta,,,33.2,Residencial,Informal,Madera,Regular,2012,1,true,false,1,,2,6
+CS-00546,,Villa Ceiba,Suroccidente,10.962611,-74.807505,ZI-05,inundacion,media,89,,6.6,Residencial,Informal,Material recuperado,Regular,2026,1,false,,0,2026-04-02,1,3
+CS-00547,,Vista al Río,Suroccidente,10.972598,-74.82833,ZD-03,deslizamiento,alta,,,31.1,Residencial,Informal,Ladrillo,Regular,2026,1,false,false,0,,1,3
+CS-00548,,Loma Seca,Suroccidente,10.957672,-74.841425,ZD-01,deslizamiento,media,,,28.7,Residencial,Informal,Ladrillo,Bueno,2016,1,false,false,0,2022-11-19,2,7
+CS-00549,SINT-625429483,Puerto Iguana,Suroriente,10.963147,-74.780517,ZI-02,inundacion,media,126,,7.9,Residencial,Formal,Madera,Bueno,1984,1,true,,1,,1,7
+CS-00550,,El Totumo,Suroccidente,10.96498,-74.809821,ZI-05,inundacion,media,123,,2.5,Residencial,Informal,Madera,Regular,2000,1,false,,0,,1,6
+CS-00551,SINT-771564524,El Trupillo,Suroriente,10.961351,-74.781157,ZI-02,inundacion,alta,50,,5.6,Residencial,Formal,Concreto,Bueno,1971,1,true,,2,2024-11-12,1,4
+CS-00552,SINT-245821429,Matarratón,Suroccidente,10.942284,-74.823136,ZI-04,inundacion,alta,49,,2.2,Residencial,Formal,Ladrillo,Malo,1975,2,true,,2,2023-12-02,1,4
+CS-00553,SINT-611657567,Las Garzas,Suroriente,10.944775,-74.783819,ZI-01,inundacion,alta,33,,5.1,Residencial,Formal,Ladrillo,Regular,2004,2,true,,0,2025-04-14,1,2
+CS-00554,SINT-759603071,Loma Seca,Suroccidente,10.95343,-74.841774,ZD-01,deslizamiento,media,,,27.1,Residencial,Formal,Material recuperado,Bueno,1999,3,true,false,1,2023-05-30,2,7
+CS-00555,,El Cardón,Suroccidente,10.966122,-74.8462,ZD-02,deslizamiento,media,,,21.0,Residencial,Informal,Madera,Malo,2003,1,false,false,0,2022-01-02,2,6
+CS-00556,,Villa Ceiba,Suroccidente,10.961726,-74.807881,ZI-05,inundacion,media,67,,5.9,Residencial,Informal,Ladrillo,Regular,1999,1,false,,2,,1,4
+CS-00557,SINT-136039258,Siete Escalones,Metropolitana,10.925638,-74.808877,ZD-05,deslizamiento,baja,,,8.1,Residencial,Formal,Ladrillo,Bueno,1990,2,true,false,0,2025-09-02,1,6
+CS-00558,,Matarratón,Suroccidente,10.944765,-74.823203,ZI-04,inundacion,alta,55,,4.8,Residencial,Informal,Madera,Regular,2019,1,false,,1,2024-02-29,1,5
+CS-00559,,Siete Escalones,Metropolitana,10.930231,-74.808566,ZD-05,deslizamiento,alta,,,35.6,Residencial,Informal,Ladrillo,Regular,2017,1,true,false,0,2026-06-10,1,3
+CS-00560,,Callejón Viejo,Norte-Centro Histórico,10.974773,-74.790671,ZI-03,inundacion,baja,197,,2.1,Residencial,Informal,Madera,Bueno,2022,1,false,,1,2024-06-07,3,14
+CS-00561,,Monte Claro,Suroccidente,10.958881,-74.842306,ZF-01,incendio_forestal,alta,,22,1.5,Residencial,Informal,Madera,Regular,2020,1,true,,4,,2,8
+CS-00562,SINT-684474161,Cerro Trupial,Riomar,11.006114,-74.850743,ZF-02,incendio_forestal,media,,59,8.0,Residencial,Formal,Concreto,Regular,1973,1,true,,0,,2,8
+CS-00563,SINT-623929665,Cuesta Blanca,Suroccidente,10.967381,-74.843839,ZD-02,deslizamiento,media,,,24.3,Residencial,Formal,Ladrillo,Regular,2020,1,true,false,0,,1,6
+CS-00564,,Puerto Iguana,Suroriente,10.962684,-74.775825,ZI-02,inundacion,media,81,,3.0,Residencial,Informal,Material recuperado,Malo,2001,1,false,,1,,1,5
+CS-00565,SINT-364959869,Altos del Roble,Riomar,11.006382,-74.849407,ZF-02,incendio_forestal,baja,,106,2.5,Residencial,Formal,Ladrillo,Bueno,1974,3,true,,0,2025-10-27,1,7
+CS-00566,SINT-220817055,Cerro Trupial,Riomar,11.006227,-74.850855,ZF-02,incendio_forestal,baja,,137,5.3,Residencial,Formal,Ladrillo,Bueno,2019,1,true,,0,,2,9
+CS-00567,SINT-113930775,Las Garzas,Suroriente,10.945857,-74.783134,ZI-01,inundacion,alta,28,,2.4,Residencial,Formal,Ladrillo,Bueno,1995,1,true,,1,2024-05-30,1,4
+CS-00568,SINT-357309607,La Marea,Riomar,11.013096,-74.837101,ZI-07,inundacion,baja,154,,2.6,Residencial,Formal,Concreto,Regular,2021,1,true,,0,2025-09-21,1,1
+CS-00569,SINT-874902673,Las Garzas,Suroriente,10.942226,-74.784349,ZI-01,inundacion,media,90,,4.8,Mixto,Formal,Ladrillo,Regular,1982,1,true,,0,,1,3
+CS-00570,SINT-163627195,El Barranco,Norte-Centro Histórico,10.989066,-74.833628,ZD-04,deslizamiento,media,,,23.7,Residencial,Formal,Concreto,Bueno,1971,1,true,false,0,2025-09-28,1,2
+CS-00571,SINT-133768806,Loma Seca,Suroccidente,10.957898,-74.845096,ZF-01,incendio_forestal,media,,23,4.4,Residencial,Formal,Madera,Regular,2023,2,true,,0,2026-03-16,1,6
+CS-00572,SINT-972952326,Brisas del Caño,Suroriente,10.945014,-74.785015,ZI-01,inundacion,media,97,,5.1,Residencial,Formal,Ladrillo,Bueno,2025,1,true,,1,2022-09-26,1,2
+CS-00573,SINT-520654790,Loma Seca,Suroccidente,10.955713,-74.843956,ZF-01,incendio_forestal,media,,22,7.1,Residencial,Formal,Ladrillo,Bueno,1980,1,true,,2,2026-06-09,1,3
+CS-00574,SINT-919759218,Vista al Río,Suroccidente,10.975792,-74.826846,ZD-03,deslizamiento,media,,,19.9,Residencial,Formal,Material recuperado,Malo,1980,1,true,false,1,,2,4
+CS-00575,SINT-098792090,Las Terrazas,Suroccidente,10.977437,-74.831276,ZD-03,deslizamiento,baja,,,9.5,Residencial,Formal,Concreto,Regular,2017,1,true,false,0,2023-06-29,1,1
+CS-00576,SINT-789646355,Cuesta Blanca,Suroccidente,10.971895,-74.843332,ZD-02,deslizamiento,media,,,20.9,Residencial,Formal,Ladrillo,Regular,1975,1,true,false,0,,2,6
+CS-00577,,Nuevo Amanecer,Suroccidente,10.9409,-74.822042,ZI-04,inundacion,alta,24,,2.5,Mixto,Informal,Ladrillo,Regular,2001,1,false,,2,2026-06-03,2,9
+CS-00578,,Nuevo Amanecer,Suroccidente,10.946877,-74.822994,ZI-04,inundacion,media,65,,1.2,Residencial,Informal,Madera,Bueno,2017,1,true,,1,2023-07-03,1,2
+CS-00579,,Matarratón,Suroccidente,10.941527,-74.823878,ZI-04,inundacion,media,143,,1.2,Residencial,Informal,Ladrillo,Malo,2000,1,false,,0,2022-10-18,3,11
+CS-00580,SINT-152461403,La Barcaza,Norte-Centro Histórico,10.981161,-74.786275,ZI-03,inundacion,baja,176,,8.1,Residencial,Formal,Madera,,2017,3,true,,1,2024-11-17,1,2
+CS-00581,,Callejón Viejo,Norte-Centro Histórico,10.981468,-74.790848,ZI-03,inundacion,baja,206,,6.5,Residencial,Informal,Madera,Malo,2011,1,false,,0,,1,2
+CS-00582,,Villa Ceiba,Suroccidente,10.959893,-74.808826,ZI-05,inundacion,alta,39,,2.9,Residencial,Informal,Material recuperado,Regular,2025,1,true,,2,2024-10-30,1,1
+CS-00583,,El Filo,Suroccidente,10.956511,-74.839507,ZD-01,deslizamiento,alta,,,33.4,Residencial,Informal,Ladrillo,Regular,2026,1,false,false,0,,2,9
+CS-00584,,Siete Escalones,Metropolitana,10.931414,-74.808795,ZD-05,deslizamiento,alta,,,38.2,Residencial,Informal,Ladrillo,Regular,2003,1,true,true,0,2024-09-03,2,5
+CS-00585,,Playa Mangle,Riomar,11.015746,-74.836497,ZI-07,inundacion,media,107,,1.8,Residencial,Informal,Concreto,Malo,2007,1,false,,1,,1,6
+CS-00586,SINT-157746421,El Cardón,Suroccidente,10.969692,-74.846427,ZD-02,deslizamiento,alta,,,39.9,Residencial,Formal,Concreto,Regular,2021,1,true,false,0,2024-09-15,1,2
+CS-00587,SINT-995162051,Altos del Roble,Riomar,11.005685,-74.848474,ZF-02,incendio_forestal,baja,,121,9.8,Residencial,Formal,Madera,Regular,1983,1,true,,0,,1,3
+CS-00588,,El Cardón,Suroccidente,10.967527,-74.845957,ZD-02,deslizamiento,media,,,18.7,Residencial,Informal,Ladrillo,Regular,2011,1,false,false,4,2024-06-03,1,2
+CS-00589,SINT-722887555,Callejón Viejo,Norte-Centro Histórico,10.982739,-74.7891,ZI-03,inundacion,baja,157,,5.2,Residencial,Formal,Ladrillo,Bueno,2004,1,true,,0,2022-10-05,1,1
+CS-00590,,Altos del Roble,Riomar,11.002553,-74.846413,ZF-02,incendio_forestal,media,,32,6.5,Residencial,Informal,Ladrillo,Bueno,2025,1,true,,0,2024-09-01,1,4
+CS-00591,SINT-365073117,Altos del Roble,Riomar,11.006014,-74.816956,ZI-06,inundacion,media,70,,7.2,Residencial,Formal,Ladrillo,Bueno,1998,2,true,,0,2024-10-23,1,3
+CS-00592,,Nuevo Amanecer,Suroccidente,10.94412,-74.822824,ZI-04,inundacion,alta,17,,4.6,Residencial,Informal,Madera,Regular,1997,1,true,,1,2024-12-14,1,3
+CS-00593,,La Barcaza,Norte-Centro Histórico,10.98396,-74.786352,ZI-03,inundacion,alta,49,,3.1,Residencial,Informal,Madera,Bueno,2001,1,true,,1,2024-11-29,1,3
+CS-00594,SINT-033602822,Monte Claro,Suroccidente,10.956812,-74.841434,ZF-01,incendio_forestal,media,,25,4.5,Residencial,Formal,Ladrillo,Malo,2008,1,true,,2,,1,3
+CS-00595,SINT-265221687,Vista al Río,Suroccidente,10.978393,-74.828,ZD-03,deslizamiento,baja,,,12.2,Residencial,Formal,Ladrillo,Bueno,1970,2,false,false,0,2025-06-06,2,9
+CS-00596,SINT-048851490,Los Almendros,Riomar,11.005343,-74.820758,ZI-06,inundacion,baja,177,,5.2,Residencial,Formal,Concreto,Bueno,2025,2,true,,0,,1,4
+CS-00597,SINT-757202722,Brisas del Caño,Suroriente,10.942233,-74.786951,ZI-01,inundacion,baja,169,,9.6,Residencial,Formal,Madera,Bueno,1972,1,true,,0,2025-04-17,1,5
+CS-00598,SINT-172608354,Monte Claro,Suroccidente,10.960297,-74.840552,ZF-01,incendio_forestal,media,,24,1.0,Residencial,Formal,Concreto,Bueno,1987,1,true,,2,,1,4
+CS-00599,SINT-547171245,El Cardón,Suroccidente,10.966655,-74.847415,ZD-02,deslizamiento,media,,,19.2,Residencial,Formal,Ladrillo,Malo,1984,1,true,false,1,,1,5
+CS-00600,SINT-936809181,Loma Seca,Suroccidente,10.957006,-74.845438,ZF-01,incendio_forestal,media,,35,6.2,Residencial,Formal,Ladrillo,Regular,2024,2,true,,0,,1,1
+CS-00601,,Cuesta Blanca,Suroccidente,10.969338,-74.843352,ZD-02,deslizamiento,alta,,,32.3,Residencial,Informal,Ladrillo,Malo,1998,1,false,false,2,2023-11-26,1,1
+CS-00602,,El Trupillo,Suroriente,10.960012,-74.78458,ZI-02,inundacion,media,128,,4.9,Residencial,Informal,Madera,Malo,2026,1,false,,0,,1,3
+CS-00603,SINT-038912166,Los Almendros,Riomar,11.003726,-74.818505,ZI-06,inundacion,media,95,,1.2,Residencial,Formal,Concreto,Bueno,2003,2,false,,0,2026-03-31,2,6
+CS-00604,,El Filo,Suroccidente,10.956657,-74.837992,ZD-01,deslizamiento,alta,,,47.5,Residencial,Informal,Material recuperado,Malo,2026,1,false,false,0,2026-04-19,1,1
+CS-00605,SINT-093668775,El Trupillo,Suroriente,10.962244,-74.785675,ZI-02,inundacion,media,142,,5.7,Mixto,Formal,Ladrillo,Malo,1983,2,true,,0,,2,4
+CS-00606,SINT-932600117,La Greda,Metropolitana,10.92818,-74.812089,ZD-05,deslizamiento,media,,,23.7,Residencial,Formal,Ladrillo,Bueno,2015,1,true,true,0,,2,7
+CS-00607,SINT-113689042,Nuevo Amanecer,Suroccidente,10.94094,-74.820984,ZI-04,inundacion,media,132,,6.3,Residencial,Formal,Ladrillo,Bueno,1988,2,true,,1,,2,6
+CS-00608,,Brisas del Caño,Suroriente,10.94231,-74.785573,ZI-01,inundacion,alta,34,,3.4,Residencial,Informal,Madera,Regular,2003,1,false,,3,2024-09-12,3,11
+CS-00609,SINT-652228548,ALTOS DEL ROBLE,Riomar,11.002949,-74.8457,ZF-02,incendio_forestal,baja,,75,7.2,Residencial,Formal,Concreto,Regular,1999,1,true,,0,2025-11-26,1,4
+CS-00610,SINT-711020264,Campo Arcilla,Norte-Centro Histórico,10.989194,-74.838365,ZD-04,deslizamiento,media,,,25.1,Mixto,Formal,Madera,Regular,2006,1,true,true,0,,1,4
+CS-00611,,Siete Escalones,Metropolitana,10.926004,-74.8089,ZD-05,deslizamiento,media,,,25.8,Residencial,Informal,Madera,Malo,2024,1,false,false,0,,1,5
+CS-00612,,Cuesta Blanca,Suroccidente,10.969598,-74.842951,ZD-02,deslizamiento,media,,,26.9,Residencial,Informal,Madera,Malo,1999,1,true,false,0,2023-03-01,2,7
+CS-00613,,El Filo,Suroccidente,10.957677,-74.836938,ZD-01,deslizamiento,media,,,25.0,Mixto,Informal,Material recuperado,Regular,2020,1,true,false,0,2025-12-18,1,5
+CS-00614,,Vista al Río,Suroccidente,10.972522,-74.827487,ZD-03,deslizamiento,alta,,,46.1,Residencial,Informal,Ladrillo,Malo,1996,1,false,false,0,2024-01-04,1,3
+CS-00615,SINT-454767779,Altos del Roble,Riomar,11.007328,-74.816419,ZI-06,inundacion,media,111,,4.9,Residencial,Formal,Concreto,Bueno,1999,1,true,,2,2022-02-26,2,9
+CS-00616,,Cuesta Blanca,Suroccidente,10.969007,-74.844418,ZD-02,deslizamiento,alta,,,37.0,Residencial,Informal,Madera,Regular,2016,1,false,true,2,,2,7
+CS-00617,,El Cardón,Suroccidente,10.971211,-74.845169,ZD-02,deslizamiento,alta,,,29.7,Residencial,Informal,Ladrillo,Malo,2017,1,true,false,0,2026-04-20,1,5
+CS-00618,SINT-437716977,Cerro Trupial,Riomar,11.000966,-74.852969,ZF-02,incendio_forestal,baja,,136,7.6,Residencial,Formal,Ladrillo,Bueno,1991,2,true,,0,2024-01-30,1,3
+CS-00619,,Playa Mangle,Riomar,11.01392,-74.836689,ZI-07,inundacion,baja,160,,6.7,Residencial,Informal,Ladrillo,Regular,1998,1,false,,0,2023-03-24,2,6
+CS-00620,SINT-608625078,El Cardón,Suroccidente,10.970496,-74.846306,ZD-02,deslizamiento,alta,,,36.8,Comercial,Formal,Madera,Regular,2003,2,true,false,0,,0,0
+CS-00621,SINT-085810139,El Barranco,Norte-Centro Histórico,10.984988,-74.835893,ZD-04,deslizamiento,media,,,21.4,Residencial,Formal,Concreto,Bueno,2004,1,true,false,2,,2,6
+CS-00622,,Nuevo Amanecer,Suroccidente,10.941445,-74.822802,ZI-04,inundacion,alta,32,,4.6,Residencial,Informal,Madera,Malo,2026,1,false,,0,2026-04-15,1,3
+CS-00623,SINT-830987290,La Greda,Metropolitana,10.932698,-74.811784,ZD-05,deslizamiento,media,,,30.2,Residencial,Formal,Ladrillo,Regular,2008,1,true,false,2,,1,2
+CS-00624,SINT-944188817,LOMA SECA,Suroccidente,10.954593,-74.844138,ZD-01,deslizamiento,baja,,,15.4,Residencial,Formal,Ladrillo,Bueno,1977,1,true,false,1,2024-08-14,2,6
+CS-00625,,Las Garzas,Suroriente,10.943969,-74.782961,ZI-01,inundacion,baja,155,,6.3,Residencial,Informal,Madera,Regular,2017,1,true,,0,2024-10-11,1,5
+CS-00626,SINT-858790678,Puerto Iguana,Suroriente,10.96355,-74.77639,ZI-02,inundacion,alta,33,,5.5,Residencial,Formal,Concreto,Bueno,1970,2,true,,1,2023-02-01,1,3
+CS-00627,,Callejón Viejo,Norte-Centro Histórico,10.978402,-74.790351,ZI-03,inundacion,alta,36,,3.6,Residencial,Informal,Ladrillo,Malo,2011,1,false,,1,,1,7
+CS-00628,,El Cardón,Suroccidente,10.968701,-74.846167,ZD-02,deslizamiento,alta,,,34.5,Residencial,Informal,Material recuperado,Regular,2004,1,false,false,0,2025-09-07,2,12
+CS-00629,SINT-151459759,Callejón Viejo,Norte-Centro Histórico,10.981657,-74.790033,ZI-03,inundacion,media,144,,4.6,Residencial,Formal,Concreto,Bueno,1989,1,true,,0,2022-06-02,1,3
+CS-00630,SINT-411055870,La Greda,Metropolitana,10.930062,-74.813643,ZD-05,deslizamiento,baja,,,8.0,Residencial,Formal,Ladrillo,Bueno,1992,2,true,false,0,,2,8
+CS-00631,SINT-026780139,Cerro Trupial,Riomar,11.001856,-74.850974,ZF-02,incendio_forestal,alta,,23,3.3,Residencial,Formal,Concreto,Bueno,1987,1,true,,2,2026-01-08,1,3
+CS-00632,SINT-886236366,El Cardón,Suroccidente,10.966034,-74.8457,ZD-02,deslizamiento,media,,,29.9,Residencial,Formal,Concreto,Regular,1977,2,true,true,0,2023-04-27,1,2
+CS-00633,SINT-407188133,Callejón Viejo,Norte-Centro Histórico,10.97574,-74.79135,ZI-03,inundacion,media,67,,7.8,Mixto,Formal,Ladrillo,Bueno,2023,3,true,,0,2022-07-19,1,4
+CS-00634,,Matarratón,Suroccidente,10.946913,-74.823866,ZI-04,inundacion,alta,10,,2.6,Residencial,Informal,Ladrillo,Malo,2026,1,true,,0,,1,2
+CS-00635,SINT-798969876,Los Almendros,Riomar,11.003394,-74.817626,ZI-06,inundacion,baja,161,,9.3,Residencial,Formal,Concreto,Bueno,2025,1,true,,0,,3,15
+CS-00636,,Cerro Trupial,Riomar,11.00457,-74.851756,ZF-02,incendio_forestal,media,,53,1.6,Mixto,Informal,Material recuperado,Regular,1998,1,true,,1,2025-06-26,1,4
+CS-00637,SINT-630810191,Loma Seca,Suroccidente,10.955722,-74.841808,ZD-01,deslizamiento,alta,,,36.4,Residencial,Formal,Concreto,Regular,1997,1,true,false,2,2022-04-13,1,3
+CS-00638,,Las Terrazas,Suroccidente,10.97745,-74.831058,ZD-03,deslizamiento,baja,,,8.6,Residencial,Informal,Concreto,Regular,1998,1,true,false,0,,1,3
+CS-00639,SINT-602477268,Brisas del Caño,Suroriente,10.939885,-74.787678,ZI-01,inundacion,baja,200,,4.1,Residencial,Formal,Concreto,Regular,1976,1,true,,0,2022-05-03,1,4
+CS-00640,SINT-952557586,Las Garzas,Suroriente,10.940017,-74.784699,ZI-01,inundacion,media,124,,4.1,Residencial,Formal,Ladrillo,Regular,1990,1,true,,1,2023-11-29,1,5
+CS-00641,,Cuesta Blanca,Suroccidente,10.970758,-74.843803,ZD-02,deslizamiento,alta,,,35.9,Residencial,Informal,Ladrillo,Malo,2020,1,false,false,3,2023-07-03,1,4
+CS-00642,,Cuesta Blanca,Suroccidente,10.97022,-74.844173,ZD-02,deslizamiento,alta,,,40.6,Residencial,Informal,Madera,Regular,1999,1,false,true,1,2024-10-22,1,3
+CS-00643,,Loma Seca,Suroccidente,10.956238,-74.844913,ZF-01,incendio_forestal,media,,25,5.9,Residencial,Informal,Material recuperado,Regular,2018,1,true,,0,,1,5
+CS-00644,,La Greda,Metropolitana,10.93142,-74.810133,ZD-05,deslizamiento,alta,,,43.9,Residencial,Informal,Ladrillo,Bueno,2024,1,false,true,4,2023-12-13,1,7
+CS-00645,,El Filo,Suroccidente,10.956977,-74.837354,ZD-01,deslizamiento,media,,,30.0,Residencial,Informal,Ladrillo,Malo,2004,1,true,true,0,2026-01-25,1,7
+CS-00646,SINT-033396306,Loma Seca,Suroccidente,10.960217,-74.844633,ZF-01,incendio_forestal,baja,,132,4.9,Residencial,Formal,Concreto,Malo,2014,1,true,,0,,1,4
+CS-00647,,Siete Escalones,Metropolitana,10.928024,-74.807732,ZD-05,deslizamiento,media,,,22.2,Residencial,Informal,Material recuperado,Regular,1999,1,true,false,1,2022-02-13,1,7
+CS-00648,,El Cardón,Suroccidente,10.971589,-74.845016,ZD-02,deslizamiento,alta,,,46.2,Residencial,Informal,Madera,Malo,1999,1,false,false,4,2026-04-04,1,6
+CS-00649,,Campo Arcilla,Norte-Centro Histórico,10.987971,-74.839334,ZD-04,deslizamiento,media,,,27.7,Residencial,Informal,Ladrillo,Bueno,2023,1,false,false,2,2024-04-17,1,4
+CS-00650,,Puerto Iguana,Suroriente,10.963643,-74.777934,ZI-02,inundacion,media,107,,2.0,Residencial,Informal,Ladrillo,Malo,2024,1,true,,0,2025-07-28,1,9
+CS-00651,SINT-772159062,Matarratón,Suroccidente,10.945769,-74.824361,ZI-04,inundacion,media,128,,5.0,Comercial,Formal,Concreto,Bueno,1996,2,true,,1,2022-12-29,0,0
+CS-00652,SINT-261480339,El Trupillo,Suroriente,10.961818,-74.783008,ZI-02,inundacion,alta,12,,4.2,Mixto,Formal,Ladrillo,Malo,1968,2,true,,2,2022-07-14,1,3
+CS-00653,,Las Garzas,Suroriente,10.94253,-74.783418,ZI-01,inundacion,baja,168,,3.2,Residencial,Informal,Madera,Regular,2019,1,false,,0,2023-06-07,2,8
+CS-00654,,El Cardón,Suroccidente,10.971587,-74.845088,ZD-02,deslizamiento,alta,,,35.4,Residencial,Informal,Material recuperado,Malo,2026,1,true,false,0,2026-07-29,1,7
+CS-00655,SINT-570910495,Las Terrazas,Suroccidente,10.971954,-74.831102,ZD-03,deslizamiento,media,,,20.6,Residencial,Formal,Concreto,Malo,2014,2,true,false,0,2023-09-28,1,2
+CS-00656,,Monte Claro,Suroccidente,10.958155,-74.841494,ZF-01,incendio_forestal,alta,,19,4.8,Residencial,Informal,Material recuperado,Regular,2009,1,false,,1,2022-02-05,2,7
+CS-00657,,Matarratón,Suroccidente,10.941676,-74.823121,ZI-04,inundacion,alta,59,,5.8,Residencial,Informal,Ladrillo,Malo,1996,1,false,,2,2025-03-10,1,3
+CS-00658,SINT-896892978,La Marea,Riomar,11.015149,-74.839705,ZI-07,inundacion,baja,196,,7.7,Residencial,Formal,Ladrillo,Bueno,2023,1,true,,0,,2,7
+CS-00659,,La Greda,Metropolitana,10.931785,-74.812816,ZD-05,deslizamiento,media,,,25.2,Residencial,Informal,Ladrillo,Regular,2015,1,false,true,0,2023-05-16,1,6
+CS-00660,SINT-999258266,Los Almendros,Riomar,11.002497,-74.819842,ZI-06,inundacion,media,134,,6.6,Residencial,Formal,Concreto,Bueno,1991,1,true,,2,2023-08-01,1,4
+CS-00661,SINT-327749384,Siete Escalones,Metropolitana,10.92917,-74.809756,ZD-05,deslizamiento,alta,,,32.8,Residencial,Formal,Concreto,Bueno,1987,2,true,false,0,2026-03-18,2,10
+CS-00662,SINT-325433467,Loma Seca,Suroccidente,10.953024,-74.842588,ZD-01,deslizamiento,baja,,,13.2,Residencial,Formal,Ladrillo,Regular,1979,1,true,true,0,,1,5
+CS-00663,,El Cardón,Suroccidente,10.971195,-74.845809,ZD-02,deslizamiento,alta,,,34.6,Residencial,Informal,Madera,Malo,2004,1,true,true,0,2025-06-23,1,4
+CS-00664,SINT-504126038,Puerto Iguana,Suroriente,10.961672,-74.779007,ZI-02,inundacion,media,79,,3.6,Residencial,Formal,Madera,Bueno,1973,2,true,,1,2023-10-22,1,5
+CS-00665,,La Marea,Riomar,11.020891,-74.837968,ZI-07,inundacion,baja,177,,8.4,Residencial,Informal,Material recuperado,Regular,2004,1,false,,0,2022-05-02,2,6
+CS-00666,,Villa Ceiba,Suroccidente,10.961299,-74.808868,ZI-05,inundacion,alta,18,,3.0,Residencial,Informal,Material recuperado,Malo,2008,1,true,,2,,1,5
+CS-00667,SINT-959008267,Nuevo Amanecer,Suroccidente,10.941898,-74.822991,ZI-04,inundacion,alta,40,,3.9,Comercial,Formal,Ladrillo,Regular,1985,2,false,,0,2026-06-09,0,0
+CS-00668,,La Barcaza,Norte-Centro Histórico,10.984255,-74.786764,ZI-03,inundacion,media,104,,2.2,Residencial,Informal,Concreto,Regular,2014,1,true,,0,,1,1
+CS-00669,SINT-619358852,Campo Arcilla,Norte-Centro Histórico,10.985711,-74.836063,ZD-04,deslizamiento,media,,,31.7,Residencial,Formal,Concreto,Regular,1973,1,true,true,1,2025-08-24,1,4
+CS-00670,SINT-177986790,Siete Escalones,Metropolitana,10.931766,-74.809902,ZD-05,deslizamiento,alta,,,40.0,Residencial,Formal,Madera,Bueno,2009,1,true,false,0,2025-09-21,2,4
+CS-00671,SINT-881362774,La Barcaza,Norte-Centro Histórico,10.980047,-74.787974,ZI-03,inundacion,media,143,,1.6,Residencial,Formal,Concreto,Regular,1991,2,true,,0,2024-08-01,2,7
+CS-00672,SINT-153542876,Matarratón,Suroccidente,10.942766,-74.824503,ZI-04,inundacion,baja,196,,4.5,Residencial,Formal,Ladrillo,Regular,1988,1,true,,0,,1,3
+CS-00673,SINT-290983901,Loma Seca,Suroccidente,10.960294,-74.84504,ZF-01,incendio_forestal,baja,,98,3.3,Residencial,Formal,Ladrillo,Bueno,1991,1,true,,0,2025-12-25,3,10
+CS-00674,SINT-998437172,Los Almendros,Riomar,11.002982,-74.81752,ZI-06,inundacion,baja,208,,9.4,Residencial,Formal,Concreto,Regular,1992,1,true,,1,2024-11-13,1,6
+CS-00675,SINT-179935155,El Trupillo,Suroriente,10.961661,-74.7814,ZI-02,inundacion,alta,12,,1.5,Residencial,Formal,Ladrillo,Regular,2016,3,true,,1,2026-01-14,2,8
+CS-00676,,Vista al Río,Suroccidente,10.972013,-74.828038,ZD-03,deslizamiento,alta,,,34.5,Residencial,Informal,Material recuperado,Malo,2010,1,true,false,1,,2,4
+CS-00677,SINT-925978050,El Filo,Suroccidente,10.958507,-74.839452,ZD-01,deslizamiento,media,,,19.8,Residencial,Formal,Concreto,Bueno,2006,3,true,false,0,,1,2
+CS-00678,,El Trupillo,Suroriente,10.961373,-74.782943,ZI-02,inundacion,alta,38,,3.7,Residencial,Informal,Madera,Malo,1998,1,true,,2,2023-06-24,1,3
+CS-00679,,Puerto Iguana,Suroriente,10.96343,-74.777006,ZI-02,inundacion,alta,54,,5.7,Residencial,Informal,Ladrillo,Regular,2009,1,false,,3,2023-06-21,1,3
+CS-00680,SINT-306901101,La Marea,Riomar,11.014829,-74.837716,ZI-07,inundacion,alta,21,,2.8,Residencial,Formal,Concreto,Malo,1998,2,true,,0,,1,3
+CS-00681,SINT-796186861,Loma Seca,Suroccidente,10.958856,-74.842821,ZF-01,incendio_forestal,alta,,27,4.2,Residencial,Formal,Ladrillo,Bueno,1999,1,true,,0,2024-10-31,1,3
+CS-00682,SINT-520744692,Nuevo Amanecer,Suroccidente,10.940118,-74.822531,ZI-04,inundacion,alta,59,,1.8,Comercial,Formal,Concreto,Malo,2008,2,true,,0,2024-06-19,0,0
+CS-00683,SINT-262331724,Brisas del Caño,Suroriente,10.939931,-74.787179,ZI-01,inundacion,media,146,,5.2,Residencial,Formal,Concreto,Bueno,2025,1,false,,0,2024-04-17,1,5
+CS-00684,SINT-269116131,Loma Seca,Suroccidente,10.961343,-74.843679,ZF-01,incendio_forestal,baja,,117,8.4,Residencial,Formal,Concreto,Malo,2014,1,true,,0,2025-08-09,3,6
+CS-00685,SINT-128536220,Puerto Iguana,Suroriente,10.964589,-74.777982,ZI-02,inundacion,baja,210,,2.2,Residencial,Formal,Ladrillo,Malo,1992,2,true,,0,,1,3
+CS-00686,,El Cardón,Suroccidente,10.971033,-74.845299,ZD-02,deslizamiento,alta,,,47.4,Residencial,Informal,Material recuperado,Bueno,2014,1,false,false,4,2024-10-27,3,7
+CS-00687,,El Filo,Suroccidente,10.956145,-74.838824,ZD-01,deslizamiento,alta,,,38.3,Residencial,Informal,Material recuperado,Malo,1998,1,false,false,2,2024-12-08,2,5
+CS-00688,,Las Garzas,Suroriente,10.944199,-74.784964,ZI-01,inundacion,alta,58,,1.6,Residencial,Informal,Ladrillo,Malo,2026,1,true,,0,,2,9
+CS-00689,SINT-349722671,Las Terrazas,Suroccidente,10.973541,-74.831534,ZD-03,deslizamiento,media,,,23.5,Residencial,Formal,Concreto,Malo,1972,2,true,false,0,2025-01-28,1,5
+CS-00690,SINT-624253121,ALTOS DEL ROBLE,Riomar,11.002882,-74.847994,ZF-02,incendio_forestal,alta,,6,1.3,Residencial,Formal,Concreto,Bueno,1999,2,true,,2,,1,4
+CS-00691,SINT-269210191,Altos del Roble,Riomar,11.004441,-74.816562,ZI-06,inundacion,media,98,,4.8,Residencial,Formal,Ladrillo,,2023,1,true,,0,,1,3
+CS-00692,SINT-136958330,Cerro Trupial,Riomar,11.001407,-74.852387,ZF-02,incendio_forestal,media,,26,7.6,Residencial,Formal,Concreto,Bueno,1974,1,true,,0,2025-11-19,1,3
+CS-00693,SINT-129970604,Campo Arcilla,Norte-Centro Histórico,10.990257,-74.838314,ZD-04,deslizamiento,media,,,28.3,Residencial,Formal,Ladrillo,Malo,2020,2,true,false,0,,1,3
+CS-00694,,El Totumo,Suroccidente,10.959994,-74.809487,ZI-05,inundacion,alta,34,,2.7,Residencial,Informal,Ladrillo,Bueno,2016,1,true,,1,,1,1
+CS-00695,,Vista al Río,Suroccidente,10.974058,-74.828658,ZD-03,deslizamiento,alta,,,45.6,Mixto,Informal,Madera,Malo,2017,1,false,false,3,2023-07-06,1,3
+CS-00696,SINT-015636345,Los Almendros,Riomar,11.006718,-74.817536,ZI-06,inundacion,baja,170,,3.0,Residencial,Formal,Ladrillo,Bueno,1972,1,true,,2,2026-07-08,2,7
+CS-00697,SINT-674014018,El Trupillo,Suroriente,10.962633,-74.783831,ZI-02,inundacion,media,109,,3.3,Residencial,Formal,Concreto,Regular,1987,1,true,,2,,2,8
+CS-00698,,Cuesta Blanca,Suroccidente,10.971771,-74.844651,ZD-02,deslizamiento,alta,,,43.1,Residencial,Informal,Material recuperado,Regular,2000,1,true,false,0,,1,6
+CS-00699,SINT-182205620,Loma Seca,Suroccidente,10.954921,-74.844059,ZF-01,incendio_forestal,baja,,83,7.9,Residencial,Formal,Concreto,Bueno,1975,1,true,,0,,1,1
+CS-00700,SINT-111298743,El Cardón,Suroccidente,10.975135,-74.845171,ZD-02,deslizamiento,baja,,,11.0,Residencial,Formal,Madera,Malo,1993,1,true,false,0,2023-11-12,1,4
+CS-00701,,Campo Arcilla,Norte-Centro Histórico,10.989223,-74.837903,ZD-04,deslizamiento,alta,,,31.5,Residencial,Informal,Madera,Regular,2005,1,true,false,4,,3,9
+CS-00702,,La Barcaza,Norte-Centro Histórico,10.983555,-74.786959,ZI-03,inundacion,media,65,,4.1,Mixto,Informal,Material recuperado,Regular,2015,1,true,,1,2023-11-30,2,5
+CS-00703,SINT-409539810,El Totumo,Suroccidente,10.957722,-74.809726,ZI-05,inundacion,alta,13,,2.3,Residencial,Formal,Material recuperado,Bueno,1977,1,false,,1,,2,8
+CS-00704,SINT-275535259,Nuevo Amanecer,Suroccidente,10.939991,-74.821251,ZI-04,inundacion,media,65,,7.3,Residencial,Formal,Madera,Regular,1976,2,true,,0,2024-06-01,1,6
+CS-00705,SINT-802130091,Playa Mangle,Riomar,11.018925,-74.834876,ZI-07,inundacion,media,140,,3.6,Residencial,Formal,Concreto,Regular,1989,1,true,,0,2025-12-11,1,3
+CS-00706,SINT-844257674,Las Garzas,Suroriente,10.9411,-74.784731,ZI-01,inundacion,media,101,,3.4,Comercial,Formal,Ladrillo,Bueno,1999,2,true,,0,,0,0
+CS-00707,,Las Garzas,Suroriente,10.942811,-74.784374,ZI-01,inundacion,media,60,,5.7,Residencial,Informal,Madera,Malo,2017,1,true,,0,2023-11-13,2,6
+CS-00708,SINT-288867135,Brisas del Caño,Suroriente,10.941061,-74.787639,ZI-01,inundacion,baja,208,,5.4,Residencial,Formal,Concreto,Regular,2007,2,true,,0,2024-06-19,1,2
+CS-00709,SINT-534540575,Altos del Roble,Riomar,11.006538,-74.813643,ZI-06,inundacion,baja,192,,7.4,Residencial,Formal,Ladrillo,Bueno,1990,1,true,,2,,3,13
+CS-00710,SINT-295982298,Cerro Trupial,Riomar,11.003084,-74.853587,ZF-02,incendio_forestal,media,,53,6.1,Residencial,Formal,Concreto,Bueno,2007,2,false,,2,2024-08-14,2,11
+CS-00711,SINT-398771492,Siete Escalones,Metropolitana,10.927211,-74.808969,ZD-05,deslizamiento,media,,,16.3,Residencial,Formal,Concreto,Regular,2008,3,true,false,0,,3,13
+CS-00712,,Brisas del Caño,Suroriente,10.945551,-74.785081,ZI-01,inundacion,media,128,,1.4,Residencial,Informal,Material recuperado,Malo,2021,1,true,,0,2023-04-03,1,4
+CS-00713,,El Totumo,Suroccidente,10.959157,-74.810058,ZI-05,inundacion,media,71,,3.9,Residencial,Informal,Ladrillo,Bueno,2021,1,true,,0,2024-08-30,1,3
+CS-00714,,El Filo,Suroccidente,10.955514,-74.837613,ZD-01,deslizamiento,media,,,29.4,Residencial,Informal,Madera,Malo,2002,1,true,false,0,2022-12-14,1,2
+CS-00715,SINT-472024491,Las Garzas,Suroriente,10.944459,-74.782479,ZI-01,inundacion,baja,179,,3.3,Residencial,Formal,Concreto,Bueno,1973,1,true,,1,2025-07-13,2,6
+CS-00716,SINT-953313922,El Barranco,Norte-Centro Histórico,10.98851,-74.833819,ZD-04,deslizamiento,alta,,,32.8,Residencial,Formal,Concreto,Regular,2000,1,true,false,2,,2,4
+CS-00717,,El Totumo,Suroccidente,10.960127,-74.809207,ZI-05,inundacion,alta,8,,1.5,Mixto,Informal,Madera,Regular,2012,1,true,,0,2022-08-20,2,8
+CS-00718,SINT-897362847,Brisas del Caño,Suroriente,10.943794,-74.786278,ZI-01,inundacion,baja,174,,7.5,Residencial,Formal,Ladrillo,Bueno,1976,1,true,,1,,1,7
+CS-00719,,Las Terrazas,Suroccidente,10.972351,-74.829964,ZD-03,deslizamiento,media,,,18.8,Residencial,Informal,Ladrillo,Regular,1997,1,true,false,0,2024-06-26,2,7
+CS-00720,,El Totumo,Suroccidente,10.958539,-74.80965,ZI-05,inundacion,alta,10,,3.1,Residencial,Informal,Ladrillo,Regular,2023,1,true,,0,2024-05-25,1,4
+CS-00721,,Loma Seca,Suroccidente,10.957737,-74.840059,ZD-01,deslizamiento,alta,,,35.9,Residencial,Informal,Ladrillo,Malo,2023,1,true,false,1,,2,7
+CS-00722,SINT-254280747,Vista al Río,Suroccidente,10.978886,-74.828949,ZD-03,deslizamiento,baja,,,12.5,Residencial,Formal,Concreto,Bueno,2020,1,true,false,1,2022-12-11,1,2
+CS-00723,SINT-023845569,Altos del Roble,Riomar,11.002989,-74.849275,ZF-02,incendio_forestal,alta,,29,3.5,Residencial,Formal,Ladrillo,Bueno,2001,2,true,,1,2023-03-02,1,2
+CS-00724,SINT-896044461,Cuesta Blanca,Suroccidente,10.972754,-74.842047,ZD-02,deslizamiento,baja,,,13.1,Residencial,Formal,Ladrillo,Bueno,1992,2,true,false,1,2025-07-11,1,2
+CS-00725,SINT-450536092,Altos del Roble,Riomar,11.001644,-74.848001,ZF-02,incendio_forestal,media,,46,6.9,Residencial,Formal,Concreto,Bueno,1998,3,true,,0,,1,1
+CS-00726,SINT-072694513,El Cardón,Suroccidente,10.97082,-74.845157,ZD-02,deslizamiento,alta,,,28.9,Mixto,Formal,Madera,Bueno,2006,1,true,true,2,2023-06-20,1,5
+CS-00727,,El Trupillo,Suroriente,10.962091,-74.783495,ZI-02,inundacion,alta,45,,3.7,Residencial,Informal,Ladrillo,Malo,2022,1,false,,1,2024-03-23,2,10
+CS-00728,SINT-264311102,Las Garzas,Suroriente,10.941605,-74.783792,ZI-01,inundacion,baja,175,,3.5,Residencial,Formal,Ladrillo,Bueno,1974,1,true,,0,2026-04-04,1,3
+CS-00729,,Loma Seca,Suroccidente,10.957246,-74.841672,ZD-01,deslizamiento,media,,,26.0,Residencial,Informal,Madera,Bueno,2023,1,false,false,0,,3,11
+CS-00730,,El Totumo,Suroccidente,10.961111,-74.809013,ZI-05,inundacion,alta,25,,4.3,Residencial,Informal,Ladrillo,Malo,2017,1,true,,3,2024-10-31,1,5
+CS-00731,SINT-794679893,Las Garzas,Suroriente,10.941918,-74.784366,ZI-01,inundacion,media,104,,3.4,Residencial,Formal,Concreto,Bueno,2005,2,true,,1,,1,3
+CS-00732,SINT-482380225,El Barranco,Norte-Centro Histórico,10.987725,-74.834419,ZD-04,deslizamiento,alta,,,40.4,Residencial,Formal,Ladrillo,Bueno,2012,1,true,false,0,2023-06-13,3,14
+CS-00733,,Nuevo Amanecer,Suroccidente,10.939922,-74.821145,ZI-04,inundacion,media,73,,4.1,Residencial,Informal,Material recuperado,Regular,1999,1,false,,1,2022-11-08,1,3
+CS-00734,SINT-821955083,La Marea,Riomar,11.023113,-74.837527,ZI-07,inundacion,baja,154,,4.6,Residencial,Formal,Ladrillo,Bueno,2006,2,true,,0,2023-08-29,1,2
+CS-00735,SINT-084173585,El Cardón,Suroccidente,10.969579,-74.847646,ZD-02,deslizamiento,media,,,30.2,Residencial,Formal,Ladrillo,Regular,1996,2,true,false,1,2024-03-08,1,4
+CS-00736,SINT-047697306,Cerro Trupial,Riomar,11.000991,-74.853251,ZF-02,incendio_forestal,baja,,112,9.8,Residencial,Formal,Concreto,Bueno,2017,2,true,,0,2025-03-10,2,8
+CS-00737,SINT-860286642,Callejón Viejo,Norte-Centro Histórico,10.981197,-74.790583,ZI-03,inundacion,baja,166,,4.4,Residencial,Formal,Concreto,Bueno,2001,2,true,,0,2024-03-24,2,6
+CS-00738,SINT-092673195,La Barcaza,Norte-Centro Histórico,10.984728,-74.786972,ZI-03,inundacion,baja,157,,3.8,Mixto,Formal,Ladrillo,Regular,2017,1,true,,0,,1,3
+CS-00739,,Loma Seca,Suroccidente,10.953785,-74.843302,ZD-01,deslizamiento,media,,,29.1,Residencial,Informal,Madera,Regular,2019,1,false,false,2,,1,4
+CS-00740,SINT-417661783,Las Garzas,Suroriente,10.941648,-74.78433,ZI-01,inundacion,media,120,,6.5,Residencial,Formal,Concreto,Regular,2012,2,true,,0,,1,4
+CS-00741,SINT-668980285,Vista al Río,Suroccidente,10.973435,-74.827584,ZD-03,deslizamiento,alta,,,42.5,Residencial,Formal,Ladrillo,Regular,2014,2,true,false,1,2024-12-06,1,5
+CS-00742,,Loma Seca,Suroccidente,10.956188,-74.840192,ZD-01,deslizamiento,alta,,,47.9,Residencial,Informal,Ladrillo,Malo,2000,1,false,false,2,2024-11-23,3,13
+CS-00743,SINT-818486206,Las Garzas,Suroriente,10.944234,-74.784696,ZI-01,inundacion,alta,32,,2.9,Residencial,Formal,Ladrillo,Bueno,2009,1,true,,0,,1,3
+CS-00744,,Puerto Iguana,Suroriente,10.962092,-74.779029,ZI-02,inundacion,alta,33,,3.7,Residencial,Informal,Material recuperado,Bueno,2005,1,true,,1,2023-01-08,1,6
+CS-00745,SINT-563122173,Siete Escalones,Metropolitana,10.932245,-74.80872,ZD-05,deslizamiento,media,,,17.2,Residencial,Formal,Ladrillo,Regular,1968,1,true,false,3,2023-06-26,1,6
+CS-00746,,Matarratón,Suroccidente,10.9453,-74.82342,ZI-04,inundacion,media,64,,4.0,Residencial,Informal,Ladrillo,Regular,2013,1,true,,1,2026-02-04,1,3
+CS-00747,SINT-656816832,Brisas del Caño,Suroriente,10.938324,-74.785246,ZI-01,inundacion,media,84,,7.2,Residencial,Formal,Concreto,Regular,1991,1,true,,2,2024-02-25,1,4
+CS-00748,SINT-995875069,Altos del Roble,Riomar,11.001965,-74.846935,ZF-02,incendio_forestal,media,,62,3.9,Residencial,Formal,Madera,Bueno,1972,1,true,,0,,1,4
+CS-00749,,El Totumo,Suroccidente,10.957656,-74.8108,ZI-05,inundacion,media,91,,4.2,Residencial,Informal,Madera,Malo,2026,1,false,,0,,1,4
+CS-00750,SINT-621990305,Las Terrazas,Suroccidente,10.970838,-74.831352,ZD-03,deslizamiento,baja,,,12.8,Residencial,Formal,Ladrillo,Regular,1993,2,true,false,0,2024-03-19,1,2
+CS-00751,SINT-698563158,Callejón Viejo,Norte-Centro Histórico,10.979921,-74.789294,ZI-03,inundacion,alta,22,,1.5,Residencial,Formal,Concreto,Bueno,2007,1,true,,1,2025-05-20,1,5
+CS-00752,,Las Terrazas,Suroccidente,10.972361,-74.831529,ZD-03,deslizamiento,media,,,30.0,Residencial,Informal,Madera,Regular,2012,1,true,false,0,2023-06-15,1,4
+CS-00753,,El Filo,Suroccidente,10.958442,-74.838699,ZD-01,deslizamiento,media,,,22.1,Residencial,Informal,Ladrillo,Regular,1996,1,false,false,0,,1,2
+CS-00754,,Puerto Iguana,Suroriente,10.963921,-74.77681,ZI-02,inundacion,media,92,,5.5,Mixto,Informal,Ladrillo,Regular,2009,1,true,,1,,1,4
+CS-00755,,Loma Seca,Suroccidente,10.956985,-74.841995,ZD-01,deslizamiento,media,,,29.5,Residencial,Informal,Material recuperado,Malo,1997,1,true,false,0,2025-09-25,1,4
+CS-00756,SINT-928382444,Villa Ceiba,Suroccidente,10.965372,-74.808459,ZI-05,inundacion,alta,31,,4.1,Residencial,Formal,Madera,Bueno,2011,1,true,,1,,1,1
+CS-00757,SINT-229697044,Siete Escalones,Metropolitana,10.929055,-74.80676,ZD-05,deslizamiento,baja,,,9.7,Residencial,Formal,Ladrillo,Bueno,1972,1,true,false,0,2025-05-20,1,3
+CS-00758,SINT-722726905,El Barranco,Norte-Centro Histórico,10.988025,-74.833838,ZD-04,deslizamiento,alta,,,33.5,Residencial,Formal,Concreto,Bueno,1969,1,true,false,1,2023-02-07,1,3
+CS-00759,SINT-382739106,Las Terrazas,Suroccidente,10.974501,-74.832684,ZD-03,deslizamiento,baja,,,10.0,Residencial,Formal,Ladrillo,Bueno,1984,1,true,true,0,,1,4
+CS-00760,SINT-034686637,Vista al Río,Suroccidente,10.969836,-74.827204,ZD-03,deslizamiento,media,,,27.3,Residencial,Formal,Ladrillo,Regular,2021,1,true,false,1,,2,8
+CS-00761,,La Greda,Metropolitana,10.926432,-74.810176,ZD-05,deslizamiento,media,,,18.6,Residencial,Informal,Madera,Regular,2017,1,false,true,1,,2,10
+CS-00762,SINT-927759224,Altos del Roble,Riomar,11.010158,-74.815256,ZI-06,inundacion,baja,209,,5.7,Residencial,Formal,Concreto,Bueno,1998,1,true,,1,,1,7
+CS-00763,,El Filo,Suroccidente,10.956127,-74.838996,ZD-01,deslizamiento,alta,,,47.1,Residencial,Informal,Ladrillo,Regular,2010,1,false,false,1,2023-03-30,1,4
+CS-00764,SINT-640496588,Playa Mangle,Riomar,11.018231,-74.83556,ZI-07,inundacion,media,77,,2.1,Mixto,Formal,Concreto,Malo,1972,2,true,,0,2025-04-23,2,9
+CS-00765,SINT-661973083,Puerto Iguana,Suroriente,10.962786,-74.777739,ZI-02,inundacion,alta,10,,4.6,Mixto,Formal,Ladrillo,Regular,2024,1,true,,0,2023-02-09,2,7
+CS-00766,SINT-647985212,Los Almendros,Riomar,11.004006,-74.818476,ZI-06,inundacion,media,67,,1.8,Residencial,Formal,Concreto,,1992,2,true,,0,,2,6
+CS-00767,SINT-035842717,Callejón Viejo,Norte-Centro Histórico,10.980745,-74.789545,ZI-03,inundacion,alta,43,,1.3,Residencial,Formal,Ladrillo,Regular,1979,3,true,,0,2023-03-19,1,6
+CS-00768,,Villa Ceiba,Suroccidente,10.966438,-74.807138,ZI-05,inundacion,baja,172,,9.0,Residencial,Informal,Material recuperado,Regular,2026,1,false,,0,,1,3
+CS-00769,SINT-538117138,Callejón Viejo,Norte-Centro Histórico,10.977166,-74.790027,ZI-03,inundacion,alta,58,,1.5,Residencial,Formal,Concreto,Regular,2017,1,true,,0,2023-10-17,1,3
+CS-00770,SINT-110720894,Matarratón,Suroccidente,10.946187,-74.824239,ZI-04,inundacion,media,90,,5.8,Residencial,Formal,Concreto,,2002,1,true,,0,2023-12-31,2,11
+CS-00771,,Vista al Río,Suroccidente,10.971858,-74.828493,ZD-03,deslizamiento,alta,,,35.3,Residencial,Informal,Material recuperado,Bueno,2008,1,true,false,2,2024-10-17,1,2
+CS-00772,SINT-724218705,Altos del Roble,Riomar,11.006494,-74.814724,ZI-06,inundacion,media,95,,1.3,Residencial,Formal,Ladrillo,Bueno,2021,2,true,,0,2024-11-10,1,2
+CS-00773,,Cuesta Blanca,Suroccidente,10.968197,-74.843646,ZD-02,deslizamiento,media,,,26.6,Residencial,Informal,Ladrillo,,1996,1,true,false,0,2026-06-04,1,3
+CS-00774,SINT-615605598,El Trupillo,Suroriente,10.963289,-74.781168,ZI-02,inundacion,baja,161,,2.1,Residencial,Formal,Concreto,,1983,2,true,,0,2022-08-14,1,6
+CS-00775,,Playa Mangle,Riomar,11.021137,-74.835572,ZI-07,inundacion,media,86,,4.0,Residencial,Informal,Ladrillo,Malo,2014,1,true,,2,,1,5
+CS-00776,,El Barranco,Norte-Centro Histórico,10.984701,-74.833452,ZD-04,deslizamiento,baja,,,17.9,Residencial,Informal,Ladrillo,Bueno,2004,1,true,false,0,,1,4
+CS-00777,SINT-815586207,Matarratón,Suroccidente,10.942716,-74.823658,ZI-04,inundacion,media,103,,2.1,Mixto,Formal,Madera,Bueno,1982,1,true,,3,2024-02-04,1,3
+CS-00778,SINT-815912146,Nuevo Amanecer,Suroccidente,10.943632,-74.822064,ZI-04,inundacion,media,68,,3.5,Mixto,Formal,Concreto,Bueno,2023,1,true,,0,2022-03-04,1,6
+CS-00779,,Puerto Iguana,Suroriente,10.963134,-74.779561,ZI-02,inundacion,media,94,,4.6,Residencial,Informal,Madera,Regular,2000,1,true,,1,2024-02-10,2,11
+CS-00780,SINT-735081316,Callejón Viejo,Norte-Centro Histórico,10.981051,-74.791023,ZI-03,inundacion,baja,200,,4.7,Residencial,Formal,Concreto,Bueno,2009,1,false,,0,2026-05-31,3,19
+CS-00781,SINT-943359473,Loma Seca,Suroccidente,10.954748,-74.8444,ZF-01,incendio_forestal,baja,,98,7.2,Mixto,Formal,Concreto,Bueno,1996,2,true,,0,2022-09-11,1,3
+CS-00782,,El Totumo,Suroccidente,10.965051,-74.809211,ZI-05,inundacion,alta,56,,4.1,Residencial,Informal,Madera,Malo,2013,1,false,,1,,1,5
+CS-00783,,La Marea,Riomar,11.013661,-74.83899,ZI-07,inundacion,alta,59,,1.6,Residencial,Informal,Concreto,Regular,2004,1,false,,3,2023-06-28,1,5
+CS-00784,SINT-411880300,El Trupillo,Suroriente,10.962608,-74.78327,ZI-02,inundacion,media,100,,5.7,Residencial,Formal,Concreto,,2017,1,true,,0,2024-12-07,2,10
+CS-00785,SINT-402061526,Playa Mangle,Riomar,11.015669,-74.835921,ZI-07,inundacion,baja,166,,3.0,Residencial,Formal,Ladrillo,Bueno,1979,2,true,,0,2025-05-31,1,4
+CS-00786,,Cuesta Blanca,Suroccidente,10.971519,-74.844933,ZD-02,deslizamiento,alta,,,47.7,Residencial,Informal,Material recuperado,Bueno,2017,1,true,true,2,2024-12-21,1,3
+CS-00787,SINT-231495380,Campo Arcilla,Norte-Centro Histórico,10.989267,-74.837067,ZD-04,deslizamiento,alta,,,36.5,Comercial,Formal,Ladrillo,Malo,1973,1,true,false,1,,0,0
+CS-00788,,Matarratón,Suroccidente,10.947585,-74.824524,ZI-04,inundacion,alta,28,,3.1,Residencial,Informal,Material recuperado,Regular,2004,1,false,,1,2024-08-18,1,7
+CS-00789,,El Trupillo,Suroriente,10.962194,-74.781218,ZI-02,inundacion,alta,43,,2.8,Residencial,Informal,Madera,Bueno,2005,1,false,,2,2024-07-01,2,6
+CS-00790,SINT-548873391,Loma Seca,Suroccidente,10.955298,-74.840846,ZD-01,deslizamiento,alta,,,31.9,Mixto,Formal,Ladrillo,Regular,1985,1,true,true,4,2022-07-29,1,2
+CS-00791,,Vista al Río,Suroccidente,10.977853,-74.828098,ZD-03,deslizamiento,media,,,17.8,Mixto,Informal,Material recuperado,Malo,2024,1,false,false,0,,2,7
+CS-00792,SINT-064787041,Villa Ceiba,Suroccidente,10.959544,-74.807899,ZI-05,inundacion,media,147,,1.8,Residencial,Formal,Concreto,,1985,3,true,,2,,1,5
+CS-00793,SINT-531467195,Playa Mangle,Riomar,11.022416,-74.834483,ZI-07,inundacion,baja,186,,9.4,Residencial,Formal,Concreto,,1973,2,true,,0,2023-09-04,1,4
+CS-00794,SINT-189823324,Matarratón,Suroccidente,10.946295,-74.824879,ZI-04,inundacion,media,139,,4.5,Residencial,Formal,Ladrillo,Bueno,1989,1,true,,1,2025-09-24,1,2
+CS-00795,,El Filo,Suroccidente,10.955931,-74.839581,ZD-01,deslizamiento,alta,,,45.5,Residencial,Informal,Concreto,Regular,2026,1,true,false,0,,1,2
+CS-00796,SINT-689767454,Brisas del Caño,Suroriente,10.941093,-74.786059,ZI-01,inundacion,alta,40,,5.2,Residencial,Formal,Concreto,Bueno,2001,2,true,,0,2023-12-23,2,6
+CS-00797,SINT-522354059,Campo Arcilla,Norte-Centro Histórico,10.989016,-74.83862,ZD-04,deslizamiento,media,,,25.2,Residencial,Formal,Ladrillo,Regular,1999,2,true,false,0,,1,3
+CS-00798,SINT-381033094,Cerro Trupial,Riomar,11.000987,-74.852132,ZF-02,incendio_forestal,media,,58,2.7,Mixto,Formal,Madera,Bueno,2018,2,true,,0,2025-01-26,2,7
+CS-00799,,Las Terrazas,Suroccidente,10.971778,-74.831154,ZD-03,deslizamiento,media,,,24.4,Residencial,Informal,Ladrillo,Regular,2026,1,false,false,0,,1,1
+CS-00800,,Brisas del Caño,Suroriente,10.937945,-74.787145,ZI-01,inundacion,media,91,,3.5,Residencial,Informal,Ladrillo,Malo,2005,1,true,,0,2026-04-24,1,4
+CS-00801,,Los Almendros,Riomar,11.006417,-74.817318,ZI-06,inundacion,media,130,,6.7,Residencial,Informal,Ladrillo,Bueno,2024,1,false,,0,2026-06-28,1,1
+CS-00802,,Siete Escalones,Metropolitana,10.930967,-74.809547,ZD-05,deslizamiento,alta,,,42.0,Residencial,Informal,Material recuperado,Malo,2004,1,true,false,1,2022-08-19,2,9
+CS-00803,SINT-575322640,La Barcaza,Norte-Centro Histórico,10.982763,-74.787168,ZI-03,inundacion,alta,20,,5.6,Residencial,Formal,Concreto,Regular,1988,1,true,,1,2024-03-22,1,3
+CS-00804,SINT-687086173,Las Garzas,Suroriente,10.942219,-74.783456,ZI-01,inundacion,baja,179,,6.9,Residencial,Formal,Concreto,Bueno,1979,1,true,,1,2025-07-20,2,6
+CS-00805,SINT-294713555,El Trupillo,Suroriente,10.96201,-74.782238,ZI-02,inundacion,alta,32,,2.3,Residencial,Formal,Concreto,Bueno,1994,2,false,,4,2023-07-15,2,8
+CS-00806,SINT-540194518,Nuevo Amanecer,Suroccidente,10.941198,-74.822595,ZI-04,inundacion,alta,19,,1.6,Residencial,Formal,Concreto,Regular,2000,1,true,,2,2022-08-10,2,9
+CS-00807,,Matarratón,Suroccidente,10.948116,-74.82411,ZI-04,inundacion,alta,41,,4.5,Mixto,Informal,Material recuperado,Bueno,2014,1,false,,0,,2,7
+CS-00808,SINT-292417535,Cerro Trupial,Riomar,11.00348,-74.853532,ZF-02,incendio_forestal,media,,46,5.9,Residencial,Formal,Ladrillo,Bueno,1989,2,true,,2,,1,2
+CS-00809,,El Cardón,Suroccidente,10.969349,-74.846303,ZD-02,deslizamiento,alta,,,33.7,Residencial,Informal,Material recuperado,Malo,2016,1,false,false,1,2023-07-17,1,3
+CS-00810,,Loma Seca,Suroccidente,10.958971,-74.844426,ZF-01,incendio_forestal,media,,70,4.2,Residencial,Informal,Madera,Regular,2024,1,false,,1,,2,10
+CS-00811,,Altos del Roble,Riomar,11.004722,-74.815941,ZI-06,inundacion,media,110,,1.9,Residencial,Informal,Madera,Bueno,2025,1,false,,3,2025-11-28,1,6
+CS-00812,SINT-451514747,Las Terrazas,Suroccidente,10.974242,-74.832065,ZD-03,deslizamiento,media,,,17.5,Residencial,Formal,Ladrillo,Bueno,1968,1,true,false,0,2022-01-12,1,2
+CS-00813,,Callejón Viejo,Norte-Centro Histórico,10.979268,-74.789284,ZI-03,inundacion,alta,47,,4.1,Residencial,Informal,Madera,Regular,2016,1,false,,1,2026-03-24,1,4
+CS-00814,,La Greda,Metropolitana,10.933634,-74.81278,ZD-05,deslizamiento,baja,,,12.9,Residencial,Informal,Ladrillo,Regular,2011,1,true,true,0,2024-06-26,1,5
+CS-00815,SINT-435128311,Matarratón,Suroccidente,10.942734,-74.82407,ZI-04,inundacion,media,148,,4.1,Mixto,Formal,Madera,Bueno,2004,1,true,,0,2022-05-02,1,2
+CS-00816,SINT-661144115,La Marea,Riomar,11.020074,-74.837592,ZI-07,inundacion,media,148,,3.8,Residencial,Formal,Ladrillo,Regular,2007,1,true,,0,,1,3
+CS-00817,,Nuevo Amanecer,Suroccidente,10.946725,-74.822945,ZI-04,inundacion,alta,59,,5.9,Residencial,Informal,Ladrillo,Malo,2013,1,false,,0,2023-08-11,1,4
+CS-00818,SINT-556478658,Vista al Río,Suroccidente,10.973194,-74.826384,ZD-03,deslizamiento,media,,,25.6,Residencial,Formal,Ladrillo,Regular,1973,1,true,false,0,,1,6
+CS-00819,SINT-436296566,Las Terrazas,Suroccidente,10.976341,-74.830458,ZD-03,deslizamiento,media,,,20.8,Mixto,Formal,Concreto,Regular,1974,1,true,false,0,,1,1
+CS-00820,,Vista al Río,Suroccidente,10.973542,-74.82628,ZD-03,deslizamiento,media,,,28.4,Mixto,Informal,Material recuperado,Bueno,2021,1,false,true,0,,1,2
+CS-00821,SINT-162448706,El Trupillo,Suroriente,10.962754,-74.783502,ZI-02,inundacion,media,118,,6.4,Residencial,Formal,Ladrillo,Regular,1981,1,true,,0,2024-02-02,3,12
+CS-00822,,El Cardón,Suroccidente,10.967815,-74.847001,ZD-02,deslizamiento,media,,,24.6,Residencial,Informal,Ladrillo,Regular,2000,1,true,false,1,2022-11-25,1,6
+CS-00823,,Loma Seca,Suroccidente,10.959277,-74.840303,ZD-01,deslizamiento,media,,,23.9,Residencial,Informal,Madera,Malo,2018,1,false,true,4,2022-04-01,1,4
+CS-00824,SINT-289339983,Las Garzas,Suroriente,10.944037,-74.784273,ZI-01,inundacion,alta,19,,5.8,Residencial,Formal,Concreto,Bueno,2005,1,true,,1,2026-04-06,1,3
+CS-00825,,Monte Claro,Suroccidente,10.960432,-74.839281,ZF-01,incendio_forestal,baja,,145,2.6,Residencial,Informal,Madera,Malo,2024,1,false,,0,2022-08-15,1,3
+CS-00826,SINT-795673334,El Cardón,Suroccidente,10.969344,-74.848567,ZD-02,deslizamiento,baja,,,9.1,Residencial,Formal,Madera,Malo,2017,1,true,false,0,2022-01-13,2,6
+CS-00827,SINT-642810889,El Cardón,Suroccidente,10.967476,-74.847258,ZD-02,deslizamiento,media,,,26.7,Residencial,Formal,Ladrillo,Regular,1984,1,false,false,0,2024-01-06,1,4
+CS-00828,SINT-243289010,Las Terrazas,Suroccidente,10.974252,-74.829775,ZD-03,deslizamiento,alta,,,29.8,Mixto,Formal,Ladrillo,Bueno,1987,1,true,false,2,2025-12-15,2,8
+CS-00829,,Vista al Río,Suroccidente,10.97346,-74.826502,ZD-03,deslizamiento,media,,,20.2,Residencial,Informal,Ladrillo,Regular,2004,1,true,false,2,,1,3
+CS-00830,,El Filo,Suroccidente,10.957061,-74.839497,ZD-01,deslizamiento,alta,,,29.2,Residencial,Informal,Ladrillo,Malo,2023,1,false,true,0,2025-10-19,1,5
+CS-00831,SINT-758417325,La Barcaza,Norte-Centro Histórico,10.982459,-74.784955,ZI-03,inundacion,baja,177,,8.4,Residencial,Formal,Concreto,Malo,1989,1,true,,0,2026-04-08,3,11
+CS-00832,SINT-886062877,La Barcaza,Norte-Centro Histórico,10.980277,-74.787916,ZI-03,inundacion,media,132,,3.0,Residencial,Formal,Madera,Regular,1973,2,true,,0,2024-12-08,1,3
+CS-00833,SINT-380073734,Nuevo Amanecer,Suroccidente,10.941676,-74.821596,ZI-04,inundacion,media,101,,4.7,Residencial,Formal,Concreto,Regular,1976,1,true,,1,2025-08-05,1,2
+CS-00834,,El Totumo,Suroccidente,10.966668,-74.809782,ZI-05,inundacion,media,115,,2.4,Residencial,Informal,Concreto,Bueno,2011,1,false,,0,2022-11-08,2,7
+CS-00835,,Cuesta Blanca,Suroccidente,10.969807,-74.844209,ZD-02,deslizamiento,alta,,,35.0,Residencial,Informal,Ladrillo,Bueno,2021,1,false,false,1,2024-02-02,1,6
+CS-00836,,Siete Escalones,Metropolitana,10.93092,-74.807593,ZD-05,deslizamiento,media,,,31.9,Residencial,Informal,Ladrillo,Regular,2013,1,false,true,2,,2,10
+CS-00837,SINT-784922584,Callejón Viejo,Norte-Centro Histórico,10.979198,-74.790233,ZI-03,inundacion,alta,50,,5.1,Residencial,Formal,Ladrillo,Bueno,1969,1,true,,2,2022-07-01,1,4
+CS-00838,SINT-420744927,Villa Ceiba,Suroccidente,10.956387,-74.808474,ZI-05,inundacion,baja,199,,6.2,Residencial,Formal,Ladrillo,Regular,2022,2,true,,0,2023-11-01,2,4
+CS-00839,SINT-933063628,Puerto Iguana,Suroriente,10.960604,-74.779752,ZI-02,inundacion,baja,167,,9.6,Residencial,Formal,Ladrillo,Regular,1984,2,true,,0,2025-01-01,2,9
+CS-00840,SINT-096138464,Vista al Río,Suroccidente,10.976736,-74.828464,ZD-03,deslizamiento,media,,,20.6,Mixto,Formal,Ladrillo,Bueno,2020,2,true,false,1,2024-09-30,2,6
+CS-00841,SINT-930139487,Las Terrazas,Suroccidente,10.972817,-74.832462,ZD-03,deslizamiento,baja,,,16.4,Residencial,Formal,Ladrillo,Bueno,2025,2,true,true,0,2022-07-13,1,2
+CS-00842,SINT-571696218,Altos del Roble,Riomar,11.008694,-74.816578,ZI-06,inundacion,baja,207,,4.5,Residencial,Formal,Ladrillo,Regular,1985,2,true,,0,2026-07-07,2,5
+CS-00843,,Puerto Iguana,Suroriente,10.961792,-74.779619,ZI-02,inundacion,alta,46,,3.7,Mixto,Informal,Ladrillo,Malo,2008,1,true,,2,2023-11-21,1,7
+CS-00844,,Nuevo Amanecer,Suroccidente,10.941044,-74.822073,ZI-04,inundacion,alta,27,,4.5,Residencial,Informal,Madera,Regular,2026,1,true,,0,,1,6
+CS-00845,,Matarratón,Suroccidente,10.947076,-74.826092,ZI-04,inundacion,baja,204,,2.6,Residencial,Informal,Material recuperado,Regular,2026,1,false,,0,2026-03-02,1,4
+CS-00846,,La Marea,Riomar,11.01714,-74.838545,ZI-07,inundacion,baja,163,,3.1,Residencial,Informal,Ladrillo,Malo,2001,1,false,,0,2025-07-05,2,7
+CS-00847,,Matarratón,Suroccidente,10.947341,-74.823928,ZI-04,inundacion,alta,12,,1.9,Residencial,Informal,Madera,Malo,2024,1,true,,3,2022-05-21,4,14
+CS-00848,,El Barranco,Norte-Centro Histórico,10.987065,-74.832997,ZD-04,deslizamiento,media,,,24.8,Residencial,Informal,Ladrillo,Regular,2026,1,false,false,0,,1,3
+CS-00849,SINT-345171943,Villa Ceiba,Suroccidente,10.961945,-74.806543,ZI-05,inundacion,baja,203,,7.5,Residencial,Formal,Ladrillo,Bueno,2011,2,true,,0,2023-12-13,1,1
+CS-00850,,Matarratón,Suroccidente,10.944757,-74.823114,ZI-04,inundacion,alta,45,,1.6,Residencial,Informal,Madera,Regular,2020,1,true,,2,2026-07-03,2,6
+CS-00851,,Villa Ceiba,Suroccidente,10.962136,-74.807452,ZI-05,inundacion,media,101,,1.1,Residencial,Informal,Madera,Malo,1997,1,false,,1,2023-10-25,1,2
+CS-00852,,Villa Ceiba,Suroccidente,10.959607,-74.808058,ZI-05,inundacion,media,128,,5.4,Residencial,Informal,Madera,Malo,2026,1,false,,0,,3,18
+CS-00853,SINT-208956528,Las Garzas,Suroriente,10.94717,-74.783688,ZI-01,inundacion,media,118,,7.8,Residencial,Formal,Ladrillo,Bueno,2019,1,true,,2,2025-12-28,2,7
+CS-00854,,Las Terrazas,Suroccidente,10.97562,-74.8314,ZD-03,deslizamiento,media,,,26.8,Residencial,Informal,Ladrillo,Regular,2022,1,false,false,0,,2,7
+CS-00855,,Puerto Iguana,Suroriente,10.96299,-74.777697,ZI-02,inundacion,alta,30,,5.2,Residencial,Informal,Madera,Bueno,2014,1,false,,0,2024-01-21,1,3
+CS-00856,SINT-748636078,Altos del Roble,Riomar,11.003717,-74.846767,ZF-02,incendio_forestal,media,,55,1.6,Mixto,Formal,Ladrillo,Regular,1998,1,true,,0,,1,3
+CS-00857,,Siete Escalones,Metropolitana,10.929779,-74.80875,ZD-05,deslizamiento,alta,,,34.6,Residencial,Informal,Ladrillo,Regular,2016,1,true,false,2,2025-12-07,1,2
+CS-00858,SINT-092916840,Cuesta Blanca,Suroccidente,10.970006,-74.844736,ZD-02,deslizamiento,alta,,,47.0,Residencial,Formal,Madera,Regular,1969,1,true,false,1,,1,4
+CS-00859,SINT-163421434,Loma Seca,Suroccidente,10.954826,-74.844621,ZF-01,incendio_forestal,baja,,104,9.5,Residencial,Formal,Ladrillo,Bueno,1981,1,true,,0,,2,5
+CS-00860,SINT-669002114,Cuesta Blanca,Suroccidente,10.974417,-74.84336,ZD-02,deslizamiento,baja,,,13.7,Residencial,Formal,Ladrillo,Bueno,1999,1,true,false,0,2022-11-25,2,4
+CS-00861,SINT-110012629,La Barcaza,Norte-Centro Histórico,10.980572,-74.787927,ZI-03,inundacion,media,108,,5.3,Mixto,Formal,Madera,Regular,2014,2,true,,0,,1,5
+CS-00862,SINT-020797101,Siete Escalones,Metropolitana,10.930391,-74.807382,ZD-05,deslizamiento,media,,,25.5,Residencial,Formal,Ladrillo,Malo,1983,1,true,false,0,2025-09-28,1,2
+CS-00863,,Cuesta Blanca,Suroccidente,10.974321,-74.844856,ZD-02,deslizamiento,media,,,26.5,Residencial,Informal,Madera,Malo,2003,1,false,false,0,,2,12
+CS-00864,SINT-563826278,Brisas del Caño,Suroriente,10.94087,-74.786426,ZI-01,inundacion,media,74,,5.1,Residencial,Formal,Concreto,Regular,1998,2,true,,0,2026-05-06,1,5
+CS-00865,SINT-797649191,Playa Mangle,Riomar,11.015303,-74.8364,ZI-07,inundacion,media,137,,5.4,Residencial,Formal,Ladrillo,Bueno,2006,2,true,,0,2022-11-23,2,9
+CS-00866,SINT-279696058,Loma Seca,Suroccidente,10.958035,-74.846502,ZF-01,incendio_forestal,baja,,120,4.5,Comercial,Formal,Concreto,Malo,1973,2,true,,0,2024-11-19,0,0
+CS-00867,SINT-362770541,ALTOS DEL ROBLE,Riomar,11.003461,-74.845876,ZF-02,incendio_forestal,baja,,109,9.4,Residencial,Formal,Concreto,Bueno,1984,1,true,,0,,1,6
+CS-00868,SINT-320489602,Altos del Roble,Riomar,11.000052,-74.848668,ZF-02,incendio_forestal,baja,,142,8.5,Mixto,Formal,Concreto,Regular,2025,2,true,,0,2024-02-11,1,3
+CS-00869,,Puerto Iguana,Suroriente,10.96335,-74.780389,ZI-02,inundacion,media,144,,6.5,Residencial,Informal,Ladrillo,Bueno,2007,1,true,,0,2022-03-02,1,4
+CS-00870,SINT-081574174,El Totumo,Suroccidente,10.962687,-74.809685,ZI-05,inundacion,media,149,,6.0,Residencial,Formal,Concreto,Malo,1995,2,true,,0,2023-06-24,2,7
+CS-00871,,El Filo,Suroccidente,10.955904,-74.839484,ZD-01,deslizamiento,alta,,,46.7,Mixto,Informal,Ladrillo,Malo,2009,1,false,false,1,2026-03-19,1,3
+CS-00872,SINT-808099952,Vista al Río,Suroccidente,10.977535,-74.827139,ZD-03,deslizamiento,media,,,19.2,Mixto,Formal,Concreto,Bueno,2002,1,true,true,1,2024-12-14,2,8
+CS-00873,SINT-550137339,El Barranco,Norte-Centro Histórico,10.987275,-74.832249,ZD-04,deslizamiento,baja,,,10.2,Mixto,Formal,Ladrillo,Bueno,2009,2,true,false,0,2023-10-27,1,4
+CS-00874,,La Greda,Metropolitana,10.926179,-74.81002,ZD-05,deslizamiento,media,,,21.5,Residencial,Informal,Material recuperado,Regular,2011,1,false,false,1,2024-09-16,1,1
+CS-00875,SINT-617353066,Cerro Trupial,Riomar,11.001417,-74.852375,ZF-02,incendio_forestal,media,,80,5.2,Residencial,Formal,Ladrillo,Regular,2015,1,true,,0,2024-05-18,2,7
+CS-00876,SINT-472802647,Campo Arcilla,Norte-Centro Histórico,10.984982,-74.836675,ZD-04,deslizamiento,media,,,21.8,Residencial,Formal,Ladrillo,Regular,2023,2,true,false,1,,2,6
+CS-00877,SINT-100901989,La Greda,Metropolitana,10.925332,-74.811585,ZD-05,deslizamiento,baja,,,11.5,Residencial,Formal,Madera,Bueno,1988,1,false,false,0,2025-01-25,3,8
+CS-00878,SINT-396478963,Villa Ceiba,Suroccidente,10.958108,-74.807996,ZI-05,inundacion,baja,177,,7.4,Residencial,Formal,Ladrillo,Malo,2012,1,true,,0,,1,6
+CS-00879,SINT-958322509,Las Terrazas,Suroccidente,10.976147,-74.831634,ZD-03,deslizamiento,media,,,19.1,Residencial,Formal,Ladrillo,Regular,2020,1,true,false,0,2024-01-03,2,7
+CS-00880,SINT-706261535,Los Almendros,Riomar,11.003254,-74.819078,ZI-06,inundacion,media,116,,1.1,Residencial,Formal,Ladrillo,Regular,2003,1,true,,2,,2,9
+CS-00881,,Siete Escalones,Metropolitana,10.929811,-74.808814,ZD-05,deslizamiento,alta,,,37.7,Residencial,Informal,Ladrillo,Malo,2021,1,false,false,2,,1,2
+CS-00882,SINT-269969456,Matarratón,Suroccidente,10.945475,-74.823156,ZI-04,inundacion,alta,30,,2.4,Mixto,Formal,Ladrillo,Bueno,1995,2,true,,3,,1,2
+CS-00883,,El Totumo,Suroccidente,10.960639,-74.809783,ZI-05,inundacion,media,86,,5.9,Residencial,Informal,Ladrillo,Regular,2024,1,false,,1,2026-01-28,2,10
+CS-00884,SINT-468563633,El Filo,Suroccidente,10.952806,-74.836955,ZD-01,deslizamiento,baja,,,10.2,Residencial,Formal,Ladrillo,Regular,1995,1,false,false,0,2023-06-13,2,7
+CS-00885,SINT-909304855,El Totumo,Suroccidente,10.967057,-74.81007,ZI-05,inundacion,baja,155,,7.3,Residencial,Formal,Concreto,Bueno,2021,1,true,,0,2024-08-12,1,4
+CS-00886,,Campo Arcilla,Norte-Centro Histórico,10.985303,-74.837561,ZD-04,deslizamiento,media,,,25.9,Residencial,Informal,Madera,Regular,2007,1,true,true,0,,1,3
+CS-00887,SINT-488805321,El Filo,Suroccidente,10.954849,-74.835939,ZD-01,deslizamiento,baja,,,9.7,Residencial,Formal,Madera,Regular,2009,1,true,true,0,2024-02-19,2,7
+CS-00888,,Loma Seca,Suroccidente,10.956776,-74.840558,ZD-01,deslizamiento,alta,,,45.5,Residencial,Informal,Concreto,Malo,1996,1,false,false,1,2023-11-11,1,2
+CS-00889,SINT-020045640,El Trupillo,Suroriente,10.962488,-74.782642,ZI-02,inundacion,media,85,,1.1,Residencial,Formal,Ladrillo,Bueno,2002,2,true,,1,2023-04-07,1,3
+CS-00890,,Nuevo Amanecer,Suroccidente,10.946506,-74.822322,ZI-04,inundacion,media,103,,7.4,Residencial,Informal,Madera,Malo,1997,1,false,,0,2025-02-24,1,4
+CS-00891,,Monte Claro,Suroccidente,10.958575,-74.841313,ZF-01,incendio_forestal,alta,,8,4.3,Residencial,Informal,Madera,Malo,2021,1,true,,1,,2,11
+CS-00892,SINT-445378858,Puerto Iguana,Suroriente,10.962372,-74.777093,ZI-02,inundacion,alta,53,,3.1,Residencial,Formal,Ladrillo,,1992,1,true,,1,2023-08-12,1,4
+CS-00893,SINT-737276168,Vista al Río,Suroccidente,10.971331,-74.826462,ZD-03,deslizamiento,media,,,26.6,Residencial,Formal,Concreto,Bueno,2014,1,true,false,0,2025-11-10,2,6
+CS-00894,SINT-183727694,Loma Seca,Suroccidente,10.954697,-74.844808,ZF-01,incendio_forestal,baja,,116,6.4,Residencial,Formal,Concreto,Regular,1995,1,true,,0,2025-03-30,1,7
+CS-00895,SINT-857546499,La Marea,Riomar,11.019669,-74.838059,ZI-07,inundacion,baja,204,,9.1,Residencial,Formal,Madera,Bueno,1985,1,true,,1,,1,3
+CS-00896,SINT-229279670,Siete Escalones,Metropolitana,10.925328,-74.809048,ZD-05,deslizamiento,baja,,,13.6,Residencial,Formal,Concreto,Regular,2007,1,true,false,1,2022-04-01,3,10
+CS-00897,SINT-834269416,Villa Ceiba,Suroccidente,10.959152,-74.808708,ZI-05,inundacion,media,72,,5.3,Residencial,Formal,Concreto,Malo,1974,2,true,,1,2025-08-05,1,3
+CS-00898,,Cuesta Blanca,Suroccidente,10.973497,-74.843666,ZD-02,deslizamiento,media,,,31.9,Residencial,Informal,Ladrillo,Bueno,2005,1,false,false,0,,1,6
+CS-00899,SINT-705657994,El Totumo,Suroccidente,10.964179,-74.810218,ZI-05,inundacion,baja,185,,5.4,Residencial,Formal,Concreto,Regular,2003,2,true,,1,2024-11-25,1,5
+CS-00900,SINT-689730332,El Filo,Suroccidente,10.954624,-74.838332,ZD-01,deslizamiento,alta,,,42.0,Comercial,Formal,Ladrillo,Malo,1984,1,true,false,0,2025-05-05,0,0
+CS-00901,SINT-185541151,Los Almendros,Riomar,11.007211,-74.817348,ZI-06,inundacion,baja,190,,2.1,Residencial,Formal,Ladrillo,Bueno,1989,1,true,,0,2024-06-21,1,1
+CS-00902,SINT-959843029,El Cardón,Suroccidente,10.972794,-74.845419,ZD-02,deslizamiento,media,,,16.4,Residencial,Formal,Ladrillo,Malo,1994,1,true,false,1,2022-04-04,1,4
+CS-00903,,Brisas del Caño,Suroriente,10.942152,-74.785644,ZI-01,inundacion,alta,34,,3.5,Residencial,Informal,Concreto,Malo,2017,1,true,,0,2025-07-20,2,7
+CS-00904,SINT-135438453,Vista al Río,Suroccidente,10.971883,-74.82684,ZD-03,deslizamiento,media,,,25.3,Residencial,Formal,,Malo,2010,1,true,true,0,2026-06-07,1,5
+CS-00905,SINT-588696969,Brisas del Caño,Suroriente,10.941655,-74.787279,ZI-01,inundacion,baja,184,,9.0,Residencial,Formal,Concreto,Regular,1971,2,true,,1,2023-07-08,1,5
+CS-00906,,La Barcaza,Norte-Centro Histórico,10.983206,-74.786131,ZI-03,inundacion,alta,27,,1.4,Residencial,Informal,Material recuperado,Malo,2026,1,true,,0,,1,8
+CS-00907,SINT-001308590,Campo Arcilla,Norte-Centro Histórico,10.988033,-74.84046,ZD-04,deslizamiento,baja,,,16.4,Residencial,Formal,Ladrillo,Bueno,2004,3,true,false,1,,2,7
+CS-00908,,Campo Arcilla,Norte-Centro Histórico,10.986311,-74.839816,ZD-04,deslizamiento,baja,,,13.7,Residencial,Informal,Ladrillo,Regular,2002,1,false,false,0,2022-04-06,2,5
+CS-00909,,El Trupillo,Suroriente,10.961042,-74.782735,ZI-02,inundacion,media,75,,6.2,Residencial,Informal,Ladrillo,Malo,2018,1,false,,0,2022-07-08,1,6
+CS-00910,SINT-145159756,La Greda,Metropolitana,10.932066,-74.812127,ZD-05,deslizamiento,media,,,24.0,Residencial,Formal,,Regular,2019,2,true,false,0,2022-01-12,2,5
+CS-00233,SINT-809753381,El Totumo,Suroccidente,10.963001,-74.809839,ZI-05,inundacion,baja,168,,2.5,Residencial,Formal,Concreto,Regular,1969,1,true,,0,2024-10-23,3,8
+CS-00439,SINT-121841194,El Cardón,Suroccidente,10.969341,-74.846119,ZD-02,deslizamiento,alta,,,39.3,Residencial,Formal,Ladrillo,Regular,2008,1,true,false,1,2026-03-04,1,2
+CS-00789,,El Trupillo,Suroriente,10.962194,-74.781218,ZI-02,inundacion,alta,43,,2.8,Residencial,Informal,Madera,Bueno,2005,1,false,,2,2024-07-01,2,6
+CS-00630,SINT-411055870,La Greda,Metropolitana,10.930062,-74.813643,ZD-05,deslizamiento,baja,,,8.0,Residencial,Formal,Ladrillo,Bueno,1992,2,true,false,0,,2,8
+CS-00436,SINT-670035967,El Barranco,Norte-Centro Histórico,10.984874,-74.83554,ZD-04,deslizamiento,media,,,26.6,Residencial,Formal,Concreto,Regular,2001,2,true,false,0,2024-09-23,1,3

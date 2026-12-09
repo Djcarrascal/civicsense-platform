@@ -1,0 +1,57 @@
+@import '@fontsource-variable/public-sans';
+
+:root {
+  color-scheme: light;
+  --papel: #fff;
+  --fondo: #f1f2f4;
+  --tinta: #1b2130;
+  --tenue: #586073;
+  --linea: #d3d7de;
+  --accion: #1d4ed8;
+  --critico: #c8102e;
+  --alto: #f07d12;
+  --medio: #f2c80f;
+  --bajo: #2e9e5b;
+}
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100%; margin: 0 }
+body { background: var(--fondo); color: var(--tinta); font: 15px/1.5 'Public Sans Variable', system-ui, sans-serif }
+h1, h2, h3, p { margin: 0 }
+h2 { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em }
+h3 { font-size: 15px; line-height: 1.3 }
+button, input, select, textarea { font: inherit; color: inherit }
+input, select, textarea { width: 100%; padding: 8px 10px; background: #fff; border: 1px solid #a9b0bd; border-radius: 5px }
+textarea { resize: vertical }
+button { cursor: pointer; padding: 8px 13px; border: 1px solid #a9b0bd; border-radius: 5px; background: #fff; font-weight: 600 }
+button:hover:not(:disabled) { border-color: var(--tinta) }
+button:disabled { opacity: 0.55; cursor: not-allowed }
+button.principal { background: var(--accion); border-color: var(--accion); color: #fff }
+button.principal:hover:not(:disabled) { background: #173fb0 }
+button.enlace { border: 0; padding: 0; background: none; color: var(--accion); text-decoration: underline; text-underline-offset: 2px }
+:focus-visible { outline: 3px solid var(--accion); outline-offset: 2px }
+label { display: grid; gap: 4px; font-weight: 600; font-size: 14px }
+label > input, label > select, label > textarea { font-weight: 400; font-size: 15px }
+table { width: 100%; border-collapse: collapse; font-size: 14px }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--linea); vertical-align: top }
+th { font-weight: 600; color: var(--tenue); white-space: nowrap }
+.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.tenue { color: var(--tenue) }
+.chico { font-size: 13px }
+.error { color: #a50d26; font-weight: 600 }
+.fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.nota { padding: 10px 12px; background: #fff6dc; border-left: 3px solid #c99a00; font-size: 14px }
+.desliza { overflow-x: auto }
+
+/* Nivel de riesgo: color + letra + texto, nunca solo color. */
+.punto { display: inline-grid; place-items: center; flex: none; width: 19px; height: 19px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 1 }
+.CRITICO { background: var(--critico); color: #fff }
+.ALTO { background: var(--alto); color: #1b2130 }
+.MEDIO { background: var(--medio); color: #1b2130 }
+.BAJO { background: var(--bajo); color: #fff }
+.etiqueta { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; white-space: nowrap }
+
+.evento { width: 12px; height: 12px; background: #fff; border: 2.5px solid var(--tinta); transform: rotate(45deg) }
+.leaflet-container { font: inherit }
+.leaflet-tooltip { font-size: 13px; white-space: normal; max-width: 240px; width: max-content }
+/* Base atenuada para que destaquen las capas de riesgo. */
+.base { filter: grayscale(0.85) contrast(0.85) brightness(1.08) }

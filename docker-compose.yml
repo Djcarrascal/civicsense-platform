@@ -1,0 +1,60 @@
+name: civicsense
+
+services:
+  db:
+    image: imresamu/postgis:17-3.5-alpine # PostGIS con imagen arm64 y amd64
+    environment:
+      POSTGRES_DB: civicsense
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Ejecuta ./scripts/preparar.sh}
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d civicsense"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/civicsense
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      FUNCIONARIO_USER: ${FUNCIONARIO_USER}
+      FUNCIONARIO_PASSWORD: ${FUNCIONARIO_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGENES: http://localhost:${WEB_PORT:-4200}
+      DATOS_DIR: /datos
+      QVAC_URL: ${QVAC_URL:-http://qvac:11500}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./data-pipeline/data/processed:/datos:ro"]
+    ports: ["127.0.0.1:${API_PORT:-8090}:8090"]
+    depends_on:
+      db: { condition: service_healthy }
+      # qvac no figura aquí a propósito: el mapa debe funcionar sin él.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:${WEB_PORT:-4200}:80"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  # IA local en contenedor. Se activa con: docker compose --profile ia up
+  qvac:
+    profiles: [ia]
+    build: ./ai-service
+    environment:
+      HOST: 0.0.0.0
+      QVAC_MODELO: ${QVAC_MODELO:-QWEN3_1_7B_INST_Q4}
+    volumes: [modelos:/home/node/.qvac]
+    restart: unless-stopped
+
+volumes:
+  db:
+  modelos:

@@ -1,0 +1,114 @@
+package co.civicsense.qvac;
+
+import co.civicsense.comun.ErrorNegocio;
+import co.civicsense.plan.ServicioPlan;
+import co.civicsense.territorio.RepositorioTerritorio.CruceAmenaza;
+import co.civicsense.zonas.ServicioZonas;
+import co.civicsense.zonas.Zona;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.time.Duration;
+import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+@RestController
+@RequestMapping("/api/qvac")
+class QvacController {
+    enum Origen { QVAC, RESPALDO_DETERMINISTA }
+    record Consulta(Long zonaId, String idZonaAmenaza, @NotBlank @Size(max = 400) String pregunta) {}
+    /** modelo solo viene cuando la respuesta la generó QVAC; motivo solo cuando se usó el respaldo. */
+    record Respuesta(Origen origen, String texto, String modelo, String motivo, List<String> hechos) {}
+    record EstadoIa(boolean disponible, String modelo, String detalle) {}
+    private record Peticion(List<String> hechos, String pregunta) {}
+    private record Generada(String texto, String modelo) {}
+    private record Salud(String estado, String modelo) {}
+
+    private static final Logger log = LoggerFactory.getLogger(QvacController.class);
+    private final ServicioZonas zonas;
+    private final ServicioPlan plan;
+    private final RestClient consulta;
+    private final RestClient salud;
+
+    QvacController(ServicioZonas zonas, ServicioPlan plan, RestClient.Builder b,
+                   @Value("${civicsense.qvac.url}") String url, @Value("${civicsense.qvac.espera}") Duration espera) {
+        this.zonas = zonas;
+        this.plan = plan;
+        this.consulta = cliente(b, url, espera);
+        this.salud = cliente(b, url, Duration.ofSeconds(2));
+    }
+
+    private static RestClient cliente(RestClient.Builder b, String url, Duration espera) {
+        var http = java.net.http.HttpClient.newBuilder().version(java.net.http.HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(2)).build();
+        var f = new JdkClientHttpRequestFactory(http);
+        f.setReadTimeout(espera);
+        return b.clone().baseUrl(url).requestFactory(f).build();
+    }
+
+    @GetMapping("/estado")
+    EstadoIa estado() {
+        try {
+            Salud s = salud.get().uri("/salud").retrieve().body(Salud.class);
+            boolean lista = s != null && "listo".equals(s.estado());
+            return new EstadoIa(lista, s == null ? null : s.modelo(), lista ? "Modelo local listo" : "El modelo se está preparando");
+        } catch (RestClientException e) {
+            return new EstadoIa(false, null, "Servicio de inteligencia artificial no disponible");
+        }
+    }
+
+    @PostMapping("/consulta")
+    Respuesta consultar(@Valid @RequestBody Consulta c) {
+        HechosZona h = hechos(c);
+        if (h.r().inmuebles() == 0) {
+            return new Respuesta(Origen.RESPALDO_DETERMINISTA, "No hay inmuebles evaluados en esta zona, así que no existen datos suficientes para responder.",
+                    null, "La zona no tiene inmuebles", List.of());
+        }
+        List<String> hechos = h.lineas();
+        String motivo;
+        try {
+            Generada g = consulta.post().uri("/consulta").body(new Peticion(hechos, c.pregunta())).retrieve().body(Generada.class);
+            var problema = ValidadorRespuesta.problema(g == null ? null : g.texto(), hechos, h.r());
+            if (problema.isEmpty()) return new Respuesta(Origen.QVAC, g.texto().strip(), g.modelo(), null, hechos);
+            motivo = "La respuesta de QVAC se descartó (" + problema.get() + ")";
+        } catch (RestClientException e) {
+            motivo = "Servicio de inteligencia artificial no disponible";
+        }
+        log.warn("QVAC sin respuesta utilizable: {}", motivo);
+        return new Respuesta(Origen.RESPALDO_DETERMINISTA, RespaldoDeterminista.responder(h, c.pregunta()), null, motivo, hechos);
+    }
+
+    private HechosZona hechos(Consulta c) {
+        if ((c.zonaId() == null) == (c.idZonaAmenaza() == null)) {
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "solicitud_invalida", "Indica una zona registrada o una zona de amenaza, no ambas");
+        }
+        if (c.zonaId() != null) {
+            Zona z = zonas.obtener(c.zonaId());
+            var a = zonas.analizar(z.getGeom());
+            var orden = zonas.prioridades();
+            String prioridad = orden.stream().filter(o -> o.zona().id().equals(z.getId())).findFirst()
+                    .map(o -> puesto(o.orden(), orden.size(), "zonas registradas")).orElse("sin orden, la zona está archivada");
+            return new HechosZona(z.getNombre(), a.resumen(), a.amenazas(), prioridad);
+        }
+        var puesto = plan.zona(c.idZonaAmenaza());
+        var p = puesto.zona();
+        return new HechosZona(p.zona().nombre(), p.resumen(), List.of(new CruceAmenaza(p.zona().id(), p.zona().nombre(), p.zona().tipoAmenaza(), null, p.zona().areaHa())),
+                puesto(puesto.orden(), plan.plan().zonas().size(), "zonas de amenaza"));
+    }
+
+    private static String puesto(int orden, int total, String conjunto) {
+        double parte = (double) orden / total;
+        String lectura = total == 1 ? "no hay otras para comparar" : parte <= 1 / 3.0 ? "está entre las más prioritarias" : parte <= 2 / 3.0 ? "prioridad intermedia" : "está entre las menos prioritarias";
+        return "puesto " + orden + " de " + total + " " + conjunto + "; " + lectura;
+    }
+}

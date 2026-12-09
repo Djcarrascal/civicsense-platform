@@ -1,0 +1,9 @@
+codigo,descripcion,unidad,costo_cop
+MEJORAMIENTO_VIVIENDA,Mejoramiento estructural de vivienda,inmueble,26000000
+OBRA_INUNDACION,Obra de drenaje y control de desbordamiento (prorrateo),inmueble,15000000
+OBRA_LADERA,Contención y drenaje de ladera (prorrateo),inmueble,19000000
+OBRA_CORTAFUEGO,Franja cortafuego y limpieza de cobertura (prorrateo),inmueble,2500000
+REUBICACION,Reubicación de hogar,hogar,130000000
+VISITA_TECNICA,Visita técnica de evaluación,inmueble,320000
+CONTROL_OCUPACION,Vigilancia y control de ocupación (anual),inmueble,480000
+COMUNICACION,Comunicación y preparación familiar,hogar,45000

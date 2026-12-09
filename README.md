@@ -1,0 +1,98 @@
+# CivicSense
+
+Plataforma web para planear la prevención del riesgo en Barranquilla. Reúne en un mapa los inmuebles en zona de amenaza, calcula un riesgo explicable, propone medidas por zona y permite registrar intervenciones.
+
+> **Todos los datos son sintéticos.** Los genera [`generar_muestra.py`](data-pipeline/generar_muestra.py): barrios, zonas, cauces, inmuebles, hogares, lluvia y costos son inventados. No representan un mapa oficial de amenaza ni emiten alertas.
+
+## Ejecutar
+
+Requisitos: Docker con Compose y, en Mac con Apple Silicon, Node 24.9 o superior para la IA nativa.
+
+```bash
+./scripts/preparar.sh
+```
+
+```bash
+docker compose up -d --build --wait
+```
+
+Abre http://localhost:4200. El usuario es `funcionario` y la contraseña está en `FUNCIONARIO_PASSWORD`, dentro de `.env`.
+
+### Inteligencia artificial (QVAC)
+
+El mapa y el plan funcionan sin ella. La primera vez descarga el modelo (cerca de 1 GB). La imagen del contenedor ocupa 4,6 GB.
+
+- **Mac con Apple Silicon** (usa la GPU; `preparar.sh` ya deja `QVAC_URL` apuntando aquí):
+
+  ```bash
+  cd ai-service && npm ci && npm start
+  ```
+
+- **Linux, en contenedor** (con `QVAC_URL=http://qvac:11500` en `.env`):
+
+  ```bash
+  docker compose --profile ia up -d --build
+  ```
+
+## Cómo está hecho
+
+| Carpeta | Contenido |
+|---|---|
+| `data-pipeline/` | Generador sintético y ETL en PySpark con 10 validaciones y reporte de calidad |
+| `backend/` | Java 21, Spring Boot 4.1, PostgreSQL con PostGIS, Flyway, JWT |
+| `ai-service/` | Servicio Node con `@qvac/sdk`, inferencia local |
+| `frontend/` | Angular 22, Leaflet y Geoman |
+| `docs/` | [Metodología del riesgo y del plan](docs/metodologia.md), [integración institucional](docs/integracion.md) y [guion del pitch](docs/pitch.md) |
+
+Documentación de la API, con el backend activo: http://localhost:8090/swagger-ui.html
+
+### Accesos
+
+- **Consulta pública:** zonas de amenaza y totales por zona.
+- **Funcionario:** inmuebles, fichas, zonas, plan, intervenciones y asistente. Todo endpoint nuevo queda cerrado salvo que se abra de forma explícita.
+
+## Pruebas
+
+```bash
+cd backend && mvn test
+```
+
+```bash
+cd frontend && npx ng test --watch=false
+```
+
+```bash
+cd ai-service && npm test
+```
+
+```bash
+cd data-pipeline && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python -m pytest tests
+```
+
+Las del backend levantan un PostGIS real con Testcontainers, así que necesitan Docker.
+
+## Cambiar los datos
+
+```bash
+cd data-pipeline && .venv/bin/python etl_pyspark.py --entrada data/raw --salida data/processed
+```
+
+Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recalcula el riesgo. Las zonas e intervenciones registradas no se tocan. Para usar otra fuente hay que adaptarla a las columnas de `data/raw` y declarar su `origen_datos` en el ETL.
+
+## Recorrido de demostración
+
+1. Consulta pública: zonas por prioridad, sin datos de inmuebles.
+2. Ingreso de funcionario: inmuebles por nivel de riesgo.
+3. Dibujar un polígono y ver sus indicadores antes de guardarlo.
+4. Registrar la zona y comparar mitigar frente a reubicar.
+5. Preguntar a QVAC por qué es prioritaria y abrir «Datos usados».
+6. Registrar la intervención propuesta.
+7. Abrir el plan de prevención: orden, medida, regla y meta por zona.
+8. Abrir un inmueble y ver qué subió su puntaje.
+
+## Límites conocidos
+
+- Los puntos, umbrales y efectos de las medidas son criterio del equipo; no están calibrados ni validados por expertos.
+- Hay un solo usuario funcionario, configurado por entorno, y no hay límite de intentos de ingreso. Antes de publicarla en internet hay que conectar el proveedor de identidad de la entidad y limitar esos intentos.
+- El mapa base usa las teselas públicas de OpenStreetMap, que no son para producción.
+- La validación de respuestas de QVAC comprueba cifras y afirmaciones sobre el puntaje y los críticos, no toda afirmación cualitativa.
