@@ -42,7 +42,7 @@ import { ResumenZona } from './resumen-zona';
         <p class="chico tenue">{{ t(p.zona.zona.tipoAmenaza) }}, {{ p.zona.zona.localidad }}. Puesto {{ p.orden }} de {{ e.plan()!.zonas.length }} en el plan, índice {{ f(p.indice) }}.</p>
         @if (riesgoZona(); as riesgo) {
           <p><span class="etiqueta" [class]="riesgo">Riesgo promedio {{ t(riesgo).toLowerCase() }}</span></p>
-        } @else { <p class="chico tenue">Riesgo promedio sin clasificación</p> }
+        } @else { <p class="chico tenue"><b>Sin datos de riesgo.</b> La falta de datos no confirma que esta zona sea segura.</p> }
         @if (p.zona.resumen.queHacer; as accion) { <div><h3>Qué hacer</h3><p>{{ accion }}</p></div> }
         <ng-container [ngTemplateOutlet]="consulta" />
         <app-resumen-zona [resumen]="p.zona.resumen" [areaHa]="p.zona.zona.areaHa" [ref]="refAmenaza()" />

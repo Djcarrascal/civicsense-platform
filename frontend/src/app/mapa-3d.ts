@@ -57,7 +57,7 @@ export class Mapa3d {
   private readonly tamano: ResizeObserver;
 
   constructor(lienzo: HTMLElement, encuadre: Encuadre, base: BaseMapa, acciones: {
-    listo(): void; error(): void; base(id: BaseMapa, visible: boolean): void; elegir(seleccion: Seleccion): void;
+    listo(): void; error(): void; base(id: BaseMapa, visible: boolean): void; elegir(seleccion: Seleccion): void; fondo(): void;
   }) {
     setWorkerUrl(new URL('/maplibre/maplibre-gl-worker.mjs', location.origin).href);
     this.mapa = new MapLibre({
@@ -109,7 +109,7 @@ export class Mapa3d {
     this.mapa.getCanvas().setAttribute('aria-label', 'Mapa territorial en 3D');
     this.mapa.on('click', (evento) => {
       const f = this.mapa.queryRenderedFeatures(evento.point, { layers: ['inmuebles', 'zonas', 'volumen', 'cauces'] })[0];
-      if (!f) return;
+      if (!f) { acciones.fondo(); return; }
       if (f.source === 'inmuebles' && f.id != null) acciones.elegir({ tipo: 'inmueble', id: String(f.id) });
       if (f.source === 'zonas' && f.id != null) acciones.elegir({ tipo: 'zona', id: Number(f.id) });
       if (f.source === 'amenazas') acciones.elegir({ tipo: 'amenaza', id: String(f.properties['idZona']) });

@@ -61,10 +61,10 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
         }
       </select>
     </div>
-    <details class="leyenda" [hidden]="fichaPublica()" [class.publica]="ciudadano()" [open]="!compacto" aria-label="Leyenda">
+    <details class="leyenda" [hidden]="fichaPublica() || avisoFondo()" [class.publica]="ciudadano()" [open]="!compacto" aria-label="Leyenda">
       <summary>{{ colorMapa() === 'riesgo' ? 'Riesgo promedio de la zona' : 'Tipos de amenaza' }}</summary>
       @if (colorMapa() === 'riesgo') {
-        <p class="criterio">Promedio de los inmuebles evaluados.</p>
+        <p class="criterio">Verde: riesgo bajo en zonas evaluadas.</p>
         <ul aria-label="Filtrar polígonos por nivel">
           @for (n of nivelesMapa; track n) {
             <li><button type="button" (click)="filtrarNivel(n)" [attr.aria-pressed]="filtroNivel() === n"
@@ -83,6 +83,8 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
           }
         </ul>
       }
+      <p><b>Zonas sin color de riesgo:</b> el mapa no muestra datos de riesgo para esas áreas. La falta de datos no confirma que sean seguras.</p>
+      @if (hayCapasOcultas()) { <p>Hay filtros o capas ocultas que pueden quitar el color de zonas evaluadas.</p> }
       @if (!ciudadano() && concentracion()) {
         <p>{{ modo3d() ? 'El color más intenso indica mayor densidad de inmuebles.' : 'Las celdas más opacas agrupan más inmuebles.' }}</p>
       }
@@ -91,7 +93,12 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
       <aside class="ficha-publica" aria-labelledby="titulo-ficha-mapa">
         <button class="cerrar-ficha" type="button" aria-label="Cerrar ficha" (click)="explorar('')">×</button>
         <h3 id="titulo-ficha-mapa">{{ z.nombre }}</h3>
-        <p><span class="etiqueta" [class]="z.nivelRiesgo ?? 'sin-dato'">Riesgo promedio {{ etiquetaNivel(z.nivelRiesgo ?? 'SIN_DATO').toLowerCase() }}</span></p>
+        @if (z.nivelRiesgo; as nivel) {
+          <p><span class="etiqueta" [class]="nivel">Riesgo promedio {{ etiquetaNivel(nivel).toLowerCase() }}</span></p>
+        } @else {
+          <p><b>Sin datos de riesgo</b></p>
+          <p>No hay una clasificación para esta zona. La falta de datos no confirma que sea segura.</p>
+        }
         <p><b>Amenaza</b> · {{ consejos[z.tipoAmenaza].nombre }}</p>
         <div><h3>Qué hacer</h3><p>{{ consejos[z.tipoAmenaza].antes[0] }}</p></div>
         @if (contextoPublico(); as contexto) {
@@ -99,13 +106,21 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
         }
       </aside>
     }
-    @if (!fichaPublica() && (modo3d() ? sinBase3d() : sinMapaBase())) { <p class="sin-base" role="status">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
+    @if (avisoFondo()) {
+      <aside class="ficha-publica" aria-labelledby="titulo-sin-datos">
+        <button class="cerrar-ficha" type="button" aria-label="Cerrar aviso" (click)="avisoFondo.set(false)">×</button>
+        <h3 id="titulo-sin-datos">{{ hayCapasOcultas() ? 'Sin datos visibles de riesgo' : 'Sin datos de riesgo' }}</h3>
+        <p role="status">{{ hayCapasOcultas()
+          ? 'Los filtros o capas ocultas pueden estar ocultando datos de esta ubicación.'
+          : 'El mapa no muestra una clasificación de riesgo para esta ubicación. La falta de datos no confirma que sea segura.' }}</p>
+      </aside>
+    }
+    @if (!fichaPublica() && !avisoFondo() && (modo3d() ? sinBase3d() : sinMapaBase())) { <p class="sin-base" role="status">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
   styles: `
     .ficha-publica { position: absolute; bottom: 20px; left: 12px; z-index: 3; width: min(440px, calc(100% - 24px)); max-height: 74%; overflow: auto; overscroll-behavior: contain; display: grid; gap: 8px; padding: 14px; background: var(--papel); border: 1px solid var(--linea); border-top: 3px solid var(--accion); border-radius: 12px; box-shadow: var(--sombra) }
     .ficha-publica > h3 { padding-right: 48px; font-size: 18px }
     .ficha-publica > .principal { justify-self: start }
     .cerrar-ficha { position: absolute; top: 5px; right: 5px; width: 44px; height: 44px; padding: 0; border: 0; font-size: 24px }
-    .sin-dato { background: var(--fondo) }
     .leyenda[hidden] { display: none }
 
     :host { position: relative; display: block; min-height: 0 }
@@ -153,6 +168,9 @@ export class Mapa implements AfterViewInit, OnDestroy {
   readonly colorMapa = signal<ColorMapa>('riesgo');
   readonly filtroNivel = signal<NivelMapa | null>(null);
   readonly filtroAmenaza = signal<TipoAmenaza | null>(null);
+  readonly avisoFondo = signal(false);
+  readonly hayCapasOcultas = computed(() => !!this.filtroNivel() || !!this.filtroAmenaza()
+    || (!this.ciudadano() && !this.e.capas().amenazas));
   readonly consejos = AMENAZA;
   readonly consultar = output<Contexto>();
   readonly bases = BASES;
@@ -223,6 +241,9 @@ export class Mapa implements AfterViewInit, OnDestroy {
 
   constructor() {
     effect(() => {
+      if (this.e.seleccion()) this.avisoFondo.set(false);
+    });
+    effect(() => {
       if (!this.e.saltoMapa()) return;
       this.filtroNivel.set(null);
       this.filtroAmenaza.set(null);
@@ -272,6 +293,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
     L.control.scale({ imperial: false, position: 'bottomright' }).addTo(m);
     // Orden de pintado: amenazas, zonas, puntos. El lienzo de puntos deja pasar clics donde no hay ninguno.
     for (const [nombre, z] of [['amenazas', 410], ['zonas', 420], ['puntos', 430]] as const) m.createPane(nombre).style.zIndex = String(z);
+    m.on('click', () => this.mostrarAvisoFondo());
     m.on('zoomend', () => this.escala.set(m.getZoom() >= 15 ? 1 : m.getZoom() >= 14 ? 0.8 : 0.6));
     this.capas.foco.addTo(m);
     this.tamano = new ResizeObserver(() => m.invalidateSize());
@@ -315,6 +337,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
         error,
         base: (id, visible) => { if (id === this.baseElegida()) this.sinBase3d.set(!visible); },
         elegir: (s) => this.e.elegir(s),
+        fondo: () => this.mostrarAvisoFondo(),
       });
     } catch {
       error();
@@ -362,7 +385,13 @@ export class Mapa implements AfterViewInit, OnDestroy {
     if (mapa) this.enfocarPublico(mapa, this.capas.foco.clearLayers(), this.zonas());
   }
 
-  etiquetaNivel(n: NivelMapa) { return n === 'SIN_DATO' ? 'Sin clasificación' : texto(n); }
+  private mostrarAvisoFondo() {
+    if (this.e.dibujando() || this.e.borrador()) return;
+    this.e.elegir(null);
+    this.avisoFondo.set(true);
+  }
+
+  etiquetaNivel(n: NivelMapa) { return n === 'SIN_DATO' ? 'Sin datos de riesgo' : texto(n); }
 
   cambiarColor(modo: ColorMapa) {
     this.colorMapa.set(modo);
@@ -381,6 +410,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
   }
 
   explorar(id: string) {
+    this.avisoFondo.set(false);
     this.e.elegir(id ? { tipo: 'amenaza', id } : null);
   }
 
@@ -397,6 +427,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
     const porRiesgo = this.colorMapa() === 'riesgo';
     L.geoJSON(fc, {
       pane: 'amenazas',
+      bubblingMouseEvents: false,
       style: (f) => {
         const p = f!.properties as PropMapa;
         if (p.elemento === 'cauce') return { color: p.colorMapa, weight: 2.5, opacity: 0.86, dashArray: '6 4' };
@@ -422,7 +453,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
   private pintarZonas() {
     const g = this.capas.zonas.clearLayers();
     for (const z of this.e.zonas()) {
-      L.geoJSON(z, { pane: 'zonas', style: { color: TINTA, weight: 2.5, dashArray: z.properties.tipo === 'SEGUIMIENTO' ? '2 6' : '9 5', fillColor: TINTA, fillOpacity: 0.05 } })
+      L.geoJSON(z, { pane: 'zonas', bubblingMouseEvents: false, style: { color: TINTA, weight: 2.5, dashArray: z.properties.tipo === 'SEGUIMIENTO' ? '2 6' : '9 5', fillColor: TINTA, fillOpacity: 0.05 } })
         .bindTooltip(this.rotulo(z.properties.nombre, `Zona de ${texto(z.properties.tipo).toLowerCase()}`), { sticky: true })
         .on('click', () => this.e.elegir({ tipo: 'zona', id: z.id })).addTo(g);
     }
@@ -442,7 +473,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
       const p = i.properties;
       const critico = p.nivel === 'CRITICO';
       const [lon, lat] = i.geometry.coordinates;
-      L.circleMarker([lat, lon], { pane: 'puntos', radius: RADIO[p.nivel] * k, color: critico ? TINTA : '#fff', weight: (critico ? 1.8 : 1) * k, fillColor: COLOR_NIVEL[p.nivel], fillOpacity: 0.95 })
+      L.circleMarker([lat, lon], { pane: 'puntos', bubblingMouseEvents: false, radius: RADIO[p.nivel] * k, color: critico ? TINTA : '#fff', weight: (critico ? 1.8 : 1) * k, fillColor: COLOR_NIVEL[p.nivel], fillOpacity: 0.95 })
         .bindTooltip(this.rotulo(`${texto(p.nivel)} · ${p.puntaje} de 100`, `${p.barrio} · ${num(p.personas)} personas`))
         .on('click', () => this.e.elegir({ tipo: 'inmueble', id: String(i.id) })).addTo(g);
     }
