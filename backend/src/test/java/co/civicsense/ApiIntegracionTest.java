@@ -111,7 +111,7 @@ class ApiIntegracionTest {
                 .andReturn().getResponse().getContentAsString();
         String inspector = "Bearer " + json.readTree(sesion).path("token").asString();
         mvc.perform(get("/api/inspecciones")).andExpect(status().isUnauthorized());
-        for (String ruta : List.of("/api/plan", "/api/plan.csv", "/api/inmuebles", "/api/calidad", "/api/estado")) {
+        for (String ruta : List.of("/api/plan", "/api/plan.csv", "/api/inmuebles", "/api/calidad", "/api/estado", "/api/qvac/estado")) {
             mvc.perform(get(ruta).header("Authorization", inspector)).andExpect(status().isForbidden());
         }
         var asignacion = "{\"inmueble\":\"CS-00001\",\"prioridad\":\"ALTA\",\"inspector\":\"inspector\"}";
@@ -160,6 +160,7 @@ class ApiIntegracionTest {
         mvc.perform(get("/api/publico/barrios").header("Authorization", ciudadano)).andExpect(status().isOk());
         mvc.perform(get("/api/usuarios").header("Authorization", ciudadano)).andExpect(status().isForbidden());
         mvc.perform(get("/api/inspecciones").header("Authorization", ciudadano)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/qvac/estado").header("Authorization", ciudadano)).andExpect(status().isForbidden());
         assertEquals(2, contar("SELECT count(*) FROM usuarios_historial WHERE usuario = 'gestor-test'"));
         assertEquals(0, contar("SELECT count(*) FROM usuarios WHERE clave_hash = 'clave-demo-sin-datos'"));
     }

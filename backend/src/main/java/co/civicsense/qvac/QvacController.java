@@ -61,10 +61,12 @@ class QvacController {
     EstadoIa estado() {
         try {
             Salud s = salud.get().uri("/salud").retrieve().body(Salud.class);
-            boolean lista = s != null && "listo".equals(s.estado());
-            return new EstadoIa(lista, s == null ? null : s.modelo(), lista ? "Modelo local listo" : "El modelo se está preparando");
+            if (s == null) return new EstadoIa(false, null, "Respuestas por reglas disponibles");
+            if ("listo".equals(s.estado())) return new EstadoIa(true, s.modelo(), "Modelo local listo");
+            String detalle = "cargando".equals(s.estado()) ? "QVAC está cargando el modelo" : "QVAC no pudo cargar el modelo";
+            return new EstadoIa(false, s.modelo(), detalle);
         } catch (RestClientException e) {
-            return new EstadoIa(false, null, "Servicio de inteligencia artificial no disponible");
+            return new EstadoIa(false, null, "Respuestas por reglas disponibles");
         }
     }
 

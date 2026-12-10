@@ -77,6 +77,8 @@ El sample cotiza por metro lineal, hectárea o vivienda. Para costear cada inmue
 
 Las cantidades están en `COSTO_POR_INMUEBLE`, dentro de `data-pipeline/etl_pyspark.py`.
 
-## Integración futura con QVAC
+## Asistente territorial con QVAC
 
-El despliegue no inicia un proveedor de modelos. Una integración futura puede consultar el consolidado y las zonas mediante `ServicioPlan`, pedir al módulo de inspecciones la vista limitada al inspector autenticado y reutilizar los DTO públicos para ciudadanía. La autorización y el filtrado se aplicarán antes de construir cualquier consulta al asistente. El proveedor recibe el mínimo de datos necesario y las explicaciones se basan en las contribuciones y reglas calculadas por CivicSense.
+El asistente requiere el rol ADMIN. Spring construye los hechos de una zona con los servicios de planeación y los envía al proceso local de QVAC junto con la pregunta. Los hechos contienen agregados por zona, sin identificadores de inmuebles ni registros de hogares. La interfaz muestra los hechos utilizados y etiqueta las respuestas generadas por el modelo y las respuestas por reglas.
+
+Cada pregunta se resuelve contra la zona seleccionada. El historial visual se mantiene en memoria mientras la vista está abierta. El modelo explica los resultados del sistema. El backend valida cifras y afirmaciones sobre puntaje y criticidad antes de mostrar una respuesta generada. La validación de afirmaciones cualitativas tiene alcance limitado, por lo que las medidas siguen sujetas a revisión técnica.

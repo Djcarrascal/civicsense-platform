@@ -26,9 +26,15 @@ Abre [CivicSense](http://localhost:4200). `preparar.sh` crea las contraseñas de
 
 Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre carga al activar la vista. Puedes inclinar y rotar la cámara, enfocar elementos, cambiar capas y volver al mapa de Leaflet. Los volúmenes simbolizan los niveles de amenaza del conjunto de datos. Si WebGL2 no está disponible, falla la inicialización o se pierde el contexto gráfico, CivicSense vuelve a Leaflet y conserva los filtros.
 
-Si antes ejecutabas el perfil local de QVAC, actualiza el entorno con `docker compose up -d --build --wait --remove-orphans`.
+### Asistente territorial con QVAC
 
-La integración futura con QVAC se describe en [metodología](docs/metodologia.md). El despliegue actual no ejecuta modelos.
+En **Territorio → Asistente**, ADMIN selecciona una zona y consulta sus prioridades, medidas o escenarios. Cada respuesta muestra su origen y los agregados en los que se basa.
+
+```bash
+docker compose --profile ia up -d --build --wait
+```
+
+El perfil `ia` carga un modelo local con el SDK de QVAC. Este modo usa el modelo guardado en el volumen `modelos` y funciona sin clave de API. La primera carga puede descargar el modelo. Cuando el motor está detenido, cargando, o su respuesta falla la verificación, CivicSense muestra una respuesta por reglas identificada como tal. Para detener solo el motor, usa `docker compose --profile ia stop qvac`. Para deshabilitar también los endpoints del asistente, configura `QVAC_HABILITADO=false` en `.env` y recrea el backend.
 
 ## Cómo está hecho
 
@@ -36,7 +42,7 @@ La integración futura con QVAC se describe en [metodología](docs/metodologia.m
 |---|---|
 | `data-pipeline/` | ETL en PySpark con 10 validaciones y reporte de calidad, el servicio que lo ejecuta desde la web y el generador de la muestra de pruebas |
 | `backend/` | Java 21, Spring Boot 4.1, PostgreSQL con PostGIS, Flyway, JWT |
-| `ai-service/` | Implementación histórica de IA, fuera del despliegue de esta fase |
+| `ai-service/` | Inferencia local con el SDK de QVAC, disponible con el perfil `ia` |
 | `frontend/` | Angular 22, Leaflet 2D y MapLibre 3D |
 | `docs/` | [Metodología del riesgo y del plan](docs/metodologia.md), [integración institucional](docs/integracion.md) y [guion del pitch](docs/pitch.md) |
 
@@ -44,7 +50,7 @@ Documentación de la API, con el backend activo: http://localhost:8090/swagger-u
 
 ### Accesos
 
-- **ADMIN:** mapa, resumen, inmuebles, plan, simulación por zona, intervenciones, inspecciones y cargas. Exporta clasificación y plan por CSV.
+- **ADMIN:** mapa, resumen, inmuebles, plan, simulación por zona, asistente, intervenciones, inspecciones y cargas. Exporta clasificación y plan por CSV.
 - **INSPECTOR:** asignaciones propias, ubicación aproximada, hallazgos y remisión a revisión.
 - **CIUDADANO:** geometrías generales de amenaza, consulta agregada por barrio y guía preventiva imprimible. Se ocultan conteos de barrios o subgrupos demasiado pequeños.
 

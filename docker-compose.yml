@@ -29,6 +29,8 @@ services:
       INSPECTOR_USER: ${INSPECTOR_USER:-inspector}
       INSPECTOR_PASSWORD: ${INSPECTOR_PASSWORD:-}
       LIMPIEZA_URL: http://limpieza:11600
+      QVAC_HABILITADO: ${QVAC_HABILITADO:-true}
+      QVAC_URL: http://qvac:11500
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: ["./data-pipeline/data/processed:/datos:ro"]
     ports: ["127.0.0.1:${API_PORT:-8090}:8090"]
@@ -58,5 +60,21 @@ services:
     depends_on:
       backend: { condition: service_healthy }
 
+  qvac:
+    profiles: [ia]
+    build: ./ai-service
+    environment:
+      HOST: 0.0.0.0
+      QVAC_MODELO: ${QVAC_MODELO:-QWEN3_1_7B_INST_Q4}
+    volumes: [modelos:/home/node/.qvac]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:11500/salud').then(r => r.json()).then(s => process.exit(s.estado === 'listo' ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      start_period: 60s
+      retries: 60
+
 volumes:
   db:
+  modelos:

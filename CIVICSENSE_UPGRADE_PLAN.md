@@ -8,7 +8,7 @@
 - El acceso actual usa un JWT compartido por todo el personal. La consulta pública devuelve geometrías de amenaza y agregados, pero publica conteos para grupos pequeños. Los endpoints administrativo y ciudadano requieren listas explícitas.
 - Los filtros y el mapa 2D ya funcionan. Geoman conecta la creación y edición de áreas en tres componentes. Las zonas registradas tienen referencias desde intervenciones y deben conservarse. Los GeoJSON de amenazas ya pueden entrar por el módulo de carga.
 - El resumen, la simulación y la calidad viven en paneles con scroll. El diseño móvil necesita controles táctiles, paneles con cierre y validación en navegadores. El cliente carga eventos de forma anticipada y redibuja los puntos al cambiar zoom.
-- QVAC estaba activo en la instalación anterior. La nueva fase reserva sus contratos de consulta y desactiva el acceso y ejecución por defecto.
+- QVAC estaba activo en la instalación anterior. La primera fase mantuvo sus contratos de consulta y desactivó su ejecución.
 - La línea base de compilación usa Compose. El host tiene Node 20.18, incompatible con el Angular actual. Las pruebas frontend se ejecutan con Node 24 y las de integración Java requieren Docker.
 
 ## Prioridades de implementación
@@ -45,6 +45,12 @@
 - Agregar evidencias de campo a las visitas.
 - Incorporar aprobación formal de planes, historial de intervenciones y publicación de alertas de demostración. Calidad de datos conserva la comparación histórica de lluvia frente a umbrales.
 - Completar las capas temáticas, exportaciones adicionales y una revisión WCAG con tecnologías de asistencia.
+
+## Asistente territorial
+
+- ADMIN consulta una zona de amenaza o una zona registrada desde la vista Asistente. La API exige el rol ADMIN y el motor local solo recibe la pregunta y los agregados autorizados de la zona.
+- La interfaz conserva el historial visual de la zona mientras está abierta e identifica cada respuesta por su origen. El perfil `ia` activa QVAC. Las consultas por reglas están disponibles cuando el motor no responde o su salida falla la validación.
+- En Ubuntu se verificó una respuesta real del modelo `QWEN3_1_7B_INST_Q4` desde Chromium móvil. La prueba abrió los datos utilizados, cambió de zona y comprobó que Inspector y el acceso anónimo no pueden consultar el asistente.
 
 ## Rediseño visual de los portales
 

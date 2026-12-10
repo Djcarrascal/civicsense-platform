@@ -33,6 +33,6 @@ civicsense:
     url: ${LIMPIEZA_URL:http://localhost:11600}
     espera: ${LIMPIEZA_ESPERA:180s}
   qvac:
-    habilitado: false
+    habilitado: ${QVAC_HABILITADO:false}
     url: ${QVAC_URL:http://localhost:11500}
     espera: ${QVAC_ESPERA:90s}
