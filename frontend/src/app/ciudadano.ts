@@ -3,7 +3,7 @@ import { AMENAZA, buscarBarrios, deCadaDiez, queSePropone } from './ciudadania';
 import { Asistente } from './asistente';
 import { Estado } from './estado';
 import { Mapa } from './mapa';
-import { num, TipoAmenaza } from './modelos';
+import { num, texto, TipoAmenaza } from './modelos';
 
 const AMENAZAS: TipoAmenaza[] = ['inundacion', 'deslizamiento', 'incendio_forestal'];
 const PREFIJO = '#barrio/';
@@ -14,7 +14,7 @@ const PREFIJO = '#barrio/';
   imports: [Mapa, Asistente],
   template: `
     <header>
-      <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)"><span class="sello" aria-hidden="true"></span><span>CivicSense<small>Barranquilla</small></span></a>
+      <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)"><span>CivicSense<small>Barranquilla</small></span></a>
       @if (e.sesion.actual()) {
         <button class="ingreso" (click)="e.sesion.cerrar()">Salir</button>
       } @else {
@@ -72,14 +72,18 @@ const PREFIJO = '#barrio/';
       </div>
 
       <section class="mapa" aria-labelledby="mapa-ciudadano-titulo">
-        <header class="cab-mapa"><h2 id="mapa-ciudadano-titulo">Mapa de amenazas</h2><p>Selecciona una zona para explorar sus barrios.<span class="dedos"> Usa dos dedos para mover el mapa.</span></p></header>
+        <header class="cab-mapa"><h2 id="mapa-ciudadano-titulo">Mapa de riesgo y amenazas</h2><p>Toca un polígono o elige una zona.<span class="dedos"> Usa dos dedos para mover el mapa.</span></p></header>
         <app-mapa [ciudadano]="true" [zonas]="barrio()?.zonas ?? ninguna" />
       </section>
 
       <div class="abajo">
         @if (zonaTocada(); as z) {
           <section class="bloque tocada" aria-live="polite">
-            <h2>{{ amenaza[z.tipoAmenaza].nombre }}</h2>
+            <h2>{{ z.nombre }}</h2>
+            @if (z.nivelRiesgo) {
+              <p><span class="etiqueta" [class]="z.nivelRiesgo">Riesgo promedio {{ etiquetaRiesgo(z.nivelRiesgo).toLowerCase() }}</span></p>
+            }
+            <h3>{{ amenaza[z.tipoAmenaza].nombre }}</h3>
             <p>{{ amenaza[z.tipoAmenaza].frase }} Elige tu barrio para saber más:</p>
             <div class="fila">@for (b of barriosDe(z.id); track b.barrio) { <button class="principal" (click)="ir(b.barrio)">{{ b.barrio }}</button> }</div>
           </section>
@@ -148,28 +152,28 @@ const PREFIJO = '#barrio/';
     </main>`,
   styles: `
     @media print { button, form, .mapa, .paisaje { display: none !important } }
-    :host { display: block; min-height: 100dvh; background: #f3f5ee; font-size: 16px }
-    :host > header { position: sticky; top: 0; z-index: 5; min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, calc((100vw - 1320px) / 2)); background: #fcfdf9; border-bottom: 1px solid var(--linea) }
+    :host { display: block; min-height: 100dvh; background: #f9f0e2; font-size: 16px }
+    :host > header { position: sticky; top: 0; z-index: 5; min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, calc((100vw - 1320px) / 2)); background: #fffbf5; border-bottom: 1px solid var(--linea); border-top: 4px solid #b55a35 }
     .marca { margin-right: auto; display: flex; align-items: center; gap: 10px; color: var(--tinta); font-size: 22px; font-weight: 900; letter-spacing: -.045em; line-height: 1; text-decoration: none }
     .marca small { display: block; margin-top: 4px; color: var(--tenue); font-size: 12px; font-weight: 720; letter-spacing: 0 }
     .ingreso { display: none }
     .sos { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 9px; background: #f8eaeb; color: #8b2032; font-size: 13px; font-weight: 750; text-decoration: none }
     .sos b { font-size: 17px }
-    .origen { padding: 7px max(16px, calc((100vw - 1320px) / 2)); color: #4f5b48; background: #e9efe3; font-size: 13px }
+    .origen { padding: 7px max(16px, calc((100vw - 1320px) / 2)); color: #674a35; background: #f5e3ca; font-size: 13px }
     main { max-width: 1370px; display: grid; gap: 16px; padding: clamp(14px, 2.3vw, 32px); margin: auto }
-    .arriba { display: grid; gap: 0; background: #e5eee0; border: 1px solid #d7e5d8; border-radius: 20px; overflow: hidden }
+    .arriba { display: grid; gap: 0; background: #f7e5cc; border: 1px solid #ecd4b4; border-radius: 20px; overflow: hidden }
     .portada { display: grid; align-content: center; gap: 12px; min-width: 0; padding: clamp(20px, 4vw, 56px) }
     h1 { max-width: 13ch; font-size: clamp(37px, 6vw, 76px); font-weight: 900; line-height: .99; letter-spacing: -.06em; text-wrap: balance }
-    .portada > p:not(.subtitulo) { max-width: 37ch; font-size: clamp(16px, 2vw, 20px); color: #365a54 }
+    .portada > p:not(.subtitulo) { max-width: 37ch; font-size: clamp(16px, 2vw, 20px); color: #704d3c }
     .paisaje { min-height: 130px; position: relative; margin: 0; align-self: stretch; background: #294f4b url('/paisaje-barranquilla.webp') center 54% / cover no-repeat }
     figcaption { position: absolute; bottom: 10px; right: 12px; border-radius: 6px; padding: 4px 8px; color: #fff; background: #173531df; font-size: 11px }
     form { display: flex; gap: 8px; margin-top: 6px; max-width: 480px }
-    form input { flex: 1; min-height: 50px; background: #fcfdf9; padding: 0 12px; font-size: 16px }
+    form input { flex: 1; min-height: 50px; background: #fffbf5; padding: 0 12px; font-size: 16px }
     form button { min-height: 50px; padding: 0 16px; background: var(--accion); border-color: var(--accion); color: #fff; font-weight: 800 }
     .resultados { display: grid; max-height: 280px; overflow-y: auto; max-width: 480px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 10px; box-shadow: var(--sombra) }
     .resultados button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; text-align: left }
     .resultados button:last-child { border-bottom: 0 }
-    .resultados button:hover { background: #e8f3e9 }
+    .resultados button:hover { background: #f8e8d4 }
     .resultados :focus-visible { outline-offset: -3px }
     .resultados span { color: var(--tenue); font-size: 14px }
     .resultados p { padding: 12px }
@@ -179,13 +183,13 @@ const PREFIJO = '#barrio/';
     .bloque { display: grid; gap: 12px; padding: clamp(16px, 2.4vw, 26px) }
     .bloque h3 { font-size: 17px; font-weight: 800 }
     .bloque-asistente { padding: clamp(12px, 2vw, 18px) }
-    .boton-asistente { min-height: 44px; text-align: left; color: var(--accion); background: #e1f1e7; border-color: #a9c9b8 }
+    .boton-asistente { min-height: 44px; text-align: left; color: var(--accion); background: #f8e5d0; border-color: #d9b291 }
     .abajo { display: grid; gap: 14px; align-content: start }
-    .abajo > .bloque, footer, .mapa { background: #fcfdf9; border: 1px solid var(--linea); border-radius: 16px }
-    .arriba > .bloque { background: #f9fcf7; border-top: 1px solid var(--linea) }
+    .abajo > .bloque, footer, .mapa { background: #fffbf5; border: 1px solid var(--linea); border-radius: 16px }
+    .arriba > .bloque { background: #fff9ef; border-top: 1px solid var(--linea) }
     .casas { display: flex; gap: 4px }
     .casas svg { display: block; flex: none; width: min(36px, 7.2vw); height: min(36px, 7.2vw) }
-    .casas path { fill: #f5faf6; stroke: #789992; stroke-width: 1.5; stroke-linejoin: round }
+    .casas path { fill: #f5faf6; stroke: #a97a63; stroke-width: 1.5; stroke-linejoin: round }
     .casas .si path { fill: #e7b178; stroke: #82531e }
     .dato { font-size: 21px; line-height: 1.35 }
     .compartir { justify-self: start; min-height: 44px; color: var(--accion); font-weight: 800 }
@@ -198,10 +202,10 @@ const PREFIJO = '#barrio/';
     article { display: grid; gap: 6px; padding-bottom: 9px }
     h3, summary { display: flex; align-items: center; gap: 9px }
     i { flex: none; width: 11px; height: 11px; border-radius: 50% }
-    i.inundacion { background: #1f5fbf }
-    i.deslizamiento { background: #7a4a21 }
-    i.incendio_forestal { background: #a02c86 }
-    .propuesta { padding-left: 12px; border-left: 3px solid #8fbda2 }
+    i.inundacion { background: #217b9f }
+    i.deslizamiento { background: #8b5437 }
+    i.incendio_forestal { background: #933c76 }
+    .propuesta { padding-left: 12px; border-left: 3px solid #c88858 }
     details { border-bottom: 1px solid var(--linea) }
     summary { min-height: 49px; font-weight: 800; cursor: pointer; list-style: none }
     summary::-webkit-details-marker { display: none }
@@ -230,6 +234,7 @@ export class Ciudadano {
   readonly e = inject(Estado);
   readonly ingresar = output();
   readonly verAsistente = signal(false);
+  readonly etiquetaRiesgo = texto;
   readonly amenaza = AMENAZA;
   readonly queSePropone = queSePropone;
   readonly f = num;

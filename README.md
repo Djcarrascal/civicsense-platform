@@ -26,6 +26,8 @@ Abre [CivicSense](http://localhost:4200). `preparar.sh` crea las contraseñas de
 
 Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre carga al activar la vista. Puedes inclinar y rotar la cámara, enfocar elementos, cambiar capas y volver al mapa de Leaflet. Los volúmenes simbolizan los niveles de amenaza del conjunto de datos. Si WebGL2 no está disponible, falla la inicialización o se pierde el contexto gráfico, CivicSense vuelve a Leaflet y conserva los filtros.
 
+**Por riesgo** colorea cada zona según el promedio redondeado de los puntajes de sus inmuebles evaluados. **Por amenaza** distingue inundación, deslizamiento e incendio. La leyenda permite filtrar polígonos y **Explorar zonas** abre el contexto de la selección. En el mapa público se muestra únicamente la categoría agregada de zonas con al menos cinco inmuebles evaluados. Las demás aparecen sin clasificación pública.
+
 ### Asistente territorial con QVAC
 
 - **ADMIN:** en **Territorio → Asistente**, elige una zona y pregunta por sus prioridades, medidas o escenarios.

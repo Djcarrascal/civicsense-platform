@@ -97,6 +97,20 @@ class ApiIntegracionTest {
     }
 
     @Test
+    void publicaSoloLaCategoriaDelPromedioPorZona() throws Exception {
+        var publicas = leer(mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk()));
+        for (var zona : publicas) {
+            var detalle = leer(pedir(get("/api/plan/" + zona.path("id").asString())).andExpect(status().isOk()));
+            var r = detalle.path("zona").path("resumen");
+            var nivel = zona.path("nivelRiesgo");
+            if (r.path("inmuebles").asInt() < 5) assertTrue(nivel.isNull());
+            else assertEquals(co.civicsense.riesgo.NivelRiesgo.de((int) Math.round(r.path("riesgoPromedio").asDouble())).name(),
+                    nivel.asString());
+            assertFalse(zona.has("inmuebles") || zona.has("riesgoPromedio") || zona.has("personas"));
+        }
+    }
+
+    @Test
     void rechazaCredencialesYTokensFalsos() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"usuario\":\"funcionario\",\"clave\":\"otra\"}"))
                 .andExpect(status().isUnauthorized());

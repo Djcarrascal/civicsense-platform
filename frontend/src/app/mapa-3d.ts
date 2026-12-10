@@ -26,7 +26,7 @@ const CAPAS = {
 } as const;
 
 const capas: LayerSpecification[] = [
-  { id: 'fondo', type: 'background', paint: { 'background-color': '#e2e8f0' } },
+  { id: 'fondo', type: 'background', paint: { 'background-color': '#eae5d8' } },
   { id: 'base', type: 'raster', source: 'base', paint: { 'raster-opacity': 0.8 } },
   { id: 'concentracion', type: 'heatmap', source: 'inmuebles', layout: { visibility: 'none' }, paint: {
     'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 14, 18, 36],
@@ -36,7 +36,7 @@ const capas: LayerSpecification[] = [
     paint: { 'line-color': AMENAZA, 'line-width': 3 } },
   { id: 'zonas', type: 'line', source: 'zonas', paint: { 'line-color': '#102a43', 'line-width': 3, 'line-dasharray': [2, 2] } },
   { id: 'volumen', type: 'fill-extrusion', source: 'amenazas', filter: poligono, paint: {
-    'fill-extrusion-color': AMENAZA,
+    'fill-extrusion-color': ['coalesce', ['get', 'colorMapa'], AMENAZA],
     // Altura gráfica para distinguir categorías del sample, sin relación con alturas reales.
     'fill-extrusion-height': ['case', ['==', ['get', 'nivelAmenaza'], 'alta'], 120, 40],
     'fill-extrusion-opacity': 0.45,

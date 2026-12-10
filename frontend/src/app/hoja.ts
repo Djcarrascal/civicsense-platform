@@ -126,7 +126,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
     .panel-resumen h3 { font-size: 18px; margin: 0 }
     .distribucion { display: grid; grid-template-columns: 55px minmax(0, 1fr) 42px; gap: 8px; align-items: center }
     .distribucion b { text-align: right; font-variant-numeric: tabular-nums }
-    .pista-riesgo { height: 10px; background: #edf3ef; border-radius: 999px; overflow: hidden }
+    .pista-riesgo { height: 10px; background: #efe4d8; border-radius: 999px; overflow: hidden }
     .pista-riesgo span { display: block; height: 100%; border-radius: inherit }
     .ranking { display: grid; gap: 8px; padding-left: 20px; margin: 0 }
     .ranking li { border-bottom: 1px solid var(--linea); padding-bottom: 6px }

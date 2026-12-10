@@ -17,7 +17,7 @@ import { PanelDetalle } from './panel-detalle';
     <div class="trabajo" [class.campo]="s.rol === 'INSPECTOR'">
       @if (s.rol === 'ADMIN') {
         <aside class="lateral" id="navegacion-admin" [class.abierto]="menuAbierto()" (keydown.escape)="cerrarMenu()">
-          <div class="marca"><span class="sello" aria-hidden="true"></span><div><strong>CivicSense</strong><small>Planeación territorial</small></div></div>
+          <div class="marca"><div><strong>CivicSense</strong><small>Planeación territorial</small></div></div>
           <nav aria-label="Vistas">
             <p>Territorio</p>
             <button #primerDestino [attr.aria-pressed]="e.vista() === null" (click)="navegar(null)">Mapa territorial</button>
@@ -38,7 +38,7 @@ import { PanelDetalle } from './panel-detalle';
           <button #botonMenu class="menu" aria-controls="navegacion-admin" [attr.aria-expanded]="menuAbierto()" (click)="abrirMenu()">Menú</button>
           <div class="titulo-vista"><small>Centro de operaciones</small><h1>{{ tituloVista() }}</h1></div>
         } @else {
-          <div class="marca"><span class="sello" aria-hidden="true"></span><div><strong>CivicSense</strong><small>Trabajo de campo</small></div></div>
+          <div class="marca"><div><strong>CivicSense</strong><small>Trabajo de campo</small></div></div>
         }
         <div class="acciones">
           @if (s.rol === 'ADMIN' && !e.vista()) {
@@ -79,19 +79,19 @@ import { PanelDetalle } from './panel-detalle';
     </dialog>`,
   styles: `
     .trabajo { display: grid; grid-template-columns: 226px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh }
-    .lateral { grid-row: 1 / -1; display: flex; flex-direction: column; background: #132e32; color: #f4faf7; overflow: auto; padding: 22px 14px 14px }
+    .lateral { grid-row: 1 / -1; display: flex; flex-direction: column; background: #432820; color: #fff9ec; overflow: auto; padding: 22px 14px 14px }
     .marca, .cuenta { display: flex; gap: 10px; align-items: center; line-height: 1.2 }
     .marca { padding: 0 6px; margin-bottom: 24px }
     .marca strong { font-size: 21px; letter-spacing: -.04em }
-    .marca small, .cuenta small { display: block; color: #bbd0cc; padding-top: 4px }
-    .cuenta { margin-top: auto; padding: 16px 6px 0; border-top: 1px solid #3b5455; overflow-wrap: anywhere }
-    .avatar { display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; flex: none; background: #d9ece0; color: #18352e; font-weight: 800 }
+    .marca small, .cuenta small { display: block; color: #ead2b8; padding-top: 4px }
+    .cuenta { margin-top: auto; padding: 16px 6px 0; border-top: 1px solid #785345; overflow-wrap: anywhere }
+    .avatar { display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; flex: none; background: #f3ddba; color: #4b2c21; font-weight: 800 }
     nav { display: grid; gap: 3px; margin-bottom: 20px }
-    nav p { padding: 11px 10px 2px; color: #b3c8c3; font-size: 12px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase }
-    nav button { background: transparent; border: 1px solid transparent; color: #f0f7f4; text-align: left; min-height: 39px; padding: 7px 11px; font-size: 14px; font-weight: 650 }
-    nav button:hover { background: #244447; border-color: #456669 }
-    nav button[aria-pressed='true'] { color: #183b33; background: #d9ede1; border-color: #d9ede1 }
-    .lateral :focus-visible { outline-color: #b3e0cb }
+    nav p { padding: 11px 10px 2px; color: #eac6a2; font-size: 12px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase }
+    nav button { background: transparent; border: 1px solid transparent; color: #fff5e8; text-align: left; min-height: 39px; padding: 7px 11px; font-size: 14px; font-weight: 650 }
+    nav button:hover { background: #603b31; border-color: #8b5f4f }
+    nav button[aria-pressed='true'] { color: #4d2c21; background: #f3d8ae; border-color: #f3d8ae }
+    .lateral :focus-visible { outline-color: #f5d5a3 }
     .cabecera { grid-column: 2; display: flex; align-items: center; gap: 12px; padding: 14px clamp(12px, 2.2vw, 32px); background: var(--papel); border-bottom: 1px solid var(--linea) }
     .titulo-vista { flex: 1 }
     .titulo-vista small { display: block; color: var(--tenue); font-weight: 680 }
@@ -115,10 +115,10 @@ import { PanelDetalle } from './panel-detalle';
     .campo .cabecera .marca { margin: 0 }
     .campo .cabecera small { color: var(--tenue) }
     .portal-campo { overflow: auto; padding: clamp(16px, 3vw, 44px); background: var(--fondo) }
-    .encabezado-campo { max-width: 1050px; margin: 0 auto 24px; padding: clamp(20px, 4vw, 42px); border-radius: 18px; background: #183f40; color: #f5fbf8; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+    .encabezado-campo { max-width: 1050px; margin: 0 auto 24px; padding: clamp(20px, 4vw, 42px); border-radius: 18px; background: #7d3f2e; color: #fff7e9; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
     .encabezado-campo h1 { font-size: clamp(29px, 5vw, 48px); letter-spacing: -.045em; line-height: 1.08 }
-    .encabezado-campo .subtitulo { color: #c8e8d6 }
-    .identidad { border: 1px solid #71928a; padding: 6px 12px; border-radius: 999px; overflow-wrap: anywhere }
+    .encabezado-campo .subtitulo { color: #ffe1ad }
+    .identidad { border: 1px solid #d9ac86; padding: 6px 12px; border-radius: 999px; overflow-wrap: anywhere }
     .cargando { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; padding: 8px 14px; background: var(--papel); border: 1px solid var(--linea); border-radius: 9px }
     .aviso { position: fixed; z-index: 10; bottom: 24px; left: 50%; transform: translateX(-50%); max-width: min(560px, 92vw); padding: 11px 18px; background: var(--tinta); color: #fff; border-radius: 9px }
     .aviso.mal { background: #a50d26 }
@@ -137,7 +137,7 @@ import { PanelDetalle } from './panel-detalle';
       .menu { display: inline-block }
       .lateral { display: none; position: fixed; inset: 0 auto 0 0; width: min(272px, 85vw); z-index: 20 }
       .lateral.abierto { display: flex }
-      .velo { display: block; position: fixed; inset: 0; z-index: 19; border: 0; background: #162f31a0; border-radius: 0 }
+      .velo { display: block; position: fixed; inset: 0; z-index: 19; border: 0; background: #38231da0; border-radius: 0 }
     }
     @media (max-width: 600px) {
       .cabecera { flex-wrap: wrap; gap: 8px }

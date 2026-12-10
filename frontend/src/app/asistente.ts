@@ -22,8 +22,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
     <section class="asistente" aria-label="Asistente territorial">
       <header class="cabecera-chat">
         <div class="marca-chat">
-          <span class="icono-chat" aria-hidden="true">✦</span>
-          <div><p class="subtitulo">QVAC · CivicSense</p><h2>{{ titulo() }}</h2><p>{{ introduccion() }}</p></div>
+          <div><h2>{{ titulo() }}</h2><p>{{ introduccion() }}</p></div>
         </div>
         <div class="conexion">
           <span role="status" [class.conectado]="estado()?.disponible">{{ etiquetaModelo() }}</span>
@@ -96,26 +95,24 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
   styles: `
     :host { display: block }
     .asistente { max-width: 900px; border: 1px solid var(--linea); border-radius: 19px; overflow: hidden; background: var(--papel); box-shadow: var(--sombra) }
-    .cabecera-chat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 18px; padding: clamp(18px, 4vw, 28px); background: #183e3d; color: #f8fcf9 }
+    .cabecera-chat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 18px; padding: clamp(18px, 4vw, 28px); background: #694032; color: #fff8ea }
     .marca-chat { display: flex; gap: 13px; align-items: flex-start }
-    .icono-chat { flex: none; display: grid; place-items: center; width: 43px; height: 43px; border-radius: 13px; background: #cdebd7; color: #195647; font-size: 27px }
-    .cabecera-chat .subtitulo { color: #b8dfcb }
     .cabecera-chat h2 { font-size: clamp(24px, 3vw, 34px) }
-    .cabecera-chat h2 + p { margin-top: 6px; color: #d6e9e2; font-size: 14px }
+    .cabecera-chat h2 + p { margin-top: 6px; color: #f8dfc5; font-size: 14px }
     .conexion, .sugerencias { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
     .conexion span { border-radius: 999px; background: #f9ead7; color: #65421b; padding: 6px 11px; font-size: 13px; font-weight: 750 }
-    .conexion span.conectado { background: #d9ede0; color: #205747 }
-    .conexion button { background: #254e4b; color: #fff; border-color: #6b948b; font-size: 13px; min-height: 40px }
-    .panel-chat { display: grid; gap: 16px; padding: clamp(16px, 3vw, 26px); background: #f7faf7 }
+    .conexion span.conectado { background: #f5dfbd; color: #205747 }
+    .conexion button { background: #774736; color: #fff; border-color: #c48865; font-size: 13px; min-height: 40px }
+    .panel-chat { display: grid; gap: 16px; padding: clamp(16px, 3vw, 26px); background: #fff8ee }
     .zona { width: min(100%, 520px) }
-    .contexto { display: grid; border-left: 3px solid #4d9781; padding: 6px 10px; background: #eaf3ed; border-radius: 0 8px 8px 0 }
+    .contexto { display: grid; border-left: 3px solid #b96945; padding: 6px 10px; background: #f7e5d4; border-radius: 0 8px 8px 0 }
     .contexto span { color: var(--tenue); font-size: 13px }
-    .sugerencias button { display: inline-flex; align-items: center; gap: 7px; text-align: left; min-height: 42px; color: #165b4d; border-color: #bcd4c7; font-size: 14px }
-    .sugerencias button span { font-weight: 800; color: #397c6a }
+    .sugerencias button { display: inline-flex; align-items: center; gap: 7px; text-align: left; min-height: 42px; color: #783825; border-color: #e2bc9f; font-size: 14px }
+    .sugerencias button span { font-weight: 800; color: #925537 }
     .conversacion { display: grid; gap: 9px }
     article { padding: 13px 16px; border-radius: 13px; border: 1px solid var(--linea); display: grid; gap: 5px; overflow-wrap: anywhere }
     article .subtitulo { margin: 0 }
-    .pregunta { justify-self: end; max-width: 90%; background: #deede3 }
+    .pregunta { justify-self: end; max-width: 90%; background: #f5e3d1 }
     .respuesta { background: var(--papel) }
     .texto { white-space: pre-wrap }
     summary { cursor: pointer; color: var(--accion); font-weight: 750; padding-block: 4px }

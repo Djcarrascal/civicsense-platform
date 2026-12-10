@@ -3,6 +3,7 @@ package co.civicsense.plan;
 import co.civicsense.plan.Priorizador.Prioridad;
 import co.civicsense.plan.ServicioPlan.Plan;
 import co.civicsense.plan.ServicioPlan.ZonaPlan;
+import co.civicsense.riesgo.NivelRiesgo;
 import java.util.List;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -13,7 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class PlanController {
     /** Vista ciudadana: solo agregados por zona, sin ubicaciones, hogares ni composición social. */
-    record ZonaPublica(String id, String nombre, String tipoAmenaza, String localidad, int orden, Medida medidaPrincipal) {}
+    record ZonaPublica(String id, String nombre, String tipoAmenaza, String localidad, int orden,
+                       Medida medidaPrincipal, NivelRiesgo nivelRiesgo) {}
     record Escenarios(List<String> supuestos, List<Resumen.Escenario> escenarios) {}
 
     private final ServicioPlan plan;
@@ -59,7 +61,8 @@ class PlanController {
         return plan.plan().zonas().stream().map(p -> {
             var z = p.zona().zona();
             var r = p.zona().resumen();
-            return new ZonaPublica(z.id(), z.nombre(), z.tipoAmenaza(), z.localidad(), p.orden(), r.medidaPrincipal());
+            var nivel = r.inmuebles() >= 5 ? NivelRiesgo.de((int) Math.round(r.riesgoPromedio())) : null;
+            return new ZonaPublica(z.id(), z.nombre(), z.tipoAmenaza(), z.localidad(), p.orden(), r.medidaPrincipal(), nivel);
         }).toList();
     }
 }

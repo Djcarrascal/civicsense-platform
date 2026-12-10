@@ -149,11 +149,11 @@ interface Visita {
     [data-estado="VALIDADA"] .estado-visita { background: #d9efe0; color: #1c5c3f }
     .estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(99px, 100%), 1fr)); gap: 8px }
     .estados button { display: grid; gap: 2px; justify-self: stretch; text-align: left; padding: 10px 12px; border-color: var(--linea); border-radius: 11px }
-    .estados button[aria-pressed="true"] { background: #dceee3; border-color: #70a799 }
+    .estados button[aria-pressed="true"] { background: #f8e3c7; border-color: #c28862 }
     .estados strong { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums }
     .estados span { font-size: 13px }
-    .vacio { padding: 26px; text-align: center; border: 1px dashed #a6bdb5; border-radius: 14px; color: var(--tenue); background: #f9fcf9 }
-    .asistente-visitas { min-height: 44px; color: var(--accion); background: #e1f1e7; border-color: #a9c9b8 }
+    .vacio { padding: 26px; text-align: center; border: 1px dashed #c9a98d; border-radius: 14px; color: var(--tenue); background: #fffbf3 }
+    .asistente-visitas { min-height: 44px; color: var(--accion); background: #f8e5d0; border-color: #d9b291 }
     .panel-mapa { width: 100%; gap: 0; margin: 0; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; background: var(--papel) }
     .cab-mapa { padding: 13px 16px; justify-content: space-between }
     .cab-mapa h3 { font-size: 18px }

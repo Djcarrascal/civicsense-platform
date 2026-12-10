@@ -59,7 +59,7 @@ import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
     .check input { width: 17px; height: 17px; margin: 0; accent-color: var(--accion) }
     .zonas { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
     .zonas button { display: flex; gap: 10px; width: 100%; text-align: left; font-weight: 500; border-color: transparent; padding: 6px 8px }
-    .zonas button.activa { background: #e5f2eb; border-color: var(--accion) }
+    .zonas button.activa { background: #f7e7d5; border-color: var(--accion) }
     .zonas b { min-width: 18px; text-align: right; font-variant-numeric: tabular-nums }
     .zonas small { display: block; color: var(--tenue); font-size: 13px; font-weight: 400 }`,
 })

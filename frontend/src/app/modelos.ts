@@ -33,7 +33,7 @@ export interface ZonaAmenaza { id: string; nombre: string; tipoAmenaza: TipoAmen
 export interface PuestoPlan { orden: number; indice: number; zona: { zona: ZonaAmenaza; resumen: Resumen } }
 export interface Plan { formulaPrioridad: string; supuestos: string[]; consolidado: Resumen; zonas: PuestoPlan[] }
 export interface PuestoZona { orden: number; indice: number; zona: { id: number; nombre: string; tipo: TipoZona; prioridad: Prioridad | null; resumen: Resumen } }
-export interface ZonaPublica { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; orden: number; medidaPrincipal: Medida | null }
+export interface ZonaPublica { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; orden: number; medidaPrincipal: Medida | null; nivelRiesgo: Nivel | null }
 
 export interface BarrioPublico { barrio: string; localidad: string; inmuebles: number | null; personas: number | null; enRiesgoAlto: number | null; zonas: string[] }
 
@@ -61,8 +61,8 @@ export type PropEvento = { fecha: string; tipoAmenaza: TipoAmenaza; idZona: stri
 
 export const NIVELES: readonly Nivel[] = ['CRITICO', 'ALTO', 'MEDIO', 'BAJO'];
 export const FACTORES: readonly Factor[] = ['AMENAZA', 'VULNERABILIDAD_FISICA', 'VULNERABILIDAD_SOCIAL', 'EXPOSICION'];
-export const COLOR_NIVEL: Record<Nivel, string> = { CRITICO: '#c8102e', ALTO: '#f07d12', MEDIO: '#f2c80f', BAJO: '#2e9e5b' };
-export const COLOR_AMENAZA: Record<TipoAmenaza, string> = { inundacion: '#1f5fbf', deslizamiento: '#7a4a21', incendio_forestal: '#a02c86' };
+export const COLOR_NIVEL: Record<Nivel, string> = { CRITICO: '#a62946', ALTO: '#da6830', MEDIO: '#e5ae33', BAJO: '#2f805d' };
+export const COLOR_AMENAZA: Record<TipoAmenaza, string> = { inundacion: '#217b9f', deslizamiento: '#8b5437', incendio_forestal: '#933c76' };
 export const TEXTO: Record<string, string> = {
   CRITICO: 'Crítico', ALTO: 'Alto', MEDIO: 'Medio', BAJO: 'Bajo',
   inundacion: 'Inundación', deslizamiento: 'Deslizamiento', incendio_forestal: 'Incendio de cobertura vegetal',
