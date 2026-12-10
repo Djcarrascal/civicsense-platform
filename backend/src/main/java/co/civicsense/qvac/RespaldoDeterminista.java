@@ -12,6 +12,19 @@ final class RespaldoDeterminista {
     static String responder(HechosZona h, String pregunta) {
         String q = Normalizer.normalize(pregunta, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
         var r = h.r();
+        if (h.ranking() != null && q.matches(".*(mas perjudicad|menos perjudicad|mas afectad|menos afectad|peor barrio|mejor barrio|mas critic|menos critic|mas prioritari|menos prioritari|ranking).*")) {
+            var g = h.ranking();
+            var partes = new java.util.ArrayList<String>();
+            if (g.barrioMasPerjudicado() != null && g.barrioMenosPerjudicado() != null) {
+                partes.add("Según el ranking municipal de barrios, el más perjudicado es " + g.barrioMasPerjudicado()
+                        + " y el menos perjudicado es " + g.barrioMenosPerjudicado() + ".");
+            }
+            if (g.zonaMasPrioritaria() != null && g.zonaMenosPrioritaria() != null) {
+                partes.add("En zonas de amenaza, la más prioritaria es " + g.zonaMasPrioritaria()
+                        + " y la menos prioritaria es " + g.zonaMenosPrioritaria() + ".");
+            }
+            if (!partes.isEmpty()) return String.join(" ", partes);
+        }
         if (q.matches(".*(cambiaria|escenario|impacto|ejecuta).*")) {
             return "Si se ejecutara la propuesta, los inmuebles críticos pasarían de " + r.meta().criticosAntes()
                     + " a " + r.meta().criticosDespues() + ". Es un escenario sujeto a los supuestos del plan.";

@@ -20,7 +20,7 @@ async function cargar() {
   let aviso = 0;
   modelId = await qvac.loadModel({
     modelSrc: qvac[MODELO],
-    modelConfig: { ctxSize: 4096 },
+    modelConfig: { ctxSize: 2048 },
     onProgress: (p) => {
       if (p.percentage >= aviso) {
         console.log(`Descarga de ${MODELO}: ${Math.round(p.percentage)} %`);
@@ -32,8 +32,8 @@ async function cargar() {
   console.log(`${MODELO} listo`);
 }
 
-async function generar(history) {
-  const run = qvac.completion({ modelId, history, stream: true, captureThinking: true, generationParams: { temperature: 0.1, seed: 42, predict: 400 } });
+async function generar(history, maxTokens = 220) {
+  const run = qvac.completion({ modelId, history, stream: true, captureThinking: true, generationParams: { temperature: 0.1, seed: 42, predict: maxTokens } });
   return (await run.final).contentText.trim();
 }
 
@@ -56,8 +56,10 @@ const servidor = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/salud') return responder(res, 200, { estado, modelo: MODELO });
     if (req.method !== 'POST' || req.url !== '/consulta') return responder(res, 404, { error: 'no_encontrado' });
     if (estado !== 'listo') return responder(res, 503, { error: 'modelo_no_disponible', estado });
-    const h = historial(await leer(req));
-    responder(res, 200, { texto: await enTurno(() => generar(h)), modelo: MODELO });
+    const cuerpo = await leer(req);
+    const h = historial(cuerpo);
+    const maxTokens = cuerpo?.seleccionar === true ? 24 : 220;
+    responder(res, 200, { texto: await enTurno(() => generar(h, maxTokens)), modelo: MODELO });
   } catch (e) {
     if (e instanceof TypeError || e instanceof SyntaxError) return responder(res, 400, { error: 'solicitud_invalida', detalle: e.message });
     if (e.codigo === 'OCUPADO') return responder(res, 503, { error: 'ocupado' });
