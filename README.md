@@ -110,6 +110,35 @@ cd data-pipeline && .venv/bin/python etl_pyspark.py --entrada data/raw --salida 
 
 Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recalcula el riesgo. Las zonas e intervenciones registradas no se tocan. El ETL acepta las columnas del sample oficial; las equivalencias están en `ALIAS`, dentro de `etl_pyspark.py`.
 
+## Demostración en la hackatón
+
+**Antes de salir**, abre una terminal en la carpeta del proyecto en Ubuntu. Con conexión a Internet, prepara las cuentas, construye las imágenes y deja que QVAC descargue su modelo local:
+
+```bash
+./scripts/preparar.sh
+docker compose --profile ia up -d --build --wait
+curl -fsS http://localhost:4200/api/qvac/estado
+```
+
+Espera a que la respuesta muestre `"disponible":true`. Guarda las credenciales de demostración de `.env` para usarlas en privado. Los usuarios predeterminados son `funcionario` e `inspector`, con las contraseñas en `FUNCIONARIO_PASSWORD` e `INSPECTOR_PASSWORD`. Conserva el volumen Docker `modelos` para reutilizar la descarga y la base local para conservar las cuentas y visitas. Evita `docker compose down -v`.
+
+**En el evento**, arranca desde la misma carpeta y en el mismo equipo, usando las imágenes ya preparadas:
+
+```bash
+docker compose --profile ia up -d --no-build --pull never --wait
+docker compose --profile ia ps
+curl -fsS http://localhost:4200/api/qvac/estado
+```
+
+Si el modelo sigue cargando o el estado no está disponible, revisa `docker compose --profile ia logs --tail=80 qvac` y repite la comprobación. Cuando Brisa etiqueta su respuesta como **QVAC local**, estás mostrando inferencia local. **Respuesta por reglas** significa que se usó el mecanismo de respaldo. El fondo de Calles o Satélite puede faltar sin Internet. Los polígonos, las fichas y Brisa local siguen disponibles con los contenedores y el modelo ya preparados.
+
+### Guion breve
+
+1. Abre [La Esperanza](http://localhost:4200/#barrio/La%20Esperanza). Toca un polígono y muestra el nivel, la amenaza y qué hacer. Toca un área sin datos y muestra el aviso.
+2. Desde la ficha, abre **Pregúntale a Brisa** y elige **¿Cómo puedo prepararme?**. Muestra la etiqueta **QVAC local** y **Ver datos utilizados**.
+3. Entra como administrador. Desde **Inmuebles prioritarios**, pulsa **Mostrar en mapa** en un inmueble y enseña el puntaje y sus factores. **Contacto del habitante** permite simular una solicitud, con datos de demostración y sin enviar nada.
+4. En **Inspecciones**, asigna ese inmueble al inspector. Inicia sesión como inspector, abre la visita desde su mapa y pregúntale a Brisa **¿En qué estado está la visita?**.
+
 ## Recorrido de demostración
 
 1. Busca «Las Garzas» en la consulta pública y abre la guía preventiva.
