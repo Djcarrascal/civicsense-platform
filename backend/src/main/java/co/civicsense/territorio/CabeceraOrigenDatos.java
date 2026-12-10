@@ -8,11 +8,10 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Toda respuesta de la API declara el origen de los datos (hoy, "sintetico"). */
+/** Toda respuesta de la API declara el origen de los datos ("sintetico" u "oficial"). Se consulta siempre: cambia al aplicar una carga. */
 @Component
 class CabeceraOrigenDatos implements HandlerInterceptor, WebMvcConfigurer {
     private final JdbcClient db;
-    private volatile String origen;
 
     CabeceraOrigenDatos(JdbcClient db) { this.db = db; }
 
@@ -21,7 +20,7 @@ class CabeceraOrigenDatos implements HandlerInterceptor, WebMvcConfigurer {
 
     @Override
     public boolean preHandle(HttpServletRequest rq, HttpServletResponse rs, Object h) {
-        if (origen == null) origen = db.sql("SELECT origen_datos FROM cargas_datos").query(String.class).optional().orElse(null);
+        String origen = db.sql("SELECT origen_datos FROM cargas_datos").query(String.class).optional().orElse(null);
         rs.setHeader("X-Data-Source", origen == null ? "sin-datos" : origen);
         return true;
     }

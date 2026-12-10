@@ -52,6 +52,11 @@ export interface RespuestaIa { origen: 'QVAC' | 'RESPALDO_DETERMINISTA'; texto: 
 export interface EstadoIa { disponible: boolean; modelo: string | null; detalle: string }
 export interface AlertaLluvia { idZona: string; zona: string; umbralMmH: number; estacion: string; maximoMmH: number; momento: string; horasSobreUmbral: number; supera: boolean }
 export interface Calidad { generado_utc: string; origen_datos: string; tablas: Record<string, { filas_antes: number; filas_despues: number; duplicados_eliminados: number }>; limpieza_inmuebles: Record<string, number>; validaciones: Record<string, boolean>; advertencias?: string[] }
+export interface ReporteCarga extends Calidad { advertencias: string[]; carga: { archivos: { nombre: string; tabla: string }[]; conservadas: string[]; ajustes: string[] } }
+export interface FotoCarga { inmuebles: number; hogares: number; personas: number; criticos: number; zonas: number; barrios: number }
+export interface ComparacionCarga { antes: FotoCarga; despues: FotoCarga; intervencionesSinZona: number }
+export interface PreviaCarga { id: number; origenDatos: string; reporte: ReporteCarga; comparacion: ComparacionCarga }
+export interface RegistroCarga { id: number; estado: 'VIGENTE' | 'REEMPLAZADA'; archivos: { nombre: string; tabla: string }[]; origenDatos: string; creadoPor: string; creadoEn: string; aplicadoEn: string }
 export type PropEvento = { fecha: string; tipoAmenaza: TipoAmenaza; idZona: string; viviendasAfectadas: number; personasAfectadas: number };
 
 export const NIVELES: readonly Nivel[] = ['CRITICO', 'ALTO', 'MEDIO', 'BAJO'];

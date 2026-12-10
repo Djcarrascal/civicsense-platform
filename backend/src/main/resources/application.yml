@@ -9,7 +9,9 @@ spring:
   jpa:
     open-in-view: false
     hibernate.ddl-auto: none
-  servlet.multipart.max-request-size: 2MB
+  servlet.multipart:
+    max-file-size: 20MB
+    max-request-size: 21MB
 management.endpoints.web.exposure.include: health
 civicsense:
   datos-dir: ${DATOS_DIR:../data-pipeline/data/processed}
@@ -25,6 +27,9 @@ civicsense:
     clave: ${FUNCIONARIO_PASSWORD}
     jwt-secreto: ${JWT_SECRET}
     vigencia: 8h
+  limpieza:
+    url: ${LIMPIEZA_URL:http://localhost:11600}
+    espera: ${LIMPIEZA_ESPERA:180s}
   qvac:
     url: ${QVAC_URL:http://localhost:11500}
     espera: ${QVAC_ESPERA:90s}

@@ -50,6 +50,24 @@ ALIAS = {
     "costos_referencia": {"intervencion": "descripcion", "costo_referencia_cop": "costo_cop"},
 }
 OPCIONALES = {"zonas_cubiertas"}
+# Sin estos campos no se puede ubicar ni evaluar un registro.
+OBLIGATORIAS = {
+    "inmuebles": ["id_inmueble", "barrio", "localidad", "latitud", "longitud", "id_zona", "tipo_amenaza", "nivel_amenaza", "uso",
+                  "ocupacion", "eventos_previos", "num_hogares", "num_personas"],
+    "hogares": list(COLUMNAS["hogares"]),
+    "eventos_historicos": ["id_evento", "fecha", "id_zona", "tipo_amenaza", "latitud", "longitud"],
+    "estaciones_lluvia": ["id_estacion", "nombre", "latitud", "longitud"],
+    "lluvia_horaria_sep2026": list(COLUMNAS["lluvia_horaria_sep2026"]),
+    "costos_referencia": list(COLUMNAS["costos_referencia"]),
+}
+# Únicos valores que el motor de riesgo sabe puntuar. Un valor nuevo se reporta: no se adivina su riesgo.
+AMENAZAS = ["inundacion", "deslizamiento", "incendio_forestal"]
+CATEGORIAS = {
+    "inmuebles": {"tipo_amenaza": AMENAZAS, "nivel_amenaza": ["alta", "media", "baja"], "estado_estructural": ["Bueno", "Regular", "Malo", "Sin dato"],
+                  "material_predominante": ["Concreto", "Bloque/concreto", "Ladrillo", "Mixto", "Madera", "Bahareque", "Material recuperado",
+                                            "Materiales recuperados", "Sin dato"]},
+    "eventos_historicos": {"tipo_amenaza": AMENAZAS},
+}
 # Marcas que deja una limpieza previa: se conservan para no perder la trazabilidad.
 MARCAS_PREVIAS = ["coord_corregida", "barrio_normalizado"]
 
@@ -68,9 +86,17 @@ COSTO_POR_INMUEBLE = {
 LAT, LON = (10.85, 11.10), (-74.95, -74.70)
 
 
+class ErrorDatos(ValueError):
+    """Los datos no se pueden publicar. `problemas` los explica para quien subió el archivo."""
+
+    def __init__(self, mensaje: str, problemas: list[str] | None = None):
+        super().__init__(mensaje)
+        self.problemas = problemas or [mensaje]
+
+
 def leer_tabla(spark: SparkSession, ruta: Path, tabla: str) -> tuple[DataFrame, int]:
     """Lee como texto, unifica nombres de columna y convierte tipos. Un valor ilegible detiene el proceso."""
-    cruda = spark.read.option("header", True).option("encoding", "UTF-8").csv(str(ruta))
+    cruda = spark.read.option("header", True).option("encoding", "UTF-8").option("escape", '"').csv(str(ruta))
     n = cruda.count()
     df = cruda.select([F.trim(F.col(f"`{c}`")).alias(c.strip().lstrip("\ufeff").lower()) for c in cruda.columns])
     for origen, destino in ALIAS.get(tabla, {}).items():
@@ -84,7 +110,7 @@ def leer_tabla(spark: SparkSession, ruta: Path, tabla: str) -> tuple[DataFrame, 
                            .when(F.col("id_zona").startswith("ZD"), "deslizamiento").when(F.col("id_zona").startswith("ZF"), "incendio_forestal"))
     faltan = [c for c in COLUMNAS[tabla] if c not in df.columns and c not in OPCIONALES]
     if faltan:
-        raise ValueError(f"{tabla}: faltan las columnas {faltan}")
+        raise ErrorDatos(f"{tabla}: faltan las columnas {', '.join(faltan)}")
     tipadas, ilegibles = [], []
     for c, tipo in COLUMNAS[tabla].items():
         if c not in df.columns:
@@ -95,16 +121,42 @@ def leer_tabla(spark: SparkSession, ruta: Path, tabla: str) -> tuple[DataFrame, 
         ilegibles.append(F.sum((texto.isNotNull() & valor.isNull()).cast("int")).alias(c))
     malas = {c: v for c, v in df.agg(*ilegibles).first().asDict().items() if v}
     if malas:
-        raise ValueError(f"{tabla}: valores que no se pueden interpretar {malas}")
+        problemas = []
+        for c, v in malas.items():
+            tipo = COLUMNAS[tabla][c]
+            valor = F.col(c).try_cast("double").try_cast(tipo) if tipo in ("int", "bigint") else F.col(c).try_cast(tipo)
+            ejemplos = [f[0] for f in df.filter((F.col(c) != "") & valor.isNull()).select(c).distinct().limit(3).collect()]
+            problemas.append(f"{tabla}: valores de {c} que no se pueden interpretar: {v}. Ejemplos: {', '.join(ejemplos)}")
+        raise ErrorDatos(f"{tabla}: valores que no se pueden interpretar {malas}", problemas)
     marcas = [F.col(m).try_cast("boolean").alias(f"_previa_{m}") for m in MARCAS_PREVIAS if tabla == "inmuebles" and m in df.columns]
-    return df.select(*tipadas, *marcas), n
+    tipada = df.select(*tipadas, *marcas)
+    revisar_contenido(tipada, tabla)
+    return tipada, n
+
+
+def revisar_contenido(df: DataFrame, tabla: str) -> None:
+    problemas = []
+    vacios = df.agg(*[F.sum(F.col(c).isNull().cast("int")).alias(c) for c in OBLIGATORIAS[tabla]]).first().asDict()
+    for c, v in vacios.items():
+        if v:
+            problemas.append(f"{tabla}: registros sin {c}, que es obligatorio: {v}")
+    for c, validos in CATEGORIAS.get(tabla, {}).items():
+        raros = df.filter(~F.col(c).isin(validos)).groupBy(c).count().orderBy(F.desc("count"), c).limit(5).collect()
+        if raros:
+            problemas.append(f"{tabla}: {c} trae valores que no reconocemos: {', '.join(f'{f[0]} ({f[1]})' for f in raros)}. Se aceptan: {', '.join(validos)}")
+    if tabla == "costos_referencia":
+        faltan = set(COSTO_POR_INMUEBLE) - {f[0] for f in df.select("codigo").collect()}
+        if faltan:
+            problemas.append(f"{tabla}: faltan los costos {', '.join(sorted(faltan))}")
+    if problemas:
+        raise ErrorDatos("; ".join(problemas), problemas)
 
 
 def costos_por_inmueble(spark: SparkSession, df: DataFrame) -> DataFrame:
     tarifa = {f["descripcion"]: float(f["costo_cop"]) for f in df.collect()}
     usadas = {d for partes in COSTO_POR_INMUEBLE.values() for d, _ in partes}
     if usadas - set(tarifa):
-        raise ValueError(f"costos_referencia: faltan las intervenciones {sorted(usadas - set(tarifa))}")
+        raise ErrorDatos(f"costos_referencia: faltan las intervenciones {', '.join(sorted(usadas - set(tarifa)))}")
     filas = [(cod, " + ".join(f"{d} × {c}" for d, c in partes), "inmueble", str(round(sum(tarifa[d] * c for d, c in partes))))
              for cod, partes in COSTO_POR_INMUEBLE.items()]
     return spark.createDataFrame(filas, "codigo string, descripcion string, unidad string, costo_cop string")
@@ -168,10 +220,16 @@ def limpiar_inmuebles(df: DataFrame) -> DataFrame:
           .withColumn("_lon", F.when(invertida, F.col("latitud")).otherwise(F.col("longitud")))
           .drop("latitud", "longitud").withColumnRenamed("_lat", "latitud").withColumnRenamed("_lon", "longitud"))
 
-    # La forma canónica sale de los propios datos: la variante no mayúscula del mismo nombre.
+    # La forma canónica sale de los propios datos: la variante no mayúscula del mismo nombre, con tildes si las hay.
+    # Si todo el archivo viene en mayúsculas no hay variante y se usa mayúscula inicial.
+    clave = F.translate(F.upper("barrio"), "ÁÉÍÓÚ", "AEIOU")
     canon = (df.filter(F.col("barrio") != F.upper("barrio"))
-             .groupBy(F.upper("barrio").alias("_clave")).agg(F.first("barrio").alias("_canon")))
-    df = df.withColumn("_clave", F.upper("barrio")).join(canon, "_clave", "left")
+             .groupBy(clave.alias("_clave")).agg(F.max("barrio").alias("_canon")))
+    inicial = F.initcap("barrio")
+    for palabra in ("De", "Del", "La", "Las", "Los", "El", "Y"):
+        inicial = F.regexp_replace(inicial, f"(?<= ){palabra}(?= )", palabra.lower())
+    df = (df.withColumn("_clave", clave).join(canon, "_clave", "left")
+          .withColumn("_canon", F.coalesce("_canon", F.when(F.col("barrio") == F.upper("barrio"), inicial))))
     df = (df.withColumn("barrio_normalizado", (F.col("_canon").isNotNull() & (F.col("barrio") != F.col("_canon"))) | barrio_previo)
           .withColumn("barrio", F.coalesce("_canon", "barrio")).drop("_clave", "_canon"))
 
@@ -179,30 +237,47 @@ def limpiar_inmuebles(df: DataFrame) -> DataFrame:
         bandera = "estado_estructural_faltante" if campo == "estado_estructural" else "material_predominante_faltante"
         df = df.withColumn(bandera, F.col(campo).isNull() | (F.col(campo) == "Sin dato")).fillna({campo: "Sin dato"})
 
-    return (df.withColumn("es_construccion_nueva_2026", F.col("anio_construccion") == 2026)
+    return (df.withColumn("es_construccion_nueva_2026", F.coalesce(F.col("anio_construccion") == 2026, F.lit(False)))
             .withColumn("sin_visita_tecnica", F.col("fecha_ultima_visita").isNull())
             .drop(*[f"_previa_{m}" for m in MARCAS_PREVIAS])
             .orderBy("id_inmueble"))
 
 
-def validar(t: dict[str, DataFrame]) -> dict[str, bool]:
+def incumplimientos(t: dict[str, DataFrame]) -> dict[str, tuple[str, list[DataFrame]]]:
+    """Cada validación con su explicación y los registros que la incumplen (primera columna: identificador)."""
     inm, hog, llu = t["inmuebles"], t["hogares"], t["lluvia_horaria_sep2026"]
     suma = hog.groupBy("id_inmueble").agg(F.count("*").alias("h"), F.sum("personas").alias("p"))
     cruce = inm.join(suma, "id_inmueble", "left").fillna({"h": 0, "p": 0})
-    vacio = lambda df: df.isEmpty()  # noqa: E731
     return {
-        "llaves_primarias_unicas": all(vacio(t[n].groupBy(*k).count().filter("count > 1")) for n, k in LLAVES.items()),
-        "integridad_hogares_inmuebles": vacio(hog.join(inm, "id_inmueble", "left_anti")),
-        "integridad_lluvia_estaciones": vacio(llu.join(t["estaciones_lluvia"], "id_estacion", "left_anti")),
-        "coordenadas_en_rango": vacio(inm.filter(~(F.col("latitud").between(*LAT) & F.col("longitud").between(*LON)))),
-        "barrios_normalizados": vacio(inm.filter(F.col("barrio") == F.upper("barrio"))),
-        "sin_nulos_en_estado_y_material": vacio(inm.filter(F.col("estado_estructural").isNull() | F.col("material_predominante").isNull())),
-        "conteos_hogares_por_inmueble": vacio(cruce.filter((F.col("h") != F.col("num_hogares")) | (F.col("p") != F.col("num_personas")))),
-        "sin_hogar_solo_comercial": vacio(inm.filter((F.col("num_hogares") == 0) & (F.col("uso") != "Comercial"))),
-        "lluvia_sin_negativos": vacio(llu.filter("lluvia_mm < 0")),
-        "conteos_internos_hogares": vacio(hog.filter(
-            "personas < 1 OR menores_5 + adultos_mayores > personas OR personas_discapacidad > personas")),
+        "llaves_primarias_unicas": ("identificadores repetidos", [t[n].groupBy(*k).count().filter("count > 1") for n, k in LLAVES.items()]),
+        "integridad_hogares_inmuebles": ("hogares que pertenecen a un inmueble que no está en la base",
+                                         [hog.join(inm, "id_inmueble", "left_anti").select("id_hogar")]),
+        "integridad_lluvia_estaciones": ("estaciones con lluvia que no están en la lista de estaciones",
+                                         [llu.join(t["estaciones_lluvia"], "id_estacion", "left_anti").select("id_estacion").distinct()]),
+        "coordenadas_en_rango": ("inmuebles ubicados fuera de Barranquilla y su área metropolitana",
+                                 [inm.filter(~(F.col("latitud").between(*LAT) & F.col("longitud").between(*LON)))]),
+        "barrios_normalizados": ("barrios escritos en mayúscula sostenida", [inm.filter(F.col("barrio") == F.upper("barrio"))]),
+        "sin_nulos_en_estado_y_material": ("inmuebles sin estado o material y sin la marca de dato faltante",
+                                           [inm.filter(F.col("estado_estructural").isNull() | F.col("material_predominante").isNull())]),
+        "conteos_hogares_por_inmueble": ("inmuebles cuyo número de hogares o personas no coincide con la tabla de hogares",
+                                         [cruce.filter((F.col("h") != F.col("num_hogares")) | (F.col("p") != F.col("num_personas"))).select("id_inmueble")]),
+        "sin_hogar_solo_comercial": ("inmuebles sin hogares que no son de uso comercial",
+                                     [inm.filter((F.col("num_hogares") == 0) & (F.col("uso") != "Comercial"))]),
+        "lluvia_sin_negativos": ("registros con lluvia negativa", [llu.filter("lluvia_mm < 0")]),
+        "conteos_internos_hogares": ("hogares con más niños, adultos mayores o personas con discapacidad que integrantes, o con conteos negativos", [hog.filter(
+            "personas < 1 OR menores_5 + adultos_mayores > personas OR personas_discapacidad > personas "
+            "OR least(menores_5, adultos_mayores, personas_discapacidad) < 0")]),
     }
+
+
+def explicar(revision: dict[str, tuple[str, list[DataFrame]]], fallidas: list[str]) -> list[str]:
+    problemas = []
+    for k in fallidas:
+        texto, malos = revision[k]
+        total = sum(df.count() for df in malos)
+        ejemplos = [str(f[0]) for df in malos for f in df.limit(5).collect()][:5]
+        problemas.append(f"{texto[0].upper()}{texto[1:]}: {total}. Ejemplos: {', '.join(ejemplos)}")
+    return problemas
 
 
 def validar_geojson(gj: dict, zonas: set[str]) -> None:
@@ -212,30 +287,36 @@ def validar_geojson(gj: dict, zonas: set[str]) -> None:
         if f["geometry"]["type"] == "Polygon":
             for anillo in f["geometry"]["coordinates"]:
                 if len(anillo) < 4 or anillo[0] != anillo[-1]:
-                    raise ValueError(f"Anillo mal formado en {f['properties']['id_zona']}")
+                    raise ErrorDatos(f"zonas_amenaza: un polígono de {f['properties']['id_zona']} no está cerrado")
     if zonas - ids:
-        raise ValueError(f"Inmuebles con zona sin geometría: {sorted(zonas - ids)}")
+        raise ErrorDatos(f"Hay inmuebles en zonas que no están en zonas_amenaza.geojson: {', '.join(sorted(zonas - ids))}")
 
 
 def escribir_csv(df: DataFrame, destino: Path) -> None:
     tmp = destino.with_suffix(".tmp")
-    df.coalesce(1).write.mode("overwrite").option("header", True).option("timestampFormat", "yyyy-MM-dd HH:mm").csv(str(tmp))
+    df.coalesce(1).write.mode("overwrite").option("header", True).option("escape", '"').option("timestampFormat", "yyyy-MM-dd HH:mm").csv(str(tmp))
     next(tmp.glob("part-*.csv")).replace(destino)
     shutil.rmtree(tmp)
 
 
-def ejecutar(entrada: Path, salida: Path) -> dict:
+def abrir_spark() -> SparkSession:
     spark = (SparkSession.builder.master("local[2]").appName("civicsense-etl")
              .config("spark.sql.shuffle.partitions", "4").config("spark.ui.enabled", "false")
              .config("spark.sql.session.timeZone", "America/Bogota").getOrCreate())
     spark.sparkContext.setLogLevel("ERROR")
+    return spark
+
+
+def ejecutar(entrada: Path, salida: Path) -> dict:
+    spark = abrir_spark()
     try:
-        return _ejecutar(spark, entrada, salida)
+        return procesar(spark, entrada, salida)
     finally:
         spark.stop()
 
 
-def _ejecutar(spark: SparkSession, entrada: Path, salida: Path) -> dict:
+def procesar(spark: SparkSession, entrada: Path, salida: Path, origen: str = "sintetico", conservadas: frozenset[str] = frozenset()) -> dict:
+    """conservadas: tablas que vienen de la carga vigente y no de un archivo nuevo."""
     leidas = {n: leer_tabla(spark, entrada / f"{n}.csv", n) for n in TABLAS}
     crudas, filas_antes = {n: t[0] for n, t in leidas.items()}, {n: t[1] for n, t in leidas.items()}
     limpias = {n: df.dropDuplicates(LLAVES[n]).orderBy(*LLAVES[n]) for n, df in crudas.items() if n != "inmuebles"}
@@ -249,18 +330,23 @@ def _ejecutar(spark: SparkSession, entrada: Path, salida: Path) -> dict:
     else:
         geojson = zonas_provisionales(limpias["inmuebles"])
         advertencias.append("Falta zonas_amenaza.geojson: los contornos de las zonas son aproximados y no hay umbrales de lluvia ni cauces.")
-    if any(c.startswith("_previa_") for c in crudas["inmuebles"].columns):
+    for n, df in crudas.items():
+        distintos = df.distinct().groupBy(*LLAVES[n]).count().filter("count > 1").count()
+        if distintos:
+            advertencias.append(f"{n}: {distintos} identificadores se repiten con datos distintos; se conservó un solo registro de cada uno. Conviene revisarlos.")
+    if "inmuebles" not in conservadas and any(c.startswith("_previa_") for c in crudas["inmuebles"].columns):
         advertencias.append("inmuebles.csv ya traía marcas de una limpieza anterior; se conservaron sus correcciones.")
     futuros = [f[0] for f in limpias["eventos_historicos"].filter(F.col("fecha") > F.current_date()).select("id_evento").collect()]
     if futuros:
         advertencias.append(f"Eventos con fecha futura, por verificar: {', '.join(futuros)}.")
     validar_geojson(geojson, {r[0] for r in limpias["inmuebles"].select("id_zona").distinct().collect()})
-    validaciones = validar(limpias)
+    revision = incumplimientos(limpias)
+    validaciones = {k: all(df.isEmpty() for df in malos) for k, (_, malos) in revision.items()}
     inm = limpias["inmuebles"]
     cuenta = lambda cond: inm.filter(cond).count()  # noqa: E731
     reporte = {
         "generado_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "origen_datos": "sintetico",
+        "origen_datos": origen,
         "tablas": {n: {"filas_antes": filas_antes[n], "filas_despues": (d := limpias[n].count()), "duplicados_eliminados": crudas[n].count() - d} for n in TABLAS},
         "limpieza_inmuebles": {
             "coordenadas_invertidas_corregidas": cuenta("coord_corregida"),
@@ -276,7 +362,7 @@ def _ejecutar(spark: SparkSession, entrada: Path, salida: Path) -> dict:
     }
     fallidas = [k for k, ok in validaciones.items() if not ok]
     if fallidas:
-        raise ValueError(f"Validaciones fallidas, no se exporta: {fallidas}")
+        raise ErrorDatos(f"Validaciones fallidas, no se exporta: {fallidas}", explicar(revision, fallidas))
 
     salida.mkdir(parents=True, exist_ok=True)
     for n, df in limpias.items():

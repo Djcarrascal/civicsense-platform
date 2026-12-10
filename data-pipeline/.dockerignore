@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!etl_pyspark.py
+!lectura.py
+!servicio.py

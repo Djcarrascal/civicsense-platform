@@ -3,14 +3,14 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import type { FeatureCollection, Point } from 'geojson';
 import { firstValueFrom, Observable } from 'rxjs';
 import {
-  Amenazas, Analisis, BarrioPublico, DatosZona, Escenarios, EstadoIa, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PropEvento,
+  Amenazas, Analisis, BarrioPublico, DatosZona, Escenarios, EstadoIa, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PreviaCarga, PropEvento,
   PuestoZona, Resumen, RespuestaIa, TipoAmenaza, Zona, ZonaPublica,
 } from './modelos';
 import { DatosSesion, Sesion } from './sesion';
 
 export type Seleccion = { tipo: 'inmueble'; id: string } | { tipo: 'amenaza'; id: string } | { tipo: 'zona'; id: number } | { tipo: 'borrador' };
 export interface Borrador { geometria: Poligono; nombre: string; fuente: string | null; editando: Zona | null }
-export type Vista = 'plan' | 'inmuebles' | 'intervenciones' | 'calidad';
+export type Vista = 'plan' | 'inmuebles' | 'intervenciones' | 'calidad' | 'carga';
 export interface Filtros { texto: string; localidad: string; barrio: string; zona: string; amenaza: TipoAmenaza | ''; niveles: Record<Nivel, boolean> }
 export type Capa = 'inmuebles' | 'amenazas' | 'zonas' | 'eventos';
 
@@ -49,6 +49,8 @@ export class Estado {
   readonly borrador = signal<Borrador | null>(null);
   readonly dibujando = signal(false);
   readonly cargando = signal(true);
+  /** Sube cada vez que cambia la base: las vistas abiertas descartan lo que tenían. */
+  readonly version = signal(0);
   readonly aviso = signal<{ texto: string; error: boolean } | null>(null);
   private relojAviso?: ReturnType<typeof setTimeout>;
 
@@ -171,6 +173,30 @@ export class Estado {
     await this.refrescarIntervenciones();
   }
 
+  subirBase(archivos: File[], origen: string) {
+    const f = new FormData();
+    for (const a of archivos) f.append('archivos', a, a.name);
+    f.append('origen', origen);
+    return firstValueFrom(this.http.post<PreviaCarga>('/api/cargas', f));
+  }
+  descartarBase(id: number) { return firstValueFrom(this.http.delete(`/api/cargas/${id}`)); }
+  async aplicarBase(id: number) {
+    await firstValueFrom(this.http.post(`/api/cargas/${id}/aplicar`, null));
+    await this.recargar();
+    this.avisar('Datos reemplazados. El riesgo y el plan ya usan la base nueva');
+  }
+  async restaurarBase() {
+    await firstValueFrom(this.http.post('/api/cargas/restaurar', null));
+    await this.recargar();
+    this.avisar('Volviste a los datos originales');
+  }
+  private async recargar() {
+    this.seleccion.set(null);
+    this.filtros.set(SIN_FILTROS);
+    this.version.update((v) => v + 1);
+    await Promise.all([this.cargarPublico(), this.cargarFuncionario()]);
+  }
+
   // ---------- consultas ----------
   ficha(id: string) { return this.get<Ficha>(`/api/inmuebles/${encodeURIComponent(id)}`); }
   analizar(geometria: Poligono) { return firstValueFrom(this.http.post<Analisis>('/api/zonas/analizar', { geometria })); }
@@ -199,8 +225,11 @@ export class Estado {
 
 export function mensajeError(e: unknown): string {
   if (e instanceof HttpErrorResponse) {
+    const propio = (e.error as { mensaje?: string } | null)?.mensaje;
+    if (propio) return propio;
+    if (e.status === 413) return 'Los archivos superan el límite de 20 MB';
     if (e.status === 0 || e.status === 502 || e.status === 504) return 'No hay conexión con el servidor. Revisa que el backend esté activo';
-    return (e.error as { mensaje?: string } | null)?.mensaje ?? `El servidor respondió con un error (${e.status})`;
+    return `El servidor respondió con un error (${e.status})`;
   }
   return e instanceof Error ? e.message : 'Ocurrió un error inesperado';
 }

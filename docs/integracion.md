@@ -22,9 +22,9 @@ Los predios informales no tienen código predial. Se conservan con un identifica
 
 ## Actualización de datos
 
-1. Cada fuente se entrega en `data/raw` con su fecha de corte.
-2. El ETL limpia, marca cada corrección y ejecuta 10 validaciones. Si una falla, no publica nada.
-3. El backend detecta el cambio, recarga en una sola transacción y recalcula el riesgo. Si algo falla, se conserva la versión anterior.
+1. Un funcionario sube la fuente en Excel, CSV o GeoJSON, completa o por tablas. También puede automatizarse con la API (`POST /api/cargas`).
+2. El ETL limpia, marca cada corrección y ejecuta 10 validaciones. Si una falla, explica el error con ejemplos y no publica nada.
+3. El funcionario ve qué se corrigió y qué cambiaría, y decide. Al confirmar, se reemplaza todo en una sola transacción y se recalcula el riesgo; queda registro de quién lo hizo y cuándo.
 4. Las zonas y las intervenciones de los funcionarios no se sobrescriben.
 
 Frecuencia sugerida: catastro y POT cuando cambien, visitas y eventos cada semana, lluvia cada hora.
@@ -40,7 +40,7 @@ La simulación de lluvia incluida compara la serie sintética con los umbrales, 
 
 ## Protección de datos (Ley 1581 de 2012)
 
-- **Minimización:** no se almacenan nombres, documentos ni teléfonos.
+- **Minimización:** no se almacenan nombres, documentos ni teléfonos. Si un archivo los trae, se descartan al leerlo y el original no se guarda.
 - **Separación:** `hogares` es una tabla aparte y la API solo entrega totales por inmueble o zona.
 - **Roles:** la consulta pública ve totales por zona y por barrio, con riesgo alto y crítico sumados para no señalar un inmueble; el funcionario ve inmuebles. Los accesos están cerrados por defecto.
 - **IA local:** QVAC se ejecuta en equipos de la entidad y recibe solo totales por zona. Los datos no salen a un servicio externo.

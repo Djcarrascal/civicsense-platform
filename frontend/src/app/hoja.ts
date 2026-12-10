@@ -1,10 +1,12 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Carga } from './carga';
 import { Estado } from './estado';
 import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, Resumen, texto } from './modelos';
 
 /** Vistas de tabla: se abren sobre la parte baja del mapa para no perderlo de vista. */
 @Component({
   selector: 'app-hoja',
+  imports: [Carga],
   template: `
     <button class="cerrar" aria-label="Cerrar vista" (click)="e.vista.set(null)">×</button>
     @switch (e.vista()) {
@@ -50,10 +52,12 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
               <td><select [attr.aria-label]="'Estado de la intervención ' + i.id" (change)="cambiar(i.id, $any($event.target).value)">@for (s of estados; track s) { <option [value]="s" [selected]="s === i.estado">{{ t(s) }}</option> }</select></td></tr>
           } @empty { <tr><td colspan="7">Aún no hay intervenciones. Elige una zona en el mapa y usa «Registrar intervención».</td></tr> }</tbody></table></div>
       }
+      @case ('carga') { <app-carga /> }
       @case ('calidad') {
         <h2>Calidad de los datos</h2>
         @if (calidad(); as c) {
-          <p class="nota">Origen: <b>{{ c.origen_datos }}</b>. Barrios, zonas, inmuebles, hogares, lluvia y costos son inventados para la demostración.</p>
+          @if (c.origen_datos === 'oficial') { <p class="nota">Un funcionario marcó estos datos como oficiales al subirlos.</p> }
+          @else { <p class="nota">Son datos de demostración: barrios, zonas, inmuebles, hogares, lluvia y costos son inventados.</p> }
           @if (c.advertencias?.length) { <div class="nota"><b>Por revisar</b><ul>@for (a of c.advertencias; track a) { <li>{{ a }}</li> }</ul></div> }
           <div class="doble">
             <div class="desliza"><table><thead><tr><th>Tabla</th><th class="n">Antes</th><th class="n">Después</th></tr></thead><tbody>@for (x of pares(c.tablas); track x[0]) { <tr><td>{{ legible(x[0]) }}</td><td class="n">{{ f(x[1].filas_antes) }}</td><td class="n">{{ f(x[1].filas_despues) }}</td></tr> }</tbody></table></div>
@@ -62,7 +66,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
           </div>
         }
         <h3>Simulación de lluvia, septiembre de 2026</h3>
-        <p class="chico tenue">Hora más lluviosa en la estación que cubre la zona, frente al umbral de esa zona. Serie sintética, no es meteorología en tiempo real.</p>
+        <p class="chico tenue">Hora más lluviosa en la estación que cubre la zona, frente al umbral de esa zona. No es meteorología en tiempo real.</p>
         <div class="desliza"><table><thead><tr><th>Zona</th><th>Estación</th><th class="n">Hora más lluviosa</th><th class="n">Umbral</th><th>Momento</th><th>Resultado</th></tr></thead>
           <tbody>@for (a of lluvia(); track a.idZona) { <tr><td>{{ a.zona }}</td><td>{{ a.estacion }}</td><td class="n">{{ f(a.maximoMmH) }} mm/h</td><td class="n">{{ f(a.umbralMmH) }} mm/h</td><td>{{ a.momento.slice(0, 16) }}</td><td>@if (a.supera) { <b class="error">Superó el umbral en {{ a.horasSobreUmbral }} {{ a.horasSobreUmbral === 1 ? "hora" : "horas" }}</b> } @else { Bajo el umbral }</td></tr> } @empty { <tr><td colspan="6">Faltan los umbrales de lluvia por zona, que vienen en zonas_amenaza.geojson.</td></tr> }</tbody></table></div>
       }
@@ -91,6 +95,7 @@ export class Hoja {
   readonly calidad = signal<Calidad | null>(null);
   readonly lluvia = signal<AlertaLluvia[]>([]);
   readonly union = signal<Resumen | null>(null);
+  private versionVista = this.e.version();
   private prioritarios = signal<Prioritario[]>([]);
   /** La posición es la global; los filtros del mapa solo reducen la lista. */
   readonly lista = computed(() => {
@@ -102,7 +107,11 @@ export class Hoja {
     effect(() => {
       const v = this.e.vista();
       const ids = this.e.prioridadZonas().map((z) => z.zona.id);
-      untracked(() => void this.cargar(v, ids));
+      const version = this.e.version();
+      untracked(() => {
+        if (version !== this.versionVista) { this.versionVista = version; this.calidad.set(null); this.lluvia.set([]); this.prioritarios.set([]); }
+        void this.cargar(v, ids);
+      });
     });
   }
 

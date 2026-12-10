@@ -7,14 +7,16 @@ import co.civicsense.riesgo.MotorRiesgo;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.StringReader;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import org.postgresql.PGConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,15 +31,14 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Carga los CSV ya limpios del ETL y evalúa el riesgo, todo en una transacción.
- * Es idempotente: solo recarga si cambian los archivos, la metodología o los pesos,
+ * Carga los datos ya limpios del ETL y evalúa el riesgo, todo en una transacción. Vienen de la última base
+ * que aplicó un funcionario o, si no hay, de la carpeta del proyecto.
+ * Es idempotente: solo recarga si cambian los datos, la metodología o los pesos,
  * y nunca toca las zonas ni intervenciones registradas por personas usuarias.
  */
 @Component
 class CargadorDatos implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(CargadorDatos.class);
-    private static final List<String> TABLAS = List.of("inmuebles", "hogares", "eventos_historicos", "estaciones_lluvia",
-            "lluvia_horaria_sep2026", "costos_referencia");
 
     /**
      * Un par por cada amenaza que alcanza al inmueble: la declarada en la fuente y, además,
@@ -90,37 +91,56 @@ class CargadorDatos implements ApplicationRunner {
         cargar();
     }
 
-    /** @return true si hubo recarga */
-    boolean cargar() {
-        String huella = huella();
-        if (jdbc.queryForList("SELECT huella FROM cargas_datos", String.class).contains(huella)) {
+    private void cargar() {
+        PaqueteDatos p = vigente();
+        if (jdbc.queryForList("SELECT huella FROM cargas_datos", String.class).contains(huella(p))) {
             log.info("Datos sin cambios; se conserva la carga existente");
-            return false;
+            return;
         }
-        tx.executeWithoutResult(t -> {
-            jdbc.execute("TRUNCATE evaluaciones_riesgo, zonas_amenaza_elementos, zonas_amenaza, cargas_datos, " + String.join(", ", TABLAS));
-            TABLAS.forEach(this::copiar);
-            cargarZonas();
-            int n = evaluar();
-            JsonNode reporte = json.readTree(leer("reporte_calidad.json"));
-            jdbc.update("INSERT INTO cargas_datos (id, huella, origen_datos, reporte) VALUES (1, ?, ?, ?::jsonb)",
-                    huella, reporte.path("origen_datos").asString("desconocido"), reporte.toString());
-            log.info("Datos cargados desde {}; {} evaluaciones de riesgo", dir, n);
-        });
-        return true;
+        reemplazar(p);
     }
 
-    private void copiar(String tabla) {
-        Path archivo = dir.resolve(tabla + ".csv");
-        try (BufferedReader r = Files.newBufferedReader(archivo)) {
+    PaqueteDatos original() { return PaqueteDatos.deCarpeta(dir); }
+
+    PaqueteDatos vigente() {
+        return jdbc.queryForList("SELECT datos FROM cargas_subidas WHERE estado = 'VIGENTE'", byte[].class).stream().findFirst()
+                .map(PaqueteDatos::deZip).orElseGet(this::original);
+    }
+
+    void reemplazar(PaqueteDatos p) {
+        tx.executeWithoutResult(t -> escribir(p));
+    }
+
+    /** Carga los datos, ejecuta la consulta y deshace todo: la base queda como estaba. */
+    <T> T ensayar(PaqueteDatos p, Supplier<T> consulta) {
+        return tx.execute(t -> {
+            t.setRollbackOnly();
+            escribir(p);
+            return consulta.get();
+        });
+    }
+
+    private void escribir(PaqueteDatos p) {
+        jdbc.execute("TRUNCATE evaluaciones_riesgo, zonas_amenaza_elementos, zonas_amenaza, cargas_datos, " + String.join(", ", PaqueteDatos.TABLAS));
+        PaqueteDatos.TABLAS.forEach(t -> copiar(t, p.texto(t + ".csv")));
+        cargarZonas(p.texto(PaqueteDatos.ZONAS));
+        int n = evaluar();
+        JsonNode reporte = json.readTree(p.texto(PaqueteDatos.REPORTE));
+        jdbc.update("INSERT INTO cargas_datos (id, huella, origen_datos, reporte) VALUES (1, ?, ?, ?::jsonb)",
+                huella(p), reporte.path("origen_datos").asString("desconocido"), reporte.toString());
+        log.info("Datos escritos; {} evaluaciones de riesgo", n);
+    }
+
+    private void copiar(String tabla, String csv) {
+        try (BufferedReader r = new BufferedReader(new StringReader(csv))) {
             String cabecera = r.readLine();
             if (cabecera == null || !cabecera.matches("[a-z0-9_]+(,[a-z0-9_]+)*")) {
-                throw new IllegalStateException("Cabecera inesperada en " + archivo);
+                throw new IllegalStateException("Cabecera inesperada en " + tabla);
             }
             jdbc.execute((ConnectionCallback<Long>) c -> copyIn(c.unwrap(PGConnection.class),
                     "COPY " + tabla + " (" + cabecera + ") FROM STDIN WITH (FORMAT csv)", r));
         } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo leer " + archivo, e);
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -132,8 +152,8 @@ class CargadorDatos implements ApplicationRunner {
         }
     }
 
-    private void cargarZonas() {
-        for (JsonNode f : json.readTree(leer("zonas_amenaza.geojson")).path("features")) {
+    private void cargarZonas(String geojson) {
+        for (JsonNode f : json.readTree(geojson).path("features")) {
             JsonNode p = f.path("properties");
             String id = p.path("id_zona").asString();
             JsonNode umbral = p.path("umbral_lluvia_mm_h");
@@ -165,24 +185,12 @@ class CargadorDatos implements ApplicationRunner {
         return filas.size();
     }
 
-    private String leer(String nombre) {
-        try {
-            return Files.readString(dir.resolve(nombre));
-        } catch (IOException e) {
-            throw new UncheckedIOException("No se pudo leer " + dir.resolve(nombre), e);
-        }
-    }
-
-    private String huella() {
+    private String huella(PaqueteDatos p) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            for (String t : TABLAS) md.update(Files.readAllBytes(dir.resolve(t + ".csv")));
-            md.update(leer("zonas_amenaza.geojson").getBytes());
-            md.update(leer("reporte_calidad.json").getBytes());
-            md.update((MotorRiesgo.METODOLOGIA + motor.pesos()).getBytes());
+            PaqueteDatos.nombres().forEach(n -> md.update(p.archivos().get(n)));
+            md.update((MotorRiesgo.METODOLOGIA + motor.pesos()).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(md.digest());
-        } catch (IOException e) {
-            throw new UncheckedIOException("Faltan datos procesados en " + dir.toAbsolutePath() + "; ejecuta el ETL", e);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

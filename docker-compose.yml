@@ -27,6 +27,7 @@ services:
       CORS_ORIGENES: http://localhost:${WEB_PORT:-4200}
       DATOS_DIR: /datos
       QVAC_URL: ${QVAC_URL:-http://qvac:11500}
+      LIMPIEZA_URL: http://limpieza:11600
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes: ["./data-pipeline/data/processed:/datos:ro"]
     ports: ["127.0.0.1:${API_PORT:-8090}:8090"]
@@ -37,6 +38,18 @@ services:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/actuator/health | grep -q UP"]
       interval: 5s
       timeout: 3s
+      retries: 30
+
+  # Limpia las bases que se suben desde la web. Sin puerto publicado: solo lo usa el backend.
+  limpieza:
+    build: ./data-pipeline
+    tmpfs: /tmp:exec # en memoria: ningún dato subido queda en disco
+    mem_limit: 2g
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11600/salud', timeout=2)"]
+      interval: 5s
+      timeout: 4s
       retries: 30
 
   frontend:

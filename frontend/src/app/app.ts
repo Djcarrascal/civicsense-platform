@@ -84,7 +84,7 @@ export class App {
   readonly e = inject(Estado);
   readonly izquierda = signal(matchMedia('(min-width: 1001px)').matches);
   readonly vistas: { id: Vista; nombre: string }[] = [
-    { id: 'plan', nombre: 'Plan de prevención' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' }, { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'calidad', nombre: 'Calidad de datos' }];
+    { id: 'plan', nombre: 'Plan de prevención' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' }, { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'calidad', nombre: 'Calidad de datos' }, { id: 'carga', nombre: 'Actualizar datos' }];
   readonly entrando = signal(false);
   readonly error = signal('');
   private dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
