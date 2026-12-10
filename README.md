@@ -28,12 +28,12 @@ Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre 
 
 **Por riesgo** colorea cada zona según el promedio redondeado de los puntajes de sus inmuebles evaluados. **Por amenaza** distingue inundación, deslizamiento e incendio. La leyenda permite filtrar polígonos y **Explorar zonas** abre el contexto de la selección. En el mapa público se muestra únicamente la categoría agregada de zonas con al menos cinco inmuebles evaluados. Las demás aparecen sin clasificación pública.
 
-En **Mapa base**, elige **Calles**, **Satélite** o **Relieve**. Satélite muestra imágenes de Esri y Relieve muestra el sombreado del terreno. Las capas de riesgo se dibujan encima de la base seleccionada. Las teselas de fondo requieren conexión a Internet.
+En **Mapa base**, elige **Calles** o **Satélite**. La vista satelital usa imágenes de Esri. El encuadre de navegación se concentra en Barranquilla con un margen alrededor de la ciudad. Las capas de riesgo se dibujan encima de la base seleccionada. Las teselas de fondo requieren conexión a Internet.
 
 ### Brisa, asistente territorial con QVAC
 
-- **ADMIN:** en **Territorio → Brisa**, elige una zona y pregunta por sus prioridades, medidas o escenarios.
-- **INSPECTOR:** en **Trabajo de campo → Consultar mis visitas con Brisa**, elige una asignación propia y consulta su estado o el siguiente paso.
+- **ADMIN:** abre el botón flotante **Brisa**, elige una zona y pregunta por sus prioridades, medidas o escenarios.
+- **INSPECTOR:** abre el botón flotante **Brisa**, elige una asignación propia y consulta su estado o el siguiente paso.
 - **CIUDADANO:** abre el botón flotante **Brisa** y elige un barrio si todavía no has abierto uno. Puedes consultar amenazas, prevención y resultados públicos sin iniciar sesión.
 
 Desde el mapa, toca un polígono para ver su riesgo promedio, su amenaza y un consejo de prevención. **Pregúntale a Brisa** abre una consulta sobre la zona, el inmueble o la visita seleccionada, según tu acceso. En administración, **Mostrar en mapa** te lleva al elemento elegido en **Plan de prevención** e **Inmuebles prioritarios**.

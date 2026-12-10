@@ -1,3 +1,4 @@
+import { BARRANQUILLA } from './encuadre-barranquilla';
 import { AfterViewInit, Component, computed, effect, ElementRef, inject, input, OnDestroy, output, signal, untracked, viewChild } from '@angular/core';
 import { Contexto } from './asistente';
 import { BASES, BASES_MAPA, BaseMapa } from './bases-mapa';
@@ -7,7 +8,7 @@ import { Estado, SIN_FILTROS } from './estado';
 import type { Mapa3d } from './mapa-3d';
 import { COLOR_AMENAZA, COLOR_NIVEL, Nivel, NIVELES, num, PropAmenaza, texto, TipoAmenaza, Zona } from './modelos';
 
-const CENTRO: L.LatLngTuple = [10.972, -74.815];
+const CENTRO = BARRANQUILLA.centro;
 const TINTA = '#3b2925';
 const SIN_DATO = '#87776c';
 const AMENAZAS: TipoAmenaza[] = ['inundacion', 'deslizamiento', 'incendio_forestal'];
@@ -111,7 +112,7 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
     .lienzo { position: absolute; inset: 0; background: #e6ebef; z-index: 0 }
     .oculto { visibility: hidden }
     .controles { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 5px }
-    .controles select { width: auto; background: var(--papel); font-weight: 650 }
+    .explorador .controles select { width: auto; background: var(--papel); font-weight: 650 }
     .controles button { pointer-events: auto; box-shadow: 0 2px 8px #17263524; font-size: 13px; padding: 7px 9px }
     .controles button[aria-pressed='true'], .modos button[aria-pressed='true'] { background: var(--accion); color: #fff; border-color: var(--accion) }
     .explorador { position: absolute; top: 12px; left: 14px; right: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; z-index: 2; pointer-events: none }
@@ -265,7 +266,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    const m = L.map(this.lienzo().nativeElement, { center: CENTRO, zoom: 13, minZoom: 11, zoomControl: false, preferCanvas: false,
+    const m = L.map(this.lienzo().nativeElement, { center: CENTRO, zoom: 13, minZoom: BARRANQUILLA.zoomMinimo, maxBounds: L.latLngBounds(BARRANQUILLA.suroeste, BARRANQUILLA.noreste), maxBoundsViscosity: 0.7, zoomControl: false, preferCanvas: false,
       zoomSnap: this.ciudadano() ? 0.25 : 1, scrollWheelZoom: !this.ciudadano(), dragging: !(this.ciudadano() && matchMedia('(pointer: coarse)').matches) });
     L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
     L.control.scale({ imperial: false, position: 'bottomright' }).addTo(m);
@@ -473,7 +474,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
     this.filtroAmenaza.set(null);
     this.e.elegir(null);
     this.mapa()?.setView(CENTRO, 13, { animate: false });
-    this.mapa3d?.restablecer([CENTRO[1], CENTRO[0]]);
+    this.mapa3d?.restablecer([CENTRO.lng, CENTRO.lat]);
   }
 
   private pintarEventos() {

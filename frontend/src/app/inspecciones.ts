@@ -1,8 +1,8 @@
-import { Component, computed, ElementRef, inject, input, OnInit, signal, viewChildren } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, OnInit, signal, viewChild, viewChildren } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Estado, mensajeError } from './estado';
-import { Asistente } from './asistente';
+import { Brisa } from './brisa';
 import { MapaVisitas, PuntoVisita } from './mapa-visitas';
 
 type EstadoVisita = 'ASIGNADA' | 'EN_PROGRESO' | 'EN_REVISION' | 'VALIDADA';
@@ -22,7 +22,7 @@ interface Visita {
 
 @Component({
   selector: 'app-inspecciones',
-  imports: [Asistente, MapaVisitas],
+  imports: [Brisa, MapaVisitas],
   template: `
     <section aria-labelledby="titulo-visitas">
       <h2 id="titulo-visitas">{{ admin() ? 'Inspecciones de campo' : 'Mis visitas asignadas' }}</h2>
@@ -35,12 +35,6 @@ interface Visita {
             </button>
           }
         </div>
-      }
-      @if (!admin() && visitas().length) {
-        <button class="asistente-visitas" type="button" [attr.aria-expanded]="verAsistente()" (click)="verAsistente.update(v => !v)">
-          {{ verAsistente() ? 'Ocultar Brisa' : 'Consultar mis visitas con Brisa' }}
-        </button>
-        @if (verAsistente()) { <app-asistente modo="inspector" [visitas]="visitas()" /> }
       }
       @if (admin()) {
         <form class="asignar" (submit)="$event.preventDefault(); asignar(inmueble.value, prioridad.value, inspector.value)">
@@ -102,11 +96,9 @@ interface Visita {
                target="_blank" rel="noopener noreferrer">Ver ubicación aproximada</a>
           }
           @if (!admin() && seleccionada() === v.id) {
-            <button type="button" [attr.aria-expanded]="consultaVisita() === v.id"
-              (click)="consultaVisita.set(consultaVisita() === v.id ? null : v.id)">Pregúntale a Brisa</button>
-            @if (consultaVisita() === v.id) {
-              <app-asistente modo="inspector" [contexto]="{ clave: '' + v.id, nombre: v.inmueble, referencia: { visitaId: v.id } }" />
-            }
+            <button type="button" (click)="brisa()?.abrir({ clave: '' + v.id, nombre: v.inmueble, referencia: { visitaId: v.id } })">
+              Pregúntale a Brisa
+            </button>
           }
           @if (v.hallazgos) { <p class="hallazgos">{{ v.hallazgos }}</p><p>Estado estructural {{ v.estructura?.toLowerCase()?.replace('_', ' ') }}</p> }
           @if (admin() && (v.estado === 'ASIGNADA' || v.estado === 'EN_PROGRESO')) {
@@ -141,7 +133,8 @@ interface Visita {
       } @empty {
         @if (!cargando() && !error()) { <p class="vacio">No hay inspecciones para este filtro.</p> }
       }
-    </section>`,
+    </section>
+    @if (!admin()) { <app-brisa modo="inspector" [visitas]="visitas()" /> }`,
   styles: `
     :host { display: block }
     section { display: grid; gap: 16px; max-width: 1050px; margin: auto }
@@ -160,7 +153,6 @@ interface Visita {
     .estados strong { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums }
     .estados span { font-size: 13px }
     .vacio { padding: 26px; text-align: center; border: 1px dashed #a9b7c8; border-radius: 14px; color: var(--tenue); background: var(--papel) }
-    .asistente-visitas { min-height: 44px; color: var(--accion); background: var(--acento); border-color: #c2d3f2 }
     .panel-mapa { width: 100%; gap: 0; margin: 0; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; background: var(--papel) }
     .cab-mapa { padding: 13px 16px; justify-content: space-between }
     .cab-mapa h3 { font-size: 18px }
@@ -176,7 +168,7 @@ interface Visita {
   `,
 })
 export class Inspecciones implements OnInit {
-  readonly consultaVisita = signal<number | null>(null);
+  readonly brisa = viewChild(Brisa);
   readonly admin = input(false);
   private readonly http = inject(HttpClient);
   private readonly territorio = inject(Estado);
@@ -192,7 +184,6 @@ export class Inspecciones implements OnInit {
   });
   readonly inspectores = signal<{ usuario: string }[]>([]);
   readonly filtro = signal('');
-  readonly verAsistente = signal(false);
   readonly visibles = computed(() => this.visitas().filter(v => !this.filtro() || v.estado === this.filtro()));
   readonly puntos = computed<PuntoVisita[]>(() => this.visibles().flatMap(v =>
     v.latitud === null || v.longitud === null ? [] : [{

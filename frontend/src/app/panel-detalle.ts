@@ -1,20 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Asistente, Contexto } from './asistente';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Contexto } from './asistente';
+import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
 import { Estado, mensajeError } from './estado';
 import { Analisis, FACTORES, Ficha, num, Poligono, Prioridad, texto, TipoAmenaza, TipoZona } from './modelos';
 import { ResumenZona } from './resumen-zona';
 
 @Component({
   selector: 'app-panel-detalle',
-  imports: [ResumenZona, Asistente, NgTemplateOutlet],
+  imports: [ResumenZona, NgTemplateOutlet],
   template: `
     @let s = e.seleccion();
     <ng-template #consulta>
       @if (contexto(); as c) {
-        <button class="principal consultar" type="button" [attr.aria-expanded]="chat() === c.clave"
-          (click)="chat.set(chat() === c.clave ? null : c.clave)">Pregúntale a Brisa</button>
-        @if (chat() === c.clave) { <app-asistente [contexto]="c" /> }
+        <button class="principal consultar" type="button" (click)="consultar.emit(c)">Pregúntale a Brisa</button>
       }
     </ng-template>
     @if (s?.tipo !== 'borrador') { <button class="cerrar" aria-label="Cerrar panel" (click)="e.seleccion.set(null)">×</button> }
@@ -133,7 +131,7 @@ export class PanelDetalle {
   private idSel = computed(() => { const s = this.e.seleccion(); return s && 'id' in s ? s.id : null; });
   readonly zona = computed(() => this.e.zonas().find((z) => z.id === this.idSel()) ?? null);
   readonly puesto = computed(() => this.e.plan()?.zonas.find((z) => z.zona.zona.id === this.idSel()) ?? null);
-  readonly chat = signal<string | null>(null);
+  readonly consultar = output<Contexto>();
   readonly contexto = computed<Contexto | null>(() => {
     const s = this.e.seleccion();
     if (s?.tipo === 'zona') return { clave: 'zona:' + s.id, nombre: this.zona()?.properties.nombre ?? 'Zona registrada', referencia: { zonaId: s.id } };
@@ -176,7 +174,6 @@ export class PanelDetalle {
     const turno = ++this.turno;
     this.error.set('');
     this.confirmando.set(false);
-    this.chat.set(null);
     if (s?.tipo !== 'borrador') { this.errorForm.set(''); this.analisis.set(null); }
     this.ficha.set(null);
     if (!s || s.tipo === 'amenaza') { this.cargando.set(false); return; }

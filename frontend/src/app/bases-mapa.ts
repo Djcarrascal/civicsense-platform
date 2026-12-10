@@ -11,12 +11,6 @@ export const BASES_MAPA = {
     maxZoom: 19,
     atribucion: '<a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Imágenes © Esri y colaboradores</a>',
   },
-  relieve: {
-    nombre: 'Relieve',
-    url: 'https://services.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
-    maxZoom: 16,
-    atribucion: '<a href="https://doc.arcgis.com/en/data-appliance/latest/imagery-elevation/world-hillshade.htm">Relieve © Esri</a>',
-  },
 } as const;
 
 export type BaseMapa = keyof typeof BASES_MAPA;

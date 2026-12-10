@@ -1,3 +1,4 @@
+import { Brisa } from './brisa';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Ciudadano } from './ciudadano';
@@ -10,7 +11,7 @@ import { PanelDetalle } from './panel-detalle';
 
 @Component({
   selector: 'app-root',
-  imports: [Ciudadano, Mapa, PanelCapas, PanelDetalle, Hoja, Inspecciones],
+  imports: [Ciudadano, Mapa, PanelCapas, PanelDetalle, Hoja, Inspecciones, Brisa],
   template: `
     @let s = e.sesion.actual();
     @if (s && s.rol !== "CIUDADANO") {
@@ -59,7 +60,8 @@ import { PanelDetalle } from './panel-detalle';
           </div>
           @if (izquierda() && !e.vista()) { <app-panel-capas /> }
           @if (e.vista()) { <app-hoja /> }
-          @if (e.seleccion()) { <app-panel-detalle /> }
+          @if (e.seleccion()) { <app-panel-detalle (consultar)="brisaAdmin.abrir($event)" /> }
+          <app-brisa #brisaAdmin modo="admin" />
           @if (e.cargando()) { <p class="cargando" role="status">Cargando el territorio…</p> }
         </main>
       }
@@ -114,7 +116,7 @@ import { PanelDetalle } from './panel-detalle';
     .campo .cabecera, .campo .origen { grid-column: 1 }
     .campo .cabecera .marca { margin: 0 }
     .campo .cabecera small { color: var(--tenue) }
-    .portal-campo { overflow: auto; padding: clamp(16px, 3vw, 44px); background: var(--fondo) }
+    .portal-campo { overflow: auto; padding: clamp(16px, 3vw, 44px); padding-bottom: 90px; background: var(--fondo) }
     .encabezado-campo { max-width: 1050px; margin: 0 auto 24px; padding: clamp(20px, 4vw, 42px); border-radius: 18px; background: #172635; color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
     .encabezado-campo h1 { font-size: clamp(29px, 5vw, 48px); letter-spacing: -.045em; line-height: 1.08 }
     .encabezado-campo .subtitulo { color: #c5d9ff }
@@ -155,7 +157,6 @@ export class App {
   readonly vistasTerritorio: { id: Vista; nombre: string }[] = [
     { id: 'resumen', nombre: 'Resumen general' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' },
     { id: 'plan', nombre: 'Plan de prevención' }, { id: 'simulador', nombre: 'Simulador de impacto' },
-    { id: 'asistente', nombre: 'Brisa' },
   ];
   readonly vistasGestion: { id: Vista; nombre: string }[] = [
     { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'inspecciones', nombre: 'Inspecciones' },

@@ -1,3 +1,4 @@
+import { BARRANQUILLA } from './encuadre-barranquilla';
 import { BASES, BASES_MAPA, BaseMapa } from './bases-mapa';
 import type { FeatureCollection, GeoJsonObject } from 'geojson';
 import {
@@ -61,7 +62,9 @@ export class Mapa3d {
     setWorkerUrl(new URL('/maplibre/maplibre-gl-worker.mjs', location.origin).href);
     this.mapa = new MapLibre({
       container: lienzo, center: encuadre.centro, zoom: encuadre.zoom,
-      pitch: 50, bearing: -18, minZoom: 10, maxZoom: 21, maxPitch: 65,
+      pitch: 50, bearing: -18, minZoom: BARRANQUILLA.zoomMinimo - 1,
+      maxBounds: [[BARRANQUILLA.suroeste.lng, BARRANQUILLA.suroeste.lat], [BARRANQUILLA.noreste.lng, BARRANQUILLA.noreste.lat]],
+      maxZoom: 21, maxPitch: 65,
       style: {
         version: 8,
         sources: {
