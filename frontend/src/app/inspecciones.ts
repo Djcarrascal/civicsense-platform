@@ -23,6 +23,16 @@ interface Visita {
   template: `
     <section aria-labelledby="titulo-visitas">
       <h2 id="titulo-visitas">{{ admin() ? 'Inspecciones de campo' : 'Mis visitas asignadas' }}</h2>
+      @if (!admin()) {
+        <div class="estados" aria-label="Filtrar por estado">
+          <button [attr.aria-pressed]="!filtro()" (click)="filtro.set('')"><strong>{{ visitas().length }}</strong><span>Todas</span></button>
+          @for (estado of estados; track estado) {
+            <button [attr.aria-pressed]="filtro() === estado" (click)="filtro.set(estado)">
+              <strong>{{ totales()[estado] }}</strong><span>{{ nombres[estado] }}</span>
+            </button>
+          }
+        </div>
+      }
       @if (admin()) {
         <form class="asignar" (submit)="$event.preventDefault(); asignar(inmueble.value, prioridad.value, inspector.value)">
           <label>Inmueble
@@ -48,18 +58,18 @@ interface Visita {
           <p>Para asignar visitas, crea una cuenta con rol INSPECTOR en Usuarios.</p>
         }
       }
-      <label class="filtro">Estado
+      @if (admin()) { <label class="filtro">Estado
         <select (change)="filtro.set($any($event.target).value)">
           <option value="">Todos los estados</option>
           @for (estado of estados; track estado) { <option [value]="estado">{{ nombres[estado] }}</option> }
         </select>
-      </label>
+      </label> }
       @if (cargando()) { <p role="status">Cargando inspecciones…</p> }
       @if (error()) { <p class="error" role="alert">{{ error() }} <button (click)="cargar()">Actualizar lista</button></p> }
       @if (aviso()) { <p class="nota" role="status">{{ aviso() }}</p> }
       @for (v of visibles(); track v.id) {
-        <article>
-          <header class="fila"><h3>{{ v.inmueble }}</h3><span class="etiqueta">{{ nombres[v.estado] }}</span></header>
+        <article [attr.data-estado]="v.estado">
+          <header class="fila"><h3>{{ v.inmueble }}</h3><span class="etiqueta estado-visita">{{ nombres[v.estado] }}</span></header>
           <p>{{ v.barrio ?? 'Inmueble fuera de la base vigente' }} {{ v.localidad ? '· ' + v.localidad : '' }}</p>
           <p class="chico tenue">Prioridad {{ v.prioridad.toLowerCase() }} · Inspector {{ v.inspector }}</p>
           @if (v.latitud !== null && v.longitud !== null) {
@@ -97,15 +107,29 @@ interface Visita {
           }
         </article>
       } @empty {
-        @if (!cargando() && !error()) { <p>No hay inspecciones para este filtro.</p> }
+        @if (!cargando() && !error()) { <p class="vacio">No hay inspecciones para este filtro.</p> }
       }
     </section>`,
   styles: `
     :host { display: block }
-    section { display: grid; gap: 16px; max-width: 960px; margin: auto }
+    section { display: grid; gap: 16px; max-width: 1050px; margin: auto }
     article, form { display: grid; gap: 10px }
-    article { padding: 16px; border: 1px solid var(--linea); border-radius: 8px; background: var(--papel) }
+    article { padding: clamp(15px, 2vw, 24px); border: 1px solid var(--linea); border-radius: 14px; background: var(--papel) }
+    article h3 { font-size: 19px; letter-spacing: -.02em }
+    article a { color: var(--accion); justify-self: start; text-underline-offset: 3px }
+    article .fila { justify-content: space-between }
+    .estado-visita { background: #e5efeb; color: #264e45; border-radius: 999px; padding: 5px 10px }
+    [data-estado="EN_PROGRESO"] .estado-visita { background: #e4eef9; color: #204d78 }
+    [data-estado="EN_REVISION"] .estado-visita { background: #fff0d5; color: #734900 }
+    [data-estado="VALIDADA"] .estado-visita { background: #d9efe0; color: #1c5c3f }
+    .estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(99px, 100%), 1fr)); gap: 8px }
+    .estados button { display: grid; gap: 2px; justify-self: stretch; text-align: left; padding: 10px 12px; border-color: var(--linea); border-radius: 11px }
+    .estados button[aria-pressed="true"] { background: #dceee3; border-color: #70a799 }
+    .estados strong { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums }
+    .estados span { font-size: 13px }
+    .vacio { padding: 26px; text-align: center; border: 1px dashed #a6bdb5; border-radius: 14px; color: var(--tenue); background: #f9fcf9 }
     .asignar { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); align-items: end }
+    .asignar { padding: 16px; border-radius: 14px; border: 1px solid var(--linea); background: var(--papel) }
     .reasignar { display: flex; flex-wrap: wrap; align-items: end }
     .filtro { max-width: 280px }
     .hallazgos { white-space: pre-wrap; overflow-wrap: anywhere }
@@ -122,6 +146,11 @@ export class Inspecciones implements OnInit {
   readonly estados: EstadoVisita[] = ['ASIGNADA', 'EN_PROGRESO', 'EN_REVISION', 'VALIDADA'];
   readonly nombres: Record<EstadoVisita, string> = { ASIGNADA: 'Asignada', EN_PROGRESO: 'En progreso', EN_REVISION: 'En revisión', VALIDADA: 'Validada' };
   readonly visitas = signal<Visita[]>([]);
+  readonly totales = computed(() => {
+    const totales: Record<EstadoVisita, number> = { ASIGNADA: 0, EN_PROGRESO: 0, EN_REVISION: 0, VALIDADA: 0 };
+    for (const visita of this.visitas()) totales[visita.estado]++;
+    return totales;
+  });
   readonly inspectores = signal<{ usuario: string }[]>([]);
   readonly filtro = signal('');
   readonly visibles = computed(() => this.visitas().filter(v => !this.filtro() || v.estado === this.filtro()));

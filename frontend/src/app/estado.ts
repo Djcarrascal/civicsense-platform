@@ -70,14 +70,15 @@ export class Estado {
     try {
       const [amenazas, publicas, barrios] = await Promise.all([
         this.get<Amenazas>('/api/amenazas'), this.get<ZonaPublica[]>('/api/publico/zonas'),
-        this.get<BarrioPublico[]>('/api/publico/barrios')]);
+        firstValueFrom(this.http.get<BarrioPublico[]>('/api/publico/barrios', { observe: 'response' }))]);
       this.amenazas.set(amenazas);
       this.publicas.set(publicas);
-      this.barrios.set(barrios);
+      this.barrios.set(barrios.body ?? []);
+      this.origenDatos.set(barrios.headers.get('X-Data-Source'));
     } catch (e) {
       this.fallo(e);
     } finally {
-      if (!this.sesion.actual()) this.cargando.set(false);
+      if (this.sesion.actual()?.rol !== 'ADMIN') this.cargando.set(false);
     }
   }
 

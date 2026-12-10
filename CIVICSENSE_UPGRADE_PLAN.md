@@ -45,3 +45,11 @@
 - Agregar mapa integrado de visitas y evidencias. La vista actual ofrece ubicación aproximada.
 - Incorporar aprobación formal de planes, historial de intervenciones y publicación de alertas de demostración. Calidad de datos conserva la comparación histórica de lluvia frente a umbrales.
 - Completar las capas temáticas, exportaciones adicionales y una revisión WCAG con tecnologías de asistencia.
+
+## Rediseño visual de los portales
+
+Administración tiene navegación lateral y vistas completas para el mapa, los indicadores y la gestión. El portal de inspecciones muestra filtros por estado y cantidades de visitas. Ciudadanía reúne el buscador, un mapa sin datos individuales y la guía de prevención.
+
+La [ilustración de portada](frontend/public/paisaje-barranquilla.webp) fue generada con la herramienta integrada de imágenes y optimizada como WebP. Prompt empleado:
+
+> Use case: photorealistic-natural. Wide editorial photograph for a civic risk prevention site. Aerial panoramic daylight view inspired by Barranquilla's Magdalena River waterfront, low-rise brick and pale concrete neighborhoods, abundant tropical green canopy, broad curving river, warm late afternoon sun. Clearly fictional representative scene, documentary photographic texture, muted warm sage and teal, wide atmospheric composition. No disasters, text, watermarks, signage, graphic overlays, or government insignia. Landscape aspect ratio.

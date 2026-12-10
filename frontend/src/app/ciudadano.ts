@@ -13,7 +13,7 @@ const PREFIJO = '#barrio/';
   imports: [Mapa],
   template: `
     <header>
-      <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)">CivicSense<small>Barranquilla</small></a>
+      <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)"><span class="sello" aria-hidden="true"></span><span>CivicSense<small>Barranquilla</small></span></a>
       @if (e.sesion.actual()) {
         <button class="ingreso" (click)="e.sesion.cerrar()">Salir</button>
       } @else {
@@ -21,7 +21,7 @@ const PREFIJO = '#barrio/';
       }
       <a class="sos" href="tel:123">Emergencias <b>123</b></a>
     </header>
-    @if (e.origenDatos() && e.origenDatos() !== 'oficial') { <p class="origen">Datos de demostración. No muestran la situación real de los barrios.</p> }
+    @if (e.origenDatos() === 'sintetico') { <p class="origen">Datos de demostración. No muestran la situación real de los barrios.</p> }
 
     <main [class.en-barrio]="barrio()">
       <div class="arriba">
@@ -47,6 +47,7 @@ const PREFIJO = '#barrio/';
           </section>
         } @else {
           <section class="portada">
+            <p class="subtitulo">Prevención en Barranquilla</p>
             <h1 #titulo tabindex="-1">¿Cómo está tu barrio?</h1>
             <p>Mira qué peligros naturales hay cerca y cómo cuidar a tu familia.</p>
             <form role="search" (submit)="$event.preventDefault(); primero()">
@@ -63,12 +64,16 @@ const PREFIJO = '#barrio/';
               </div>
             }
           </section>
+          <figure class="paisaje" aria-label="Ilustración del paisaje ribereño de Barranquilla">
+            <figcaption>Paisaje ribereño · Ilustración</figcaption>
+          </figure>
         }
       </div>
 
-      <div class="mapa">
+      <section class="mapa" aria-labelledby="mapa-ciudadano-titulo">
+        <header class="cab-mapa"><h2 id="mapa-ciudadano-titulo">Mapa de amenazas</h2><p>Selecciona una zona para explorar sus barrios.<span class="dedos"> Usa dos dedos para mover el mapa.</span></p></header>
         <app-mapa [ciudadano]="true" [zonas]="barrio()?.zonas ?? ninguna" />
-      </div>
+      </section>
 
       <div class="abajo">
         @if (zonaTocada(); as z) {
@@ -77,7 +82,7 @@ const PREFIJO = '#barrio/';
             <p>{{ amenaza[z.tipoAmenaza].frase }} Elige tu barrio para saber más:</p>
             <div class="fila">@for (b of barriosDe(z.id); track b.barrio) { <button class="principal" (click)="ir(b.barrio)">{{ b.barrio }}</button> }</div>
           </section>
-        } @else { <p class="pista">Toca una zona de color para ver sus barrios.<span class="dedos"> Usa dos dedos para mover el mapa.</span></p> }
+        }
 
         @if (barrio()) {
           <section class="bloque">
@@ -132,89 +137,81 @@ const PREFIJO = '#barrio/';
       </div>
     </main>`,
   styles: `
-    @media print { button, form, app-mapa { display: none !important } }
-    :host { display: block; min-height: 100dvh; background: var(--papel); font-size: 17px }
-    header { position: sticky; top: 0; z-index: 5; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--linea) }
-    .marca { margin-right: auto; color: var(--accion); font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; text-decoration: none }
-    .marca small { display: block; margin-top: 3px; color: var(--tinta); font-size: 13px; font-weight: 600; letter-spacing: 0 }
+    @media print { button, form, .mapa, .paisaje { display: none !important } }
+    :host { display: block; min-height: 100dvh; background: #f3f5ee; font-size: 16px }
+    :host > header { position: sticky; top: 0; z-index: 5; min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, calc((100vw - 1320px) / 2)); background: #fcfdf9; border-bottom: 1px solid var(--linea) }
+    .marca { margin-right: auto; display: flex; align-items: center; gap: 10px; color: var(--tinta); font-size: 22px; font-weight: 900; letter-spacing: -.045em; line-height: 1; text-decoration: none }
+    .marca small { display: block; margin-top: 4px; color: var(--tenue); font-size: 12px; font-weight: 720; letter-spacing: 0 }
     .ingreso { display: none }
-    .sos { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 6px; background: #b00d28; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none }
-    .sos b { font-size: 19px; font-weight: 900 }
-    .origen { padding: 7px 16px; background: #fff3c4; font-size: 14px }
-
-    .portada { display: grid; gap: 12px; padding: 28px 16px 30px; background: var(--accion); color: #fff }
-    h1 { font-size: clamp(34px, 10vw, 46px); font-weight: 900; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance }
-    h1:focus { outline: 0 }
-    .portada p { max-width: 34ch; font-size: 18px; line-height: 1.4 }
-    form { display: flex; margin-top: 6px }
-    form input { -webkit-appearance: none; appearance: none; flex: 1; height: 54px; padding: 0 14px; border: 0; border-radius: 6px 0 0 6px; font-size: 18px; color: var(--tinta) }
-    form input::placeholder { color: var(--tenue); opacity: 1 }
-    form button { height: 54px; padding: 0 20px; border: 0; border-radius: 0 6px 6px 0; background: var(--acento); color: var(--tinta); font-size: 17px; font-weight: 800 }
-    .portada :focus-visible { outline-color: #fff }
-    .portada form :focus-visible { outline: 3px solid var(--tinta); outline-offset: -3px }
-    .resultados { display: grid; max-height: 320px; overflow-y: auto; background: #fff; color: var(--tinta); border-radius: 6px }
-    .resultados button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; text-align: left; font-weight: 400 }
+    .sos { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 9px; background: #f8eaeb; color: #8b2032; font-size: 13px; font-weight: 750; text-decoration: none }
+    .sos b { font-size: 17px }
+    .origen { padding: 7px max(16px, calc((100vw - 1320px) / 2)); color: #4f5b48; background: #e9efe3; font-size: 13px }
+    main { max-width: 1370px; display: grid; gap: 16px; padding: clamp(14px, 2.3vw, 32px); margin: auto }
+    .arriba { display: grid; gap: 0; background: #e5eee0; border: 1px solid #d7e5d8; border-radius: 20px; overflow: hidden }
+    .portada { display: grid; align-content: center; gap: 12px; min-width: 0; padding: clamp(20px, 4vw, 56px) }
+    h1 { max-width: 13ch; font-size: clamp(37px, 6vw, 76px); font-weight: 900; line-height: .99; letter-spacing: -.06em; text-wrap: balance }
+    .portada > p:not(.subtitulo) { max-width: 37ch; font-size: clamp(16px, 2vw, 20px); color: #365a54 }
+    .paisaje { min-height: 130px; position: relative; margin: 0; align-self: stretch; background: #294f4b url('/paisaje-barranquilla.webp') center 54% / cover no-repeat }
+    figcaption { position: absolute; bottom: 10px; right: 12px; border-radius: 6px; padding: 4px 8px; color: #fff; background: #173531df; font-size: 11px }
+    form { display: flex; gap: 8px; margin-top: 6px; max-width: 480px }
+    form input { flex: 1; min-height: 50px; background: #fcfdf9; padding: 0 12px; font-size: 16px }
+    form button { min-height: 50px; padding: 0 16px; background: var(--accion); border-color: var(--accion); color: #fff; font-weight: 800 }
+    .resultados { display: grid; max-height: 280px; overflow-y: auto; max-width: 480px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 10px; box-shadow: var(--sombra) }
+    .resultados button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; text-align: left }
     .resultados button:last-child { border-bottom: 0 }
-    .resultados button:hover { background: #edf2fd }
-    .resultados :focus-visible { outline: 3px solid var(--accion); outline-offset: -3px }
-    .resultados span { color: var(--tenue); font-size: 15px }
-    .resultados p { padding: 14px; max-width: none; font-size: 16px }
-    .ficha { gap: 4px; padding-top: 12px }
-    .volver { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px }
-
-    .bloque { display: grid; gap: 12px; padding: 26px 16px }
-    .bloque h2 { font-size: 25px; font-weight: 800 }
-    .bloque h3 { font-size: 18px; font-weight: 800 }
-    .abajo > .bloque + .bloque, footer { border-top: 1px solid var(--linea) }
+    .resultados button:hover { background: #e8f3e9 }
+    .resultados :focus-visible { outline-offset: -3px }
+    .resultados span { color: var(--tenue); font-size: 14px }
+    .resultados p { padding: 12px }
+    .ficha { gap: 12px }
+    .ficha h1 { max-width: 19ch; font-size: clamp(36px, 5vw, 62px) }
+    .volver { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accion); font-weight: 800; text-decoration: underline; text-underline-offset: 4px }
+    .bloque { display: grid; gap: 12px; padding: clamp(16px, 2.4vw, 26px) }
+    .bloque h3 { font-size: 17px; font-weight: 800 }
+    .abajo { display: grid; gap: 14px; align-content: start }
+    .abajo > .bloque, footer, .mapa { background: #fcfdf9; border: 1px solid var(--linea); border-radius: 16px }
+    .arriba > .bloque { background: #f9fcf7; border-top: 1px solid var(--linea) }
     .casas { display: flex; gap: 4px }
-    /* Ancho y alto explícitos: Safari no deduce el tamaño de un SVG que solo trae viewBox. */
-    .casas svg { display: block; flex: none; width: min(36px, 7.6vw); height: min(36px, 7.6vw) }
-    .casas path { fill: #fff; stroke: #8792a5; stroke-width: 1.5; stroke-linejoin: round }
-    .casas .si path { fill: var(--alto); stroke: #9c4a00 }
-    .dato { font-size: 22px; line-height: 1.3 }
-    .dato b { font-weight: 900 }
-    .tenue, .pista { font-size: 16px }
-    .compartir { justify-self: start; min-height: 46px; border: 2px solid var(--accion); color: var(--accion); font-weight: 800 }
-
-    .mapa { height: 58vh; min-height: 320px; max-height: 520px }
-    app-mapa { height: 100% }
-    .pista { padding: 10px 16px; background: var(--fondo); color: var(--tenue) }
+    .casas svg { display: block; flex: none; width: min(36px, 7.2vw); height: min(36px, 7.2vw) }
+    .casas path { fill: #f5faf6; stroke: #789992; stroke-width: 1.5; stroke-linejoin: round }
+    .casas .si path { fill: #e7b178; stroke: #82531e }
+    .dato { font-size: 21px; line-height: 1.35 }
+    .compartir { justify-self: start; min-height: 44px; color: var(--accion); font-weight: 800 }
+    .mapa { display: grid; grid-template-rows: auto minmax(290px, 1fr); height: clamp(375px, 58vh, 650px); overflow: hidden }
+    .cab-mapa { padding: 15px 18px; border-bottom: 1px solid var(--linea) }
+    .cab-mapa h2 { font-size: 22px }
+    .cab-mapa p { color: var(--tenue); font-size: 14px }
     .dedos { display: none }
     @media (pointer: coarse) { .dedos { display: inline } }
-    .tocada { background: #edf2fd }
-    .tocada button { min-height: 46px }
-
-    article { display: grid; gap: 6px; padding-bottom: 8px }
-    h3, summary { display: flex; align-items: center; gap: 10px }
-    i { flex: none; width: 16px; height: 16px; border-radius: 3px }
+    article { display: grid; gap: 6px; padding-bottom: 9px }
+    h3, summary { display: flex; align-items: center; gap: 9px }
+    i { flex: none; width: 11px; height: 11px; border-radius: 50% }
     i.inundacion { background: #1f5fbf }
     i.deslizamiento { background: #7a4a21 }
     i.incendio_forestal { background: #a02c86 }
-    .propuesta { padding-left: 12px; border-left: 4px solid var(--acento) }
+    .propuesta { padding-left: 12px; border-left: 3px solid #8fbda2 }
     details { border-bottom: 1px solid var(--linea) }
-    summary { min-height: 54px; font-size: 18px; font-weight: 800; cursor: pointer; list-style: none }
+    summary { min-height: 49px; font-weight: 800; cursor: pointer; list-style: none }
     summary::-webkit-details-marker { display: none }
-    summary::after { content: '+'; margin-left: auto; color: var(--accion); font-size: 28px; font-weight: 400; line-height: 1 }
+    summary::after { content: '+'; margin-left: auto; color: var(--accion); font-size: 21px; line-height: 1 }
     details[open] summary::after { content: '−' }
     h4 { margin: 4px 0 6px; font-size: 16px }
-    details ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 7px }
-    .llamar { display: grid; place-items: center; min-height: 54px; margin-top: 6px; border-radius: 6px; background: #b00d28; color: #fff; font-weight: 800; font-size: 18px; text-decoration: none }
-    .lista { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin: 0 0 12px; padding: 0 }
-    .lista button { width: 100%; min-height: 48px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; color: var(--accion); text-align: left; font-weight: 700 }
-    .lista button:hover { border-color: var(--accion) }
-    footer { display: grid; justify-items: start; gap: 12px; padding: 24px 16px 40px; background: var(--fondo); font-size: 15px }
+    details ul { margin: 0 0 15px; padding-left: 20px; display: grid; gap: 7px }
+    .llamar { display: grid; place-items: center; min-height: 46px; border: 1px solid #e8cbd0; border-radius: 8px; background: #fbefef; color: #8b2032; font-weight: 800; text-decoration: none }
+    .lista { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0 0 8px; padding: 0 }
+    .lista button { width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; color: var(--accion); text-align: left; padding: 6px 0 }
+    footer { display: grid; justify-items: start; gap: 11px; padding: 18px; color: var(--tenue); font-size: 14px }
     footer button { min-height: 44px }
-
     @media (min-width: 900px) {
-      header { padding: 0 28px }
       .ingreso { display: block }
-      main { display: grid; grid-template-columns: minmax(400px, 500px) minmax(0, 1fr); grid-template-rows: auto 1fr }
-      .arriba, .abajo { grid-column: 1 }
-      .mapa { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 60px; height: calc(100dvh - 96px); max-height: none }
-      .portada, .bloque, footer { padding-left: 28px; padding-right: 28px }
-      .pista { padding-left: 28px; padding-right: 28px }
+      main { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start }
+      .arriba { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 345px }
+      .en-barrio .arriba { min-height: auto }
+      .arriba > .bloque { border-top: 0; border-left: 1px solid var(--linea); align-content: center }
+      .mapa { position: sticky; top: 84px }
       footer .enlace { display: none }
-    }`,
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto } }`,
 })
 export class Ciudadano {
   imprimir() { window.print(); }

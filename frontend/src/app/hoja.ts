@@ -26,10 +26,27 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
             <div><dt>Zonas de amenaza</dt><dd>{{ f(p.zonas.length) }}</dd></div>
             <div><dt>Críticos tras el plan</dt><dd>{{ r.meta.criticosAntes }} → {{ r.meta.criticosDespues }}</dd></div>
           </dl>
-          <h3>Distribución del riesgo</h3>
-          @for (n of niveles; track n) {
-            <div class="distribucion"><span>{{ t(n) }}</span><meter min="0" [max]="r.inmuebles || 1" [value]="r.porNivel[n].inmuebles"></meter><b>{{ f(r.porNivel[n].inmuebles) }}</b></div>
-          }
+          <div class="paneles-resumen">
+            <section class="panel-resumen">
+              <h3>Distribución del riesgo</h3>
+              @for (n of niveles; track n) {
+                <div class="distribucion">
+                  <span>{{ t(n) }}</span>
+                  <div class="pista-riesgo" aria-hidden="true"><span [class]="n" [style.width.%]="100 * r.porNivel[n].inmuebles / (r.inmuebles || 1)"></span></div>
+                  <b>{{ f(r.porNivel[n].inmuebles) }}</b>
+                </div>
+              }
+            </section>
+            <section class="panel-resumen">
+              <h3>Primeras zonas por atender</h3>
+              <ol class="ranking">
+                @for (z of p.zonas.slice(0, 4); track z.zona.zona.id) {
+                  <li><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button>
+                    <span>{{ f(z.zona.resumen.criticos) }} críticos</span></li>
+                }
+              </ol>
+            </section>
+          </div>
           <p>{{ f(r.porNivel.CRITICO.personas) }} personas en inmuebles críticos. Población vulnerable en este nivel:
           {{ f(r.vulnerablesCritico.menores5) }} menores de cinco años, {{ f(r.vulnerablesCritico.adultosMayores) }} adultos mayores
           y {{ f(r.vulnerablesCritico.discapacidad) }} personas con discapacidad. Las categorías pueden coincidir.</p>
@@ -99,11 +116,20 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
     }`,
   styles: `
     .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 0 }
-    .indicadores div { padding: 10px 14px; border: 1px solid var(--linea); border-radius: 8px; background: var(--fondo) }
-    .indicadores dd { font-size: 1.4rem; font-weight: 750; margin: 0 }
-    .distribucion { display: grid; grid-template-columns: 70px minmax(0, 360px) 48px; gap: 8px; align-items: center }
-    meter { width: 100% }
-    :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 12px; overflow-y: auto; padding: 18px 20px; background: var(--papel); border-top: 1px solid var(--linea) }
+    .indicadores div { padding: 18px; border: 1px solid var(--linea); border-radius: 14px; background: var(--papel) }
+    .indicadores dt { color: var(--tenue); font-weight: 700 }
+    .indicadores dd { font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 750; margin: 0 }
+    .paneles-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px }
+    .panel-resumen { display: grid; gap: 12px; align-content: start; background: var(--papel); padding: 18px; border-radius: 14px; border: 1px solid var(--linea) }
+    .panel-resumen h3 { font-size: 18px; margin: 0 }
+    .distribucion { display: grid; grid-template-columns: 55px minmax(0, 1fr) 42px; gap: 8px; align-items: center }
+    .distribucion b { text-align: right; font-variant-numeric: tabular-nums }
+    .pista-riesgo { height: 10px; background: #edf3ef; border-radius: 999px; overflow: hidden }
+    .pista-riesgo span { display: block; height: 100%; border-radius: inherit }
+    .ranking { display: grid; gap: 8px; padding-left: 20px; margin: 0 }
+    .ranking li { border-bottom: 1px solid var(--linea); padding-bottom: 6px }
+    .ranking li span { display: block; color: var(--tenue); font-size: 13px }
+    :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 16px; overflow-y: auto; padding: clamp(18px, 3vw, 42px); background: var(--fondo) }
     .cerrar { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-color: transparent }
     h2 { padding-right: 48px }
     h3 { margin-top: 10px }

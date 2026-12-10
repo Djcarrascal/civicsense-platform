@@ -50,17 +50,17 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
     @if (modo3d() ? sinBase3d() : sinMapaBase()) { <p class="sin-base" role="status">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
   styles: `
     :host { position: relative; display: block; min-height: 0 }
-    .lienzo { position: absolute; inset: 0; background: #e9ecef; z-index: 0 }
+    .lienzo { position: absolute; inset: 0; background: #e1ebe5; z-index: 0 }
     .oculto { visibility: hidden }
-    .controles { position: absolute; top: 12px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; pointer-events: none }
-    .controles button { pointer-events: auto }
+    .controles { position: absolute; top: 15px; left: 15px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; pointer-events: none }
+    .controles button { pointer-events: auto; box-shadow: 0 2px 8px #132e321a }
     .controles button[aria-pressed='true'] { background: var(--accion); color: var(--papel) }
     .estado-3d, .nota-3d { position: absolute; left: 12px; z-index: 1; max-width: calc(100% - 68px); padding: 6px 9px; background: var(--papel); border-radius: 6px; font-size: 13px }
     .estado-3d { top: 100px }
     .nota-3d { bottom: 24px }
     :host:fullscreen { background: var(--papel) }
     .nota-3d ~ .leyenda { bottom: 66px }
-    .leyenda { position: absolute; left: 12px; bottom: 12px; z-index: 1; background: var(--papel); border: 1px solid var(--linea); border-radius: 6px; padding: 10px 12px; font-size: 13px }
+    .leyenda { position: absolute; left: 15px; bottom: 18px; z-index: 1; background: var(--papel); border: 1px solid var(--linea); border-radius: 11px; box-shadow: var(--sombra); padding: 10px 13px; font-size: 13px }
     ul { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 3px }
     ul:last-child { margin-bottom: 0 }
     li { display: flex; align-items: center; gap: 7px }
