@@ -40,7 +40,7 @@ class ConfiguracionSeguridad {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/publico/barrios", "/api/publico/zonas", "/api/amenazas").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/qvac/estado").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/qvac/ciudadano/consulta").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/qvac/ciudadano/consulta", "/api/qvac/ciudadano/zona/consulta").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/qvac/inspector/consulta").hasAuthority("SCOPE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/estado").hasAuthority("SCOPE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/inspecciones").hasAnyAuthority("SCOPE_ADMIN", "SCOPE_INSPECTOR")

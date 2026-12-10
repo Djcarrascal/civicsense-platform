@@ -38,6 +38,9 @@ class QvacController {
                           @Size(max = 400) String pregunta, HechosPorRol.TemaVisita temaAnterior) {}
     record ConsultaBarrio(@NotBlank @Size(max = 180) String barrio, @NotBlank @Size(max = 180) String localidad,
                            HechosPorRol.TemaBarrio tema, @Size(max = 400) String pregunta, HechosPorRol.TemaBarrio temaAnterior) {}
+    record ConsultaZonaPublica(@NotBlank @Size(max = 180) String idZona,
+                               HechosPorRol.TemaBarrio tema, @Size(max = 400) String pregunta, HechosPorRol.TemaBarrio temaAnterior) {}
+    record ConsultaInmueble(@NotBlank @Size(max = 180) String idInmueble, @NotBlank @Size(max = 400) String pregunta) {}
     /** modelo solo viene cuando la respuesta la generó QVAC; motivo solo cuando se usó el respaldo. */
     record Respuesta(Origen origen, String texto, String modelo, String motivo, List<String> hechos, String tema) {
         Respuesta(Origen origen, String texto, String modelo, String motivo, List<String> hechos) {
@@ -116,7 +119,21 @@ class QvacController {
     @PostMapping("/ciudadano/consulta")
     Respuesta consultarBarrio(@Valid @RequestBody ConsultaBarrio c) {
         validarPregunta(c.tema(), c.pregunta());
-        var contexto = hechosPorRol.barrio(c.barrio(), c.localidad(), c.tema(), c.pregunta(), c.temaAnterior());
+        return consultarPublico(hechosPorRol.barrio(c.barrio(), c.localidad(), c.tema(), c.pregunta(), c.temaAnterior()));
+    }
+
+    @PostMapping("/ciudadano/zona/consulta")
+    Respuesta consultarZonaPublica(@Valid @RequestBody ConsultaZonaPublica c) {
+        validarPregunta(c.tema(), c.pregunta());
+        return consultarPublico(hechosPorRol.zonaPublica(c.idZona(), c.tema(), c.pregunta(), c.temaAnterior()));
+    }
+
+    @PostMapping("/inmueble/consulta")
+    Respuesta consultarInmueble(@Valid @RequestBody ConsultaInmueble c) {
+        return consultarHechos(hechosPorRol.inmueble(c.idInmueble(), c.pregunta()), true);
+    }
+
+    private Respuesta consultarPublico(HechosPorRol.ConsultaHechos contexto) {
         boolean turno = consultaPublica.tryAcquire();
         try {
             return consultarHechos(contexto, turno);

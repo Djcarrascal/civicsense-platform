@@ -61,7 +61,7 @@ class PlanController {
         return plan.plan().zonas().stream().map(p -> {
             var z = p.zona().zona();
             var r = p.zona().resumen();
-            var nivel = r.inmuebles() >= 5 ? NivelRiesgo.de((int) Math.round(r.riesgoPromedio())) : null;
+            var nivel = ServicioPlan.nivelPublico(r);
             return new ZonaPublica(z.id(), z.nombre(), z.tipoAmenaza(), z.localidad(), p.orden(), r.medidaPrincipal(), nivel);
         }).toList();
     }

@@ -5,10 +5,10 @@ import { firstValueFrom } from 'rxjs';
 import { Estado, mensajeError } from './estado';
 import { BarrioPublico, EstadoIa, RespuestaIa } from './modelos';
 
-interface Contexto {
+export interface Contexto {
   clave: string;
   nombre: string;
-  referencia: { zonaId: number } | { idZonaAmenaza: string } | { visitaId: number } | { barrio: string; localidad: string };
+  referencia: { idInmueble: string } | { idZona: string } | { zonaId: number } | { idZonaAmenaza: string } | { visitaId: number } | { barrio: string; localidad: string };
 }
 
 type Modo = 'admin' | 'inspector' | 'ciudadano';
@@ -22,7 +22,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
     <section class="asistente" aria-label="Asistente territorial">
       <header class="cabecera-chat">
         <div class="marca-chat">
-          <div><h2>{{ titulo() }}</h2><p>{{ introduccion() }}</p></div>
+          <div><h2>{{ titulo() }}</h2>@if (!contexto()) { <p>{{ introduccion() }}</p> }</div>
         </div>
         <div class="conexion">
           <span role="status" [class.conectado]="estado()?.disponible">{{ etiquetaModelo() }}</span>
@@ -31,7 +31,9 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
       </header>
 
       <div class="panel-chat">
-        @if (modo() !== 'ciudadano') {
+        @if (contexto(); as fijo) {
+          <p class="contexto"><b>{{ fijo.nombre }}</b><span>{{ modo() === 'ciudadano' ? 'Datos públicos de la zona' : 'Elemento seleccionado en el mapa' }}</span></p>
+        } @else if (modo() !== 'ciudadano') {
           <label class="zona">{{ modo() === 'admin' ? 'Zona de consulta' : 'Visita asignada' }}
             <select [value]="seleccion()?.clave ?? ''" [disabled]="ocupado()" (change)="elegir($any($event.target).value)">
               <option value="">{{ modo() === 'admin' ? 'Elige una zona' : 'Elige una de tus visitas' }}</option>
@@ -79,7 +81,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
 
       <form (submit)="$event.preventDefault(); preguntar(campo.value, campo)">
         <label>Tu pregunta
-          <textarea #campo required maxlength="400" rows="3" [placeholder]="ejemplo()"
+          <textarea #campo required maxlength="400" rows="3" [placeholder]="contexto() ? '¿Qué puedo hacer aquí?' : ejemplo()"
             [disabled]="ocupado() || !seleccion() || deshabilitado()"></textarea>
         </label>
         @if (modo() !== 'admin') { <p class="tenue chico">{{ alcance() }}</p> }
@@ -95,24 +97,24 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
   styles: `
     :host { display: block }
     .asistente { max-width: 900px; border: 1px solid var(--linea); border-radius: 19px; overflow: hidden; background: var(--papel); box-shadow: var(--sombra) }
-    .cabecera-chat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 18px; padding: clamp(18px, 4vw, 28px); background: #694032; color: #fff8ea }
+    .cabecera-chat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 18px; padding: clamp(18px, 4vw, 28px); background: #172635; color: #fff }
     .marca-chat { display: flex; gap: 13px; align-items: flex-start }
     .cabecera-chat h2 { font-size: clamp(24px, 3vw, 34px) }
-    .cabecera-chat h2 + p { margin-top: 6px; color: #f8dfc5; font-size: 14px }
+    .cabecera-chat h2 + p { margin-top: 6px; color: #d9e4f5; font-size: 14px }
     .conexion, .sugerencias { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
-    .conexion span { border-radius: 999px; background: #f9ead7; color: #65421b; padding: 6px 11px; font-size: 13px; font-weight: 750 }
-    .conexion span.conectado { background: #f5dfbd; color: #205747 }
-    .conexion button { background: #774736; color: #fff; border-color: #c48865; font-size: 13px; min-height: 40px }
-    .panel-chat { display: grid; gap: 16px; padding: clamp(16px, 3vw, 26px); background: #fff8ee }
+    .conexion span { border-radius: 999px; background: #eef3fd; color: #203f72; padding: 6px 11px; font-size: 13px; font-weight: 750 }
+    .conexion span.conectado { background: #e5f5ed; color: #205747 }
+    .conexion button { background: var(--accion); color: #fff; border-color: #6490e0; font-size: 13px; min-height: 40px }
+    .panel-chat { display: grid; gap: 16px; padding: clamp(16px, 3vw, 26px); background: #f6f8fc }
     .zona { width: min(100%, 520px) }
-    .contexto { display: grid; border-left: 3px solid #b96945; padding: 6px 10px; background: #f7e5d4; border-radius: 0 8px 8px 0 }
+    .contexto { display: grid; border-left: 3px solid var(--accion); padding: 6px 10px; background: var(--acento); border-radius: 0 8px 8px 0 }
     .contexto span { color: var(--tenue); font-size: 13px }
-    .sugerencias button { display: inline-flex; align-items: center; gap: 7px; text-align: left; min-height: 42px; color: #783825; border-color: #e2bc9f; font-size: 14px }
-    .sugerencias button span { font-weight: 800; color: #925537 }
+    .sugerencias button { display: inline-flex; align-items: center; gap: 7px; text-align: left; min-height: 42px; color: var(--accion); border-color: #c4d3ed; font-size: 14px }
+    .sugerencias button span { font-weight: 800; color: var(--accion) }
     .conversacion { display: grid; gap: 9px }
     article { padding: 13px 16px; border-radius: 13px; border: 1px solid var(--linea); display: grid; gap: 5px; overflow-wrap: anywhere }
     article .subtitulo { margin: 0 }
-    .pregunta { justify-self: end; max-width: 90%; background: #f5e3d1 }
+    .pregunta { justify-self: end; max-width: 90%; background: var(--acento) }
     .respuesta { background: var(--papel) }
     .texto { white-space: pre-wrap }
     summary { cursor: pointer; color: var(--accion); font-weight: 750; padding-block: 4px }
@@ -122,6 +124,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
 })
 export class Asistente {
   readonly modo = input<Modo>('admin');
+  readonly contexto = input<Contexto | null>(null);
   readonly visitas = input<readonly VisitaAsistente[]>([]);
   readonly barrio = input<BarrioPublico | null>(null);
   private readonly http = inject(HttpClient);
@@ -133,6 +136,11 @@ export class Asistente {
   readonly ocupado = signal(false);
   readonly turnos = signal<Turno[]>([]);
   readonly sugerencias = computed<{ pregunta: string; tema?: string }[]>(() => {
+    if ('idInmueble' in (this.contexto()?.referencia ?? {})) return [
+      { pregunta: '¿Qué explica su nivel de riesgo?' },
+      { pregunta: '¿Cuál es la amenaza principal?' },
+      { pregunta: '¿Qué medida se recomienda para este inmueble?' },
+    ];
     switch (this.modo()) {
       case 'inspector': return [
         { pregunta: '¿En qué estado está la visita?', tema: 'ESTADO' },
@@ -167,11 +175,13 @@ export class Asistente {
     ];
   });
   readonly seleccion = computed<Contexto | null>(() => {
+    const fijo = this.contexto();
+    if (fijo) return fijo;
     if (this.modo() !== 'ciudadano') return this.contextos().find(z => z.clave === this.zona()) ?? null;
     const b = this.barrio();
     return b ? { clave: b.localidad + '/' + b.barrio, nombre: b.barrio, referencia: { barrio: b.barrio, localidad: b.localidad } } : null;
   });
-  readonly titulo = computed(() => ({ admin: 'Asistente territorial', inspector: 'Asistente de visitas', ciudadano: 'Asistente de tu barrio' })[this.modo()]);
+  readonly titulo = computed(() => this.contexto() ? 'Consulta del mapa' : ({ admin: 'Asistente territorial', inspector: 'Asistente de visitas', ciudadano: 'Asistente de tu barrio' })[this.modo()]);
   readonly ejemplo = computed(() => ({
     admin: '¿Qué explica el riesgo de esta zona?',
     inspector: '¿Cómo va esta visita? ¿Qué hago después?',
@@ -179,7 +189,7 @@ export class Asistente {
   })[this.modo()]);
   readonly alcance = computed(() => this.modo() === 'inspector'
     ? 'Puedes preguntar por la visita que elegiste.'
-    : 'Puedes preguntar por las amenazas, la prevención y los datos públicos de este barrio.');
+    : 'Puedes preguntar por las amenazas, la prevención y los datos públicos de ' + (this.contexto() ? 'esta zona.' : 'este barrio.'));
   readonly introduccion = computed(() => ({
     admin: 'Explora prioridades, factores de riesgo y medidas del plan por zona.',
     inspector: 'Consulta el estado y el siguiente paso de tus asignaciones.',
@@ -243,7 +253,9 @@ export class Asistente {
     this.turnos.update(t => [...t.slice(-19), { id, pregunta }]);
     try {
       const modo = this.modo();
-      const ruta = modo === 'admin' ? '/api/qvac/consulta' : '/api/qvac/' + modo + '/consulta';
+      const ruta = 'idInmueble' in zona.referencia ? '/api/qvac/inmueble/consulta'
+        : 'idZona' in zona.referencia ? '/api/qvac/ciudadano/zona/consulta'
+        : modo === 'admin' ? '/api/qvac/consulta' : '/api/qvac/' + modo + '/consulta';
       const entrada = tema ? { tema } : { pregunta, temaAnterior };
       const respuesta = await firstValueFrom(this.http.post<RespuestaIa>(ruta, {
         ...zona.referencia, ...(modo === 'admin' ? { pregunta } : entrada),

@@ -34,6 +34,8 @@ Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre 
 - **INSPECTOR:** en **Trabajo de campo → Consultar mis visitas con QVAC**, elige una asignación propia y consulta su estado o el siguiente paso.
 - **CIUDADANO:** busca tu barrio y abre **Preguntar a QVAC por mi barrio**. Puedes consultar amenazas, prevención y resultados públicos sin iniciar sesión.
 
+Desde el mapa, toca un polígono para ver su riesgo promedio, su amenaza y un consejo de prevención. **Preguntar al modelo local** abre una consulta sobre la zona, el inmueble o la visita seleccionada, según tu acceso. En administración, **Mostrar en mapa** te lleva al elemento elegido en **Plan de prevención** e **Inmuebles prioritarios**.
+
 Los tres portales admiten preguntas escritas y ofrecen sugerencias para empezar. Inspector y Ciudadanía pueden pedir una aclaración sobre el último tema de la visita o del barrio seleccionado. Cada respuesta identifica su origen y permite ver los datos utilizados. En esos dos portales, CivicSense interpreta la pregunta y QVAC selecciona frases verificadas del contexto autorizado.
 
 ```bash

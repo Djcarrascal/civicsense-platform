@@ -1,3 +1,5 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Asistente, Contexto } from './asistente';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Estado, mensajeError } from './estado';
 import { Analisis, FACTORES, Ficha, num, Poligono, Prioridad, texto, TipoAmenaza, TipoZona } from './modelos';
@@ -5,9 +7,16 @@ import { ResumenZona } from './resumen-zona';
 
 @Component({
   selector: 'app-panel-detalle',
-  imports: [ResumenZona],
+  imports: [ResumenZona, Asistente, NgTemplateOutlet],
   template: `
     @let s = e.seleccion();
+    <ng-template #consulta>
+      @if (contexto(); as c) {
+        <button class="principal consultar" type="button" [attr.aria-expanded]="chat() === c.clave"
+          (click)="chat.set(chat() === c.clave ? null : c.clave)">Preguntar al modelo local</button>
+        @if (chat() === c.clave) { <app-asistente [contexto]="c" /> }
+      }
+    </ng-template>
     @if (s?.tipo !== 'borrador') { <button class="cerrar" aria-label="Cerrar panel" (click)="e.seleccion.set(null)">×</button> }
     @if (error()) { <p class="error">{{ error() }}</p> }
 
@@ -15,6 +24,7 @@ import { ResumenZona } from './resumen-zona';
       <h2>{{ z.properties.nombre }}</h2>
       <p class="chico tenue">Zona de {{ t(z.properties.tipo).toLowerCase() }}. {{ z.properties.fuente }}.</p>
       @if (z.properties.descripcion) { <p>{{ z.properties.descripcion }}</p> }
+      <ng-container [ngTemplateOutlet]="consulta" />
       <div class="fila">
         @if (confirmando()) { <button class="peligro" (click)="archivar(z.id)">Sí, archivar</button><button (click)="confirmando.set(false)">No</button> }
         @else { <button (click)="confirmando.set(true)">Archivar</button> }
@@ -32,6 +42,11 @@ import { ResumenZona } from './resumen-zona';
       @if (puesto(); as p) {
         <h2>{{ p.zona.zona.nombre }}</h2>
         <p class="chico tenue">{{ t(p.zona.zona.tipoAmenaza) }}, {{ p.zona.zona.localidad }}. Puesto {{ p.orden }} de {{ e.plan()!.zonas.length }} en el plan, índice {{ f(p.indice) }}.</p>
+        @if (riesgoZona(); as riesgo) {
+          <p><span class="etiqueta" [class]="riesgo">Riesgo promedio {{ t(riesgo).toLowerCase() }}</span></p>
+        } @else { <p class="chico tenue">Riesgo promedio sin clasificación</p> }
+        @if (p.zona.resumen.queHacer; as accion) { <div><h3>Qué hacer</h3><p>{{ accion }}</p></div> }
+        <ng-container [ngTemplateOutlet]="consulta" />
         <app-resumen-zona [resumen]="p.zona.resumen" [areaHa]="p.zona.zona.areaHa" [ref]="refAmenaza()" />
       }
     }
@@ -40,6 +55,7 @@ import { ResumenZona } from './resumen-zona';
       <h2>{{ x.inmueble.id }}</h2>
       <p class="chico tenue">{{ x.inmueble.barrio }}, {{ x.inmueble.localidad }}</p>
       <div class="puntaje"><strong>{{ x.principal.puntaje }}</strong><div><span class="etiqueta" [class]="x.principal.nivel">{{ t(x.principal.nivel) }}</span><p class="chico">{{ t(x.principal.tipoAmenaza) }}, {{ x.principal.zona }}</p></div></div>
+      <ng-container [ngTemplateOutlet]="consulta" />
       @for (a of x.advertencias; track a) { <p class="nota">{{ a }}.</p> }
       <section>
         <h3>Qué subió el puntaje</h3>
@@ -76,6 +92,7 @@ import { ResumenZona } from './resumen-zona';
     @if (cargando()) { <p class="tenue" aria-live="polite">Calculando…</p> }`,
   styles: `
     :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 14px; overflow-y: auto; padding: 18px; background: var(--papel); border-left: 1px solid var(--linea) }
+    .consultar { justify-self: start }
     .cerrar { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-color: transparent }
     h2 { padding-right: 40px; overflow-wrap: anywhere }
     form, section { display: grid; gap: 10px }
@@ -116,6 +133,20 @@ export class PanelDetalle {
   private idSel = computed(() => { const s = this.e.seleccion(); return s && 'id' in s ? s.id : null; });
   readonly zona = computed(() => this.e.zonas().find((z) => z.id === this.idSel()) ?? null);
   readonly puesto = computed(() => this.e.plan()?.zonas.find((z) => z.zona.zona.id === this.idSel()) ?? null);
+  readonly chat = signal<string | null>(null);
+  readonly contexto = computed<Contexto | null>(() => {
+    const s = this.e.seleccion();
+    if (s?.tipo === 'zona') return { clave: 'zona:' + s.id, nombre: this.zona()?.properties.nombre ?? 'Zona registrada', referencia: { zonaId: s.id } };
+    if (s?.tipo === 'amenaza' && this.puesto()) return { clave: 'amenaza:' + s.id, nombre: this.puesto()!.zona.zona.nombre, referencia: { idZonaAmenaza: s.id } };
+    if (s?.tipo === 'inmueble') return { clave: 'inmueble:' + s.id, nombre: s.id, referencia: { idInmueble: s.id } };
+    return null;
+  });
+  readonly riesgoZona = computed(() => {
+    const resumen = this.puesto()?.zona.resumen;
+    if (!resumen || !resumen.inmuebles) return null;
+    const p = Math.round(resumen.riesgoPromedio);
+    return p >= 75 ? 'CRITICO' : p >= 50 ? 'ALTO' : p >= 25 ? 'MEDIO' : 'BAJO';
+  });
   readonly refZona = computed(() => (this.e.seleccion()?.tipo === 'zona' ? { zonaId: Number(this.idSel()) } : null));
   readonly refAmenaza = computed(() => ({ idZonaAmenaza: String(this.idSel()) }));
   readonly cruces = computed(() => {
@@ -145,6 +176,7 @@ export class PanelDetalle {
     const turno = ++this.turno;
     this.error.set('');
     this.confirmando.set(false);
+    this.chat.set(null);
     if (s?.tipo !== 'borrador') { this.errorForm.set(''); this.analisis.set(null); }
     this.ficha.set(null);
     if (!s || s.tipo === 'amenaza') { this.cargando.set(false); return; }

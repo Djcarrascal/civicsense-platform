@@ -43,6 +43,7 @@ export class Estado {
   readonly filtros = signal<Filtros>(SIN_FILTROS);
   readonly visibles = computed(() => filtrar(this.inmuebles(), this.filtros()));
   readonly capas = signal<Record<Capa, boolean>>({ inmuebles: true, amenazas: true, zonas: true, eventos: false });
+  readonly saltoMapa = signal(0);
   readonly vista = signal<Vista | null>(null);
   readonly seleccion = signal<Seleccion | null>(null);
   readonly borrador = signal<Borrador | null>(null);
@@ -147,6 +148,15 @@ export class Estado {
   elegir(s: Seleccion | null) {
     if (this.dibujando() || this.borrador()) return; // no perder un dibujo por un clic en el mapa
     this.seleccion.set(s);
+  }
+
+  mostrarEnMapa(s: Exclude<Seleccion, { tipo: 'borrador' }>) {
+    if (this.dibujando() || this.borrador()) return;
+    const capa = s.tipo === 'inmueble' ? 'inmuebles' : s.tipo === 'zona' ? 'zonas' : 'amenazas';
+    this.capas.update(capas => ({ ...capas, [capa]: true }));
+    this.vista.set(null);
+    this.elegir(s);
+    this.saltoMapa.update(n => n + 1);
   }
 
   async guardarZona(d: DatosZona) {

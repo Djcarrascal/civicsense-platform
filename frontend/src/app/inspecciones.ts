@@ -101,6 +101,13 @@ interface Visita {
             <a [href]="'https://www.openstreetmap.org/?mlat=' + v.latitud + '&mlon=' + v.longitud + '#map=16/' + v.latitud + '/' + v.longitud"
                target="_blank" rel="noopener noreferrer">Ver ubicación aproximada</a>
           }
+          @if (!admin() && seleccionada() === v.id) {
+            <button type="button" [attr.aria-expanded]="consultaVisita() === v.id"
+              (click)="consultaVisita.set(consultaVisita() === v.id ? null : v.id)">Preguntar al modelo local</button>
+            @if (consultaVisita() === v.id) {
+              <app-asistente modo="inspector" [contexto]="{ clave: '' + v.id, nombre: v.inmueble, referencia: { visitaId: v.id } }" />
+            }
+          }
           @if (v.hallazgos) { <p class="hallazgos">{{ v.hallazgos }}</p><p>Estado estructural {{ v.estructura?.toLowerCase()?.replace('_', ' ') }}</p> }
           @if (admin() && (v.estado === 'ASIGNADA' || v.estado === 'EN_PROGRESO')) {
             <form class="reasignar" (submit)="$event.preventDefault(); reasignar(v.id, destino.value)">
@@ -149,11 +156,11 @@ interface Visita {
     [data-estado="VALIDADA"] .estado-visita { background: #d9efe0; color: #1c5c3f }
     .estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(99px, 100%), 1fr)); gap: 8px }
     .estados button { display: grid; gap: 2px; justify-self: stretch; text-align: left; padding: 10px 12px; border-color: var(--linea); border-radius: 11px }
-    .estados button[aria-pressed="true"] { background: #f8e3c7; border-color: #c28862 }
+    .estados button[aria-pressed="true"] { background: var(--acento); border-color: #9cb6e5 }
     .estados strong { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums }
     .estados span { font-size: 13px }
-    .vacio { padding: 26px; text-align: center; border: 1px dashed #c9a98d; border-radius: 14px; color: var(--tenue); background: #fffbf3 }
-    .asistente-visitas { min-height: 44px; color: var(--accion); background: #f8e5d0; border-color: #d9b291 }
+    .vacio { padding: 26px; text-align: center; border: 1px dashed #a9b7c8; border-radius: 14px; color: var(--tenue); background: var(--papel) }
+    .asistente-visitas { min-height: 44px; color: var(--accion); background: var(--acento); border-color: #c2d3f2 }
     .panel-mapa { width: 100%; gap: 0; margin: 0; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; background: var(--papel) }
     .cab-mapa { padding: 13px 16px; justify-content: space-between }
     .cab-mapa h3 { font-size: 18px }
@@ -169,6 +176,7 @@ interface Visita {
   `,
 })
 export class Inspecciones implements OnInit {
+  readonly consultaVisita = signal<number | null>(null);
   readonly admin = input(false);
   private readonly http = inject(HttpClient);
   private readonly territorio = inject(Estado);

@@ -236,6 +236,31 @@ class ApiIntegracionTest {
     }
 
     @Test
+    void asistenteDelMapaDistingueZonaPublicaEInmueblePrivado() throws Exception {
+        var zona = leer(mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk())).get(0);
+        var consultaZona = json.writeValueAsString(java.util.Map.of(
+                "idZona", zona.path("id").asString(), "pregunta", "¿Qué puedo hacer aquí?"));
+        estadoQvac = 200;
+        textoQvac = "1";
+        var respuesta = leer(mvc.perform(post("/api/qvac/ciudadano/zona/consulta")
+                .contentType(MediaType.APPLICATION_JSON).content(consultaZona))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tema").value("PREVENCION"))
+                .andExpect(jsonPath("$.origen").value("QVAC")));
+        assertTrue(respuesta.path("hechos").toString().contains(zona.path("nombre").asString()));
+        assertFalse(recibidoQvac.contains("hogares") || recibidoQvac.contains("coordenadas") || recibidoQvac.contains("CS-"));
+
+        var consultaInmueble = json.writeValueAsString(java.util.Map.of(
+                "idInmueble", "CS-00001", "pregunta", "¿Qué medida se recomienda?"));
+        var ruta = "/api/qvac/inmueble/consulta";
+        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(consultaInmueble))
+                .andExpect(status().isUnauthorized());
+        pedir(post(ruta).contentType(MediaType.APPLICATION_JSON).content(consultaInmueble))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tema").value("INMUEBLE"))
+                .andExpect(jsonPath("$.origen").value("QVAC"));
+        assertFalse(recibidoQvac.contains("hogares") || recibidoQvac.contains("coordenadas") || recibidoQvac.contains("CS-00001"));
+    }
+
+    @Test
     void asistenteCiudadanoUsaTemasYAgregadosPublicos() throws Exception {
         var barrio = leer(mvc.perform(get("/api/publico/barrios")).andExpect(status().isOk())).get(0);
         var consulta = java.util.Map.of("barrio", barrio.path("barrio").asString(),

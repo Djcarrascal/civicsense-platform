@@ -79,19 +79,19 @@ import { PanelDetalle } from './panel-detalle';
     </dialog>`,
   styles: `
     .trabajo { display: grid; grid-template-columns: 226px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh }
-    .lateral { grid-row: 1 / -1; display: flex; flex-direction: column; background: #432820; color: #fff9ec; overflow: auto; padding: 22px 14px 14px }
+    .lateral { grid-row: 1 / -1; display: flex; flex-direction: column; background: #172635; color: #fff; overflow: auto; padding: 22px 14px 14px }
     .marca, .cuenta { display: flex; gap: 10px; align-items: center; line-height: 1.2 }
     .marca { padding: 0 6px; margin-bottom: 24px }
     .marca strong { font-size: 21px; letter-spacing: -.04em }
-    .marca small, .cuenta small { display: block; color: #ead2b8; padding-top: 4px }
-    .cuenta { margin-top: auto; padding: 16px 6px 0; border-top: 1px solid #785345; overflow-wrap: anywhere }
-    .avatar { display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; flex: none; background: #f3ddba; color: #4b2c21; font-weight: 800 }
+    .marca small, .cuenta small { display: block; color: #c8d7ea; padding-top: 4px }
+    .cuenta { margin-top: auto; padding: 16px 6px 0; border-top: 1px solid #40556b; overflow-wrap: anywhere }
+    .avatar { display: grid; place-items: center; border-radius: 50%; width: 34px; height: 34px; flex: none; background: #e8effd; color: #172635; font-weight: 800 }
     nav { display: grid; gap: 3px; margin-bottom: 20px }
-    nav p { padding: 11px 10px 2px; color: #eac6a2; font-size: 12px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase }
-    nav button { background: transparent; border: 1px solid transparent; color: #fff5e8; text-align: left; min-height: 39px; padding: 7px 11px; font-size: 14px; font-weight: 650 }
-    nav button:hover { background: #603b31; border-color: #8b5f4f }
-    nav button[aria-pressed='true'] { color: #4d2c21; background: #f3d8ae; border-color: #f3d8ae }
-    .lateral :focus-visible { outline-color: #f5d5a3 }
+    nav p { padding: 11px 10px 2px; color: #c0d2eb; font-size: 12px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase }
+    nav button { background: transparent; border: 1px solid transparent; color: #fff; text-align: left; min-height: 39px; padding: 7px 11px; font-size: 14px; font-weight: 650 }
+    nav button:hover { background: #263b53; border-color: #536a87 }
+    nav button[aria-pressed='true'] { color: #fff; background: #174bb6; border-color: #174bb6 }
+    .lateral :focus-visible { outline-color: #afceff }
     .cabecera { grid-column: 2; display: flex; align-items: center; gap: 12px; padding: 14px clamp(12px, 2.2vw, 32px); background: var(--papel); border-bottom: 1px solid var(--linea) }
     .titulo-vista { flex: 1 }
     .titulo-vista small { display: block; color: var(--tenue); font-weight: 680 }
@@ -115,10 +115,10 @@ import { PanelDetalle } from './panel-detalle';
     .campo .cabecera .marca { margin: 0 }
     .campo .cabecera small { color: var(--tenue) }
     .portal-campo { overflow: auto; padding: clamp(16px, 3vw, 44px); background: var(--fondo) }
-    .encabezado-campo { max-width: 1050px; margin: 0 auto 24px; padding: clamp(20px, 4vw, 42px); border-radius: 18px; background: #7d3f2e; color: #fff7e9; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+    .encabezado-campo { max-width: 1050px; margin: 0 auto 24px; padding: clamp(20px, 4vw, 42px); border-radius: 18px; background: #172635; color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
     .encabezado-campo h1 { font-size: clamp(29px, 5vw, 48px); letter-spacing: -.045em; line-height: 1.08 }
-    .encabezado-campo .subtitulo { color: #ffe1ad }
-    .identidad { border: 1px solid #d9ac86; padding: 6px 12px; border-radius: 999px; overflow-wrap: anywhere }
+    .encabezado-campo .subtitulo { color: #c5d9ff }
+    .identidad { border: 1px solid #7590ae; padding: 6px 12px; border-radius: 999px; overflow-wrap: anywhere }
     .cargando { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; padding: 8px 14px; background: var(--papel); border: 1px solid var(--linea); border-radius: 9px }
     .aviso { position: fixed; z-index: 10; bottom: 24px; left: 50%; transform: translateX(-50%); max-width: min(560px, 92vw); padding: 11px 18px; background: var(--tinta); color: #fff; border-radius: 9px }
     .aviso.mal { background: #a50d26 }
@@ -137,7 +137,7 @@ import { PanelDetalle } from './panel-detalle';
       .menu { display: inline-block }
       .lateral { display: none; position: fixed; inset: 0 auto 0 0; width: min(272px, 85vw); z-index: 20 }
       .lateral.abierto { display: flex }
-      .velo { display: block; position: fixed; inset: 0; z-index: 19; border: 0; background: #38231da0; border-radius: 0 }
+      .velo { display: block; position: fixed; inset: 0; z-index: 19; border: 0; background: #172635a0; border-radius: 0 }
     }
     @media (max-width: 600px) {
       .cabecera { flex-wrap: wrap; gap: 8px }

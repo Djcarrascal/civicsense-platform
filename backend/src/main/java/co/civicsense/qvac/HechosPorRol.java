@@ -1,6 +1,8 @@
 package co.civicsense.qvac;
 
 import co.civicsense.comun.ErrorNegocio;
+import co.civicsense.plan.Caso;
+import co.civicsense.plan.ReglasMedida;
 import co.civicsense.plan.ServicioPlan;
 import co.civicsense.territorio.RepositorioTerritorio;
 import java.util.ArrayList;
@@ -117,6 +119,45 @@ class HechosPorRol {
         }
         hechos.add("Barrio " + limpiar(barrio.barrio()) + ", localidad " + limpiar(barrio.localidad()) + ".");
         return new ConsultaHechos(pregunta, hechos, tema.name());
+    }
+
+    ConsultaHechos zonaPublica(String id, TemaBarrio sugerido, String pregunta, TemaBarrio anterior) {
+        var z = plan.zona(id).zona();
+        TemaBarrio tema = sugerido == null ? TemasConversacion.barrio(pregunta, anterior) : sugerido;
+        if (tema == null) return ConsultaHechos.aclarar("Puedo explicar la amenaza, la prevención y el riesgo público de la zona seleccionada.");
+        var hechos = new ArrayList<String>();
+        var amenaza = z.zona().tipoAmenaza();
+        switch (tema) {
+            case AMENAZAS -> hechos.add("La amenaza identificada en esta zona es " + nombreAmenaza(amenaza) + ".");
+            case PREVENCION -> hechos.add(prevencion(amenaza));
+            case EVALUACION -> {
+                var nivel = ServicioPlan.nivelPublico(z.resumen());
+                hechos.add(nivel == null ? "Esta zona no tiene una clasificación pública de riesgo promedio."
+                        : "El riesgo promedio publicado para esta zona es " + nivel.name().toLowerCase(java.util.Locale.ROOT) + ".");
+            }
+        }
+        if (sugerido == null && TemasConversacion.seguimiento(pregunta)) {
+            hechos.add("La clasificación corresponde a los inmuebles evaluados dentro de este polígono.");
+        }
+        hechos.add("Zona " + limpiar(z.zona().nombre()) + ".");
+        String consulta = switch (tema) {
+            case AMENAZAS -> "¿Qué amenaza hay en la zona?";
+            case PREVENCION -> "¿Qué puedo hacer para prevenir riesgos en esta zona?";
+            case EVALUACION -> "¿Cuál es la clasificación pública de la zona?";
+        };
+        return new ConsultaHechos(consulta, hechos, tema.name());
+    }
+
+    ConsultaHechos inmueble(String id, String pregunta) {
+        var i = territorio.porId(id).stream().findFirst()
+                .orElseThrow(() -> ErrorNegocio.noEncontrado("El inmueble"));
+        var e = i.principal();
+        var medida = ReglasMedida.paraInmueble(Caso.consolidado(i));
+        return new ConsultaHechos(pregunta, List.of(
+                "Riesgo " + e.nivel().name().toLowerCase(java.util.Locale.ROOT) + " con " + e.puntaje() + " puntos sobre 100.",
+                "La amenaza principal es " + nombreAmenaza(e.tipoAmenaza()) + ".",
+                "La medida propuesta es " + medida.medida().name().toLowerCase(java.util.Locale.ROOT) + ". " + medida.regla() + ".",
+                "El factor dominante es " + HechosZona.FACTOR.get(e.detalle().dominante()) + "."), "INMUEBLE");
     }
 
     private static String limpiar(String s) {

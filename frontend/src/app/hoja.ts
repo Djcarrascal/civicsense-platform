@@ -63,7 +63,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
             <thead><tr><th class="n">Orden</th><th>Zona</th><th>Amenaza</th><th>Medida principal</th><th>Qué hacer y por qué</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Riesgo prom.</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
             <tbody>@for (z of p.zonas; track z.zona.zona.id) {
               @let r = z.zona.resumen;
-              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button></td><td>{{ t(z.zona.zona.tipoAmenaza) }}</td><td><b>{{ t(r.medidaPrincipal) }}</b></td><td class="regla plan">{{ r.queHacer }}.<br><span class="chico tenue">{{ r.reglaPrincipal }}.</span></td>
+              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button><button class="en-mapa" type="button" (click)="e.mostrarEnMapa({ tipo: 'amenaza', id: z.zona.zona.id })">Mostrar en mapa</button></td><td>{{ t(z.zona.zona.tipoAmenaza) }}</td><td><b>{{ t(r.medidaPrincipal) }}</b></td><td class="regla plan">{{ r.queHacer }}.<br><span class="chico tenue">{{ r.reglaPrincipal }}.</span></td>
                 <td class="n">{{ r.meta.criticosAntes }} → {{ r.meta.criticosDespues }}</td><td class="n">{{ f(r.inmuebles) }}</td><td class="n">{{ f(r.personas) }}</td><td class="n">{{ f(r.riesgoPromedio) }}</td><td class="n">{{ $(r.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
             }</tbody></table></div>
           <p class="chico tenue">Índice de prioridad: {{ p.formulaPrioridad }}. Un inmueble expuesto a dos amenazas aparece en ambas zonas, pero cuenta una sola vez en el total.</p>
@@ -73,7 +73,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
           <div class="desliza"><table>
             <thead><tr><th class="n">Orden</th><th>Zona</th><th>Tipo</th><th>Medida principal</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
             <tbody>@for (z of e.prioridadZonas(); track z.zona.id) {
-              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'zona', id: z.zona.id })">{{ z.zona.nombre }}</button></td><td>{{ t(z.zona.tipo) }}</td><td>{{ z.zona.resumen.medidaPrincipal ? t(z.zona.resumen.medidaPrincipal) : 'Sin inmuebles' }}</td><td class="n">{{ z.zona.resumen.criticos }}</td><td class="n">{{ f(z.zona.resumen.inmuebles) }}</td><td class="n">{{ f(z.zona.resumen.personas) }}</td><td class="n">{{ $(z.zona.resumen.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
+              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'zona', id: z.zona.id })">{{ z.zona.nombre }}</button><button class="en-mapa" type="button" (click)="e.mostrarEnMapa({ tipo: 'zona', id: z.zona.id })">Mostrar en mapa</button></td><td>{{ t(z.zona.tipo) }}</td><td>{{ z.zona.resumen.medidaPrincipal ? t(z.zona.resumen.medidaPrincipal) : 'Sin inmuebles' }}</td><td class="n">{{ z.zona.resumen.criticos }}</td><td class="n">{{ f(z.zona.resumen.inmuebles) }}</td><td class="n">{{ f(z.zona.resumen.personas) }}</td><td class="n">{{ $(z.zona.resumen.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
             }</tbody></table></div>
           @if (union(); as u) { <p class="chico">En conjunto cubren <b>{{ f(u.inmuebles) }}</b> inmuebles únicos, {{ f(u.personas) }} personas y {{ f(u.criticos) }} críticos, sin contar dos veces los solapes.</p> }
         }
@@ -84,7 +84,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
         <div class="desliza"><table>
           <thead><tr><th class="n">Posición</th><th>Inmueble</th><th>Barrio</th><th>Riesgo</th><th>Amenaza</th><th>Factor que más pesa</th><th class="n">Personas</th><th class="n">Vulnerables</th><th>Medida</th><th>Información</th></tr></thead>
           <tbody>@for (i of lista().slice(0, tope()); track i.id) {
-            <tr><td class="n">{{ i.posicion }}</td><td><button class="enlace" (click)="e.elegir({ tipo: 'inmueble', id: i.id })">{{ i.id }}</button></td><td>{{ i.barrio }}</td><td><span class="etiqueta" [class]="i.nivel">{{ i.puntaje }} {{ t(i.nivel) }}</span></td><td>{{ t(i.tipoAmenaza) }}</td><td>{{ t(i.factorDominante) }}</td><td class="n">{{ i.personas }}</td><td class="n">{{ i.vulnerables }}</td><td>{{ t(i.medida) }}</td><td>{{ t(i.calidad) }}</td></tr>
+            <tr><td class="n">{{ i.posicion }}</td><td><button class="enlace" (click)="e.elegir({ tipo: 'inmueble', id: i.id })">{{ i.id }}</button><button class="en-mapa" type="button" (click)="e.mostrarEnMapa({ tipo: 'inmueble', id: i.id })">Mostrar en mapa</button></td><td>{{ i.barrio }}</td><td><span class="etiqueta" [class]="i.nivel">{{ i.puntaje }} {{ t(i.nivel) }}</span></td><td>{{ t(i.tipoAmenaza) }}</td><td>{{ t(i.factorDominante) }}</td><td class="n">{{ i.personas }}</td><td class="n">{{ i.vulnerables }}</td><td>{{ t(i.medida) }}</td><td>{{ t(i.calidad) }}</td></tr>
           } @empty { <tr><td colspan="10">Ningún inmueble cumple los filtros.</td></tr> }</tbody></table></div>
         @if (lista().length > tope()) { <button (click)="tope.set(tope() + 100)">Mostrar 100 más</button> }
       }
@@ -117,6 +117,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
       }
     }`,
   styles: `
+    .en-mapa { display: block; margin-top: 6px; color: var(--accion); white-space: nowrap }
     .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 0 }
     .indicadores div { padding: 18px; border: 1px solid var(--linea); border-radius: 14px; background: var(--papel) }
     .indicadores dt { color: var(--tenue); font-weight: 700 }

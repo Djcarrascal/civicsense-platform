@@ -1,4 +1,6 @@
-import { AfterViewInit, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild } from '@angular/core';
+import { Asistente, Contexto } from './asistente';
+import { AMENAZA } from './ciudadania';
 import L from 'leaflet';
 import { Estado, SIN_FILTROS } from './estado';
 import type { Mapa3d } from './mapa-3d';
@@ -24,6 +26,7 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
 
 @Component({
   selector: 'app-mapa',
+  imports: [Asistente],
   template: `
     <div #lienzo class="lienzo" [class.oculto]="modo3d()" [attr.inert]="modo3d() ? '' : null"
       role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
@@ -52,7 +55,7 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
         }
       </select>
     </div>
-    <details class="leyenda" [class.publica]="ciudadano()" [open]="!compacto" aria-label="Leyenda">
+    <details class="leyenda" [hidden]="fichaPublica()" [class.publica]="ciudadano()" [open]="!compacto" aria-label="Leyenda">
       <summary>{{ colorMapa() === 'riesgo' ? 'Riesgo promedio de la zona' : 'Tipos de amenaza' }}</summary>
       @if (colorMapa() === 'riesgo') {
         <p class="criterio">Promedio de los inmuebles evaluados.</p>
@@ -78,13 +81,32 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
         <p>{{ modo3d() ? 'El color más intenso indica mayor densidad de inmuebles.' : 'Las celdas más opacas agrupan más inmuebles.' }}</p>
       }
     </details>
-    @if (modo3d() ? sinBase3d() : sinMapaBase()) { <p class="sin-base" role="status">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
+    @if (fichaPublica(); as z) {
+      <aside class="ficha-publica" aria-labelledby="titulo-ficha-mapa">
+        <button class="cerrar-ficha" type="button" aria-label="Cerrar ficha" (click)="explorar('')">×</button>
+        <h3 id="titulo-ficha-mapa">{{ z.nombre }}</h3>
+        <p><span class="etiqueta" [class]="z.nivelRiesgo ?? 'sin-dato'">Riesgo promedio {{ etiquetaNivel(z.nivelRiesgo ?? 'SIN_DATO').toLowerCase() }}</span></p>
+        <p><b>Amenaza</b> · {{ consejos[z.tipoAmenaza].nombre }}</p>
+        <div><h3>Qué hacer</h3><p>{{ consejos[z.tipoAmenaza].antes[0] }}</p></div>
+        <button class="principal" type="button" [attr.aria-expanded]="chat() === z.id"
+          (click)="chat.set(chat() === z.id ? null : z.id)">Preguntar al modelo local</button>
+        @if (chat() === z.id) { <app-asistente modo="ciudadano" [contexto]="contextoPublico()" /> }
+      </aside>
+    }
+    @if (!fichaPublica() && (modo3d() ? sinBase3d() : sinMapaBase())) { <p class="sin-base" role="status">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
   styles: `
+    .ficha-publica { position: absolute; bottom: 20px; left: 12px; z-index: 3; width: min(440px, calc(100% - 24px)); max-height: 74%; overflow: auto; overscroll-behavior: contain; display: grid; gap: 8px; padding: 14px; background: var(--papel); border: 1px solid var(--linea); border-top: 3px solid var(--accion); border-radius: 12px; box-shadow: var(--sombra) }
+    .ficha-publica > h3 { padding-right: 48px; font-size: 18px }
+    .ficha-publica > .principal { justify-self: start }
+    .cerrar-ficha { position: absolute; top: 5px; right: 5px; width: 44px; height: 44px; padding: 0; border: 0; font-size: 24px }
+    .sin-dato { background: var(--fondo) }
+    .leyenda[hidden] { display: none }
+
     :host { position: relative; display: block; min-height: 0 }
-    .lienzo { position: absolute; inset: 0; background: #eae5d8; z-index: 0 }
+    .lienzo { position: absolute; inset: 0; background: #e6ebef; z-index: 0 }
     .oculto { visibility: hidden }
     .controles { position: absolute; top: 65px; left: 14px; right: 55px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 2; pointer-events: none }
-    .controles button { pointer-events: auto; box-shadow: 0 2px 8px #43282024; font-size: 13px; padding: 7px 9px }
+    .controles button { pointer-events: auto; box-shadow: 0 2px 8px #17263524; font-size: 13px; padding: 7px 9px }
     .controles button[aria-pressed='true'], .modos button[aria-pressed='true'] { background: var(--accion); color: #fff; border-color: var(--accion) }
     .explorador { position: absolute; top: 12px; left: 14px; right: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; z-index: 2; pointer-events: none }
     .explorador select { width: min(285px, 100%); font-size: 13px; pointer-events: auto; box-shadow: var(--sombra) }
@@ -98,8 +120,8 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
     .leyenda { position: absolute; left: 14px; bottom: 19px; z-index: 1; max-width: calc(100% - 84px); background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra); padding: 9px 11px; font-size: 13px; }
     summary { font-weight: 850; cursor: pointer; color: var(--tinta) }
     ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px }
-    .leyenda button { display: flex; align-items: center; gap: 5px; padding: 4px 7px; font-size: 12px; border: 1px solid transparent; background: #fffaf1; }
-    .leyenda button[aria-pressed='true'] { border-color: var(--accion); background: #f9e7d4 }
+    .leyenda button { display: flex; align-items: center; gap: 5px; padding: 4px 7px; font-size: 12px; border: 1px solid transparent; background: #f7f9fc; }
+    .leyenda button[aria-pressed='true'] { border-color: var(--accion); background: var(--acento) }
     .leyenda i { width: 10px; height: 10px; flex: none; border-radius: 3px; border: 1px solid #3b292540 }
     .leyenda p { margin-top: 5px; color: var(--tenue) }
     .leyenda .criterio { font-size: 12px }
@@ -126,6 +148,14 @@ export class Mapa implements AfterViewInit, OnDestroy {
   readonly colorMapa = signal<ColorMapa>('riesgo');
   readonly filtroNivel = signal<NivelMapa | null>(null);
   readonly filtroAmenaza = signal<TipoAmenaza | null>(null);
+  readonly consejos = AMENAZA;
+  readonly chat = signal<string | null>(null);
+  readonly fichaPublica = computed(() => this.ciudadano()
+    ? this.e.publicas().find(z => z.id === this.zonaActiva()) ?? null : null);
+  readonly contextoPublico = computed<Contexto | null>(() => {
+    const z = this.fichaPublica();
+    return z ? { clave: z.id, nombre: z.nombre, referencia: { idZona: z.id } } : null;
+  });
   readonly zonaActiva = computed(() => {
     const s = this.e.seleccion();
     return s?.tipo === 'amenaza' ? s.id : '';
@@ -180,7 +210,15 @@ export class Mapa implements AfterViewInit, OnDestroy {
     amenazas: L.featureGroup(), zonas: L.featureGroup(), inmuebles: L.featureGroup(), eventos: L.featureGroup(), foco: L.featureGroup(),
   };
 
+  private saltoAnterior = 0;
+
   constructor() {
+    effect(() => {
+      if (!this.e.saltoMapa()) return;
+      this.filtroNivel.set(null);
+      this.filtroAmenaza.set(null);
+      if (untracked(() => this.e.seleccion()?.tipo) === 'inmueble') this.concentracion.set(false);
+    });
     const pintar = (f: (m: L.Map) => void) => effect(() => { const m = this.mapa(); if (m) f(m); });
     pintar(() => this.pintarAmenazas());
     pintar(() => this.pintarZonas());
@@ -308,6 +346,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
   }
 
   explorar(id: string) {
+    if (id !== this.zonaActiva()) this.chat.set(null);
     this.e.elegir(id ? { tipo: 'amenaza', id } : null);
   }
 
@@ -337,8 +376,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
         const detalle = p.elemento === 'cauce' ? `${texto(p.tipoAmenaza)} · Cauce`
           : `${riesgo}${puntaje} · ${texto(p.tipoAmenaza)}`;
         capa.bindTooltip(this.rotulo(p.nombre, detalle), { sticky: true });
-        if (this.ciudadano()) capa.bindPopup(() => this.rotulo(p.nombre, detalle));
-        capa.on('click', () => this.explorar(p.idZona));
+        capa.on('click', () => { capa.closeTooltip(); this.explorar(p.idZona); });
         if (capa instanceof L.Path) {
           capa.on('mouseover', () => capa.setStyle({ weight: 4 }));
           capa.on('mouseout', () => capa.setStyle({ weight: p.elemento === 'cauce' ? 2.5 : 2 }));
@@ -419,8 +457,12 @@ export class Mapa implements AfterViewInit, OnDestroy {
     const s = this.e.seleccion();
     if (this.ciudadano()) return this.enfocarPublico(m, g, s?.tipo === 'amenaza' ? [s.id] : this.zonas());
     if (!s || s.tipo === 'borrador') return;
+    const salto = this.e.saltoMapa();
+    const reenfocar = salto !== this.saltoAnterior;
+    this.saltoAnterior = salto;
+    if (reenfocar) m.invalidateSize({ pan: false });
     let limites: L.LatLngBounds | undefined;
-    const halo: L.PathOptions = { color: '#5b3325', weight: 4, fill: false, interactive: false };
+    const halo: L.PathOptions = { color: '#172635', weight: 4, fill: false, interactive: false };
     if (s.tipo === 'inmueble') {
       const i = this.e.inmuebles().find((x) => x.id === s.id);
       if (!i) return;
@@ -433,7 +475,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
       if (!geo) return;
       limites = L.geoJSON(geo, { style: halo, interactive: false }).addTo(g).getBounds();
     }
-    if (!m.getBounds().contains(limites) || m.getZoom() < 14) m.flyToBounds(limites, { padding: [50, 50], maxZoom: 17, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6 });
+    if (reenfocar || !m.getBounds().contains(limites) || m.getZoom() < 14) m.flyToBounds(limites, { padding: [50, 50], maxZoom: 17, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6 });
   }
 
   private enfocarPublico(m: L.Map, g: L.FeatureGroup, ids: string[]) {

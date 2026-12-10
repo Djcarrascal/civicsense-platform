@@ -42,6 +42,10 @@ public class ServicioPlan {
                 Priorizador.ordenar(zonas, ZonaPlan::resumen, z -> z.zona().id()));
     }
 
+    public static NivelRiesgo nivelPublico(Resumen resumen) {
+        return resumen.inmuebles() < 5 ? null : NivelRiesgo.de((int) Math.round(resumen.riesgoPromedio()));
+    }
+
     public List<BarrioPublico> barrios() {
         record Clave(String barrio, String localidad) {}
         return repo.buscar(Filtro.NINGUNO).stream().collect(Collectors.groupingBy(i -> new Clave(i.barrio(), i.localidad()))).entrySet().stream()
