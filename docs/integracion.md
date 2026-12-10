@@ -42,7 +42,7 @@ La simulación de lluvia incluida compara la serie sintética con los umbrales, 
 
 - **Minimización:** no se almacenan nombres, documentos ni teléfonos.
 - **Separación:** `hogares` es una tabla aparte y la API solo entrega totales por inmueble o zona.
-- **Roles:** la consulta pública ve totales por zona; el funcionario ve inmuebles. Los accesos están cerrados por defecto.
+- **Roles:** la consulta pública ve totales por zona y por barrio, con riesgo alto y crítico sumados para no señalar un inmueble; el funcionario ve inmuebles. Los accesos están cerrados por defecto.
 - **IA local:** QVAC se ejecuta en equipos de la entidad y recibe solo totales por zona. Los datos no salen a un servicio externo.
 - **Pendiente antes de producción:** identidad institucional, registro de consultas por usuario, cifrado en tránsito y en reposo, política de retención y autorización de los titulares.
 

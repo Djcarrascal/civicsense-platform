@@ -1,13 +1,14 @@
-@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/nunito-sans';
 
 :root {
   color-scheme: light;
   --papel: #fff;
   --fondo: #f1f2f4;
-  --tinta: #1b2130;
+  --tinta: #142334;
   --tenue: #586073;
   --linea: #d3d7de;
-  --accion: #1d4ed8;
+  --accion: #0943b5;
+  --acento: #ffcb05;
   --critico: #c8102e;
   --alto: #f07d12;
   --medio: #f2c80f;
@@ -15,7 +16,7 @@
 }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100%; margin: 0 }
-body { background: var(--fondo); color: var(--tinta); font: 15px/1.5 'Public Sans Variable', system-ui, sans-serif }
+body { background: var(--fondo); color: var(--tinta); font: 15px/1.5 'Nunito Sans Variable', system-ui, sans-serif }
 h1, h2, h3, p { margin: 0 }
 h2 { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em }
 h3 { font-size: 15px; line-height: 1.3 }
@@ -26,7 +27,7 @@ button { cursor: pointer; padding: 8px 13px; border: 1px solid #a9b0bd; border-r
 button:hover:not(:disabled) { border-color: var(--tinta) }
 button:disabled { opacity: 0.55; cursor: not-allowed }
 button.principal { background: var(--accion); border-color: var(--accion); color: #fff }
-button.principal:hover:not(:disabled) { background: #173fb0 }
+button.principal:hover:not(:disabled) { background: #07338a }
 button.enlace { border: 0; padding: 0; background: none; color: var(--accion); text-decoration: underline; text-underline-offset: 2px }
 :focus-visible { outline: 3px solid var(--accion); outline-offset: 2px }
 label { display: grid; gap: 4px; font-weight: 600; font-size: 14px }
@@ -45,8 +46,8 @@ th { font-weight: 600; color: var(--tenue); white-space: nowrap }
 /* Nivel de riesgo: color + letra + texto, nunca solo color. */
 .punto { display: inline-grid; place-items: center; flex: none; width: 19px; height: 19px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 1 }
 .CRITICO { background: var(--critico); color: #fff }
-.ALTO { background: var(--alto); color: #1b2130 }
-.MEDIO { background: var(--medio); color: #1b2130 }
+.ALTO { background: var(--alto); color: #142334 }
+.MEDIO { background: var(--medio); color: #142334 }
 .BAJO { background: var(--bajo); color: #fff }
 .etiqueta { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; white-space: nowrap }
 

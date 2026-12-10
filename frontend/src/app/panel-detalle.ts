@@ -1,12 +1,11 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Distribucion } from './comparte';
 import { Estado, mensajeError } from './estado';
 import { Analisis, FACTORES, Ficha, num, Poligono, Prioridad, texto, TipoAmenaza, TipoZona } from './modelos';
 import { ResumenZona } from './resumen-zona';
 
 @Component({
   selector: 'app-panel-detalle',
-  imports: [ResumenZona, Distribucion],
+  imports: [ResumenZona],
   template: `
     @let s = e.seleccion();
     @if (s?.tipo !== 'borrador') { <button class="cerrar" aria-label="Cerrar panel" (click)="e.seleccion.set(null)">×</button> }
@@ -55,13 +54,6 @@ import { ResumenZona } from './resumen-zona';
         <h2>{{ p.zona.zona.nombre }}</h2>
         <p class="chico tenue">{{ t(p.zona.zona.tipoAmenaza) }}, {{ p.zona.zona.localidad }}. Puesto {{ p.orden }} de {{ e.plan()!.zonas.length }} en el plan, índice {{ f(p.indice) }}.</p>
         <app-resumen-zona [resumen]="p.zona.resumen" [areaHa]="p.zona.zona.areaHa" [ref]="refAmenaza()" />
-      } @else if (publica(); as p) {
-        <h2>{{ p.nombre }}</h2>
-        <p class="tenue">{{ t(p.tipoAmenaza) }}, {{ p.localidad }}</p>
-        <p>Puesto <b>{{ p.orden }}</b> de {{ e.publicas().length }} en el orden de prevención. Reúne {{ f(p.inmuebles) }} inmuebles y {{ f(p.personas) }} personas.</p>
-        <app-distribucion [conteos]="p.porNivel" />
-        <p>Medida principal propuesta: <b>{{ t(p.medidaPrincipal).toLowerCase() }}</b>.</p>
-        <p class="nota">Esta herramienta apoya la planeación y no emite alertas. Ante una emergencia, llama al 123.</p>
       }
     }
 
@@ -145,7 +137,6 @@ export class PanelDetalle {
   private idSel = computed(() => { const s = this.e.seleccion(); return s && 'id' in s ? s.id : null; });
   readonly zona = computed(() => this.e.zonas().find((z) => z.id === this.idSel()) ?? null);
   readonly puesto = computed(() => this.e.plan()?.zonas.find((z) => z.zona.zona.id === this.idSel()) ?? null);
-  readonly publica = computed(() => this.e.publicas().find((z) => z.id === this.idSel()) ?? null);
   readonly refZona = computed(() => (this.e.seleccion()?.tipo === 'zona' ? { zonaId: Number(this.idSel()) } : null));
   readonly refAmenaza = computed(() => ({ idZonaAmenaza: String(this.idSel()) }));
   readonly cruces = computed(() => {

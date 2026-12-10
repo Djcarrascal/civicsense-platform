@@ -35,6 +35,8 @@ export interface Plan { formulaPrioridad: string; supuestos: string[]; consolida
 export interface PuestoZona { orden: number; indice: number; zona: { id: number; nombre: string; tipo: TipoZona; prioridad: Prioridad | null; resumen: Resumen } }
 export interface ZonaPublica { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; orden: number; inmuebles: number; personas: number; porNivel: Record<Nivel, number>; medidaPrincipal: Medida | null }
 
+export interface BarrioPublico { barrio: string; localidad: string; inmuebles: number; personas: number; enRiesgoAlto: number; zonas: string[] }
+
 export interface Evaluacion {
   idZona: string; zona: string; tipoAmenaza: TipoAmenaza; nivelAmenaza: string; puntaje: number; nivel: Nivel; metodologia: string;
   factores: { amenaza: number; vulnerabilidadFisica: number; vulnerabilidadSocial: number; exposicion: number };

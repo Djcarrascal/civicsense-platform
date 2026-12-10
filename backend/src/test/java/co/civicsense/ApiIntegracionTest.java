@@ -88,6 +88,10 @@ class ApiIntegracionTest {
         mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk()).andExpect(header().string("X-Data-Source", "sintetico"))
                 .andExpect(jsonPath("$", hasSize(14))).andExpect(jsonPath("$[0].orden").value(1))
                 .andExpect(content().string(not(containsString("menores")))).andExpect(content().string(not(containsString("CS-0"))));
+        // Por barrio los grupos son más pequeños: ni hogares, ni composición social, ni críticos por separado.
+        mvc.perform(get("/api/publico/barrios")).andExpect(status().isOk()).andExpect(jsonPath("$[0].zonas[0]").isString())
+                .andExpect(jsonPath("$[0].length()").value(6)).andExpect(jsonPath("$[0].inmuebles").isNumber()).andExpect(jsonPath("$[0].enRiesgoAlto").isNumber())
+                .andExpect(content().string(not(containsString("hogares")))).andExpect(content().string(not(containsString("CRITICO"))));
     }
 
     @Test

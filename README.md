@@ -48,7 +48,7 @@ Documentación de la API, con el backend activo: http://localhost:8090/swagger-u
 
 ### Accesos
 
-- **Consulta pública:** zonas de amenaza y totales por zona.
+- **Consulta pública:** vista ciudadana para el teléfono. Cada persona busca su barrio y ve sus amenazas, qué se propone y cómo prepararse. Solo muestra totales por barrio y por zona.
 - **Funcionario:** inmuebles, fichas, zonas, plan, intervenciones y asistente. Todo endpoint nuevo queda cerrado salvo que se abra de forma explícita.
 
 ## Pruebas
@@ -81,7 +81,7 @@ Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recal
 
 ## Recorrido de demostración
 
-1. Consulta pública: zonas por prioridad, sin datos de inmuebles.
+1. Consulta pública: buscar un barrio en la portada, por ejemplo «Las Garzas». No aparece ningún inmueble.
 2. Ingreso de funcionario: inmuebles por nivel de riesgo.
 3. Dibujar un polígono y ver sus indicadores antes de guardarlo.
 4. Registrar la zona y comparar mitigar frente a reubicar.

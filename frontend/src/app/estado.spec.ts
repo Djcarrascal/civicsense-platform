@@ -36,7 +36,7 @@ describe('Estado', () => {
 
   it('sin sesión solo pide información pública', () => {
     TestBed.tick();
-    expect(http.match(() => true).map((r) => r.request.url).sort()).toEqual(['/api/amenazas', '/api/estado', '/api/publico/zonas']);
+    expect(http.match(() => true).map((r) => r.request.url).sort()).toEqual(['/api/amenazas', '/api/estado', '/api/publico/barrios', '/api/publico/zonas']);
   });
 
   it('un clic en el mapa no descarta un borrador', () => {

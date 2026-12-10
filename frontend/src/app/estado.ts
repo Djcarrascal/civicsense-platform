@@ -3,7 +3,7 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import type { FeatureCollection, Point } from 'geojson';
 import { firstValueFrom, Observable } from 'rxjs';
 import {
-  Amenazas, Analisis, DatosZona, Escenarios, EstadoIa, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PropEvento,
+  Amenazas, Analisis, BarrioPublico, DatosZona, Escenarios, EstadoIa, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PropEvento,
   PuestoZona, Resumen, RespuestaIa, TipoAmenaza, Zona, ZonaPublica,
 } from './modelos';
 import { DatosSesion, Sesion } from './sesion';
@@ -31,6 +31,7 @@ export class Estado {
 
   readonly amenazas = signal<Amenazas | null>(null);
   readonly publicas = signal<ZonaPublica[]>([]);
+  readonly barrios = signal<BarrioPublico[]>([]);
   readonly origenDatos = signal<string | null>(null);
   readonly inmuebles = signal<Inmueble[]>([]);
   readonly eventos = signal<FeatureCollection<Point, PropEvento> | null>(null);
@@ -61,12 +62,15 @@ export class Estado {
 
   // ---------- carga ----------
   async cargarPublico() {
+    this.cargando.set(true);
     try {
-      const [estado, amenazas, publicas] = await Promise.all([
-        this.get<{ origenDatos: string }>('/api/estado'), this.get<Amenazas>('/api/amenazas'), this.get<ZonaPublica[]>('/api/publico/zonas')]);
+      const [estado, amenazas, publicas, barrios] = await Promise.all([
+        this.get<{ origenDatos: string }>('/api/estado'), this.get<Amenazas>('/api/amenazas'), this.get<ZonaPublica[]>('/api/publico/zonas'),
+        this.get<BarrioPublico[]>('/api/publico/barrios')]);
       this.origenDatos.set(estado.origenDatos);
       this.amenazas.set(amenazas);
       this.publicas.set(publicas);
+      this.barrios.set(barrios);
     } catch (e) {
       this.fallo(e);
     } finally {
@@ -119,6 +123,7 @@ export class Estado {
   // ---------- acciones ----------
   async entrar(usuario: string, clave: string) {
     this.sesion.abrir(await firstValueFrom(this.http.post<DatosSesion>('/api/auth/login', { usuario, clave })));
+    this.seleccion.set(null);
   }
 
   proponer(b: Borrador) {

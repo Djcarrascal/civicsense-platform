@@ -31,6 +31,9 @@ class PlanController {
     @GetMapping("/api/plan/{idZona}/escenarios")
     Escenarios escenarios(@PathVariable String idZona) { return new Escenarios(SimuladorMedidas.SUPUESTOS, plan.escenarios(idZona)); }
 
+    @GetMapping("/api/publico/barrios")
+    List<ServicioPlan.BarrioPublico> barrios() { return plan.barrios(); }
+
     @GetMapping("/api/publico/zonas")
     List<ZonaPublica> publico() {
         return plan.plan().zonas().stream().map(p -> {

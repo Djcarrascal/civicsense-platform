@@ -1,18 +1,18 @@
-import { AfterViewInit, Component, effect, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import L from 'leaflet';
 import '@geoman-io/leaflet-geoman-free';
 import { Estado } from './estado';
 import { COLOR_AMENAZA, COLOR_NIVEL, NIVELES, num, Poligono, PropAmenaza, texto, Zona } from './modelos';
 
 const CENTRO: L.LatLngTuple = [10.972, -74.815];
-const TINTA = '#1b2130';
+const TINTA = '#142334';
 const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
 
 @Component({
   selector: 'app-mapa',
   template: `
     <div #lienzo class="lienzo" role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
-    <div class="leyenda" aria-label="Leyenda">
+    <div class="leyenda" [class.publica]="ciudadano()" aria-label="Leyenda">
       @if (e.sesion.actual()) {
         <strong>Riesgo del inmueble</strong>
         <ul>
@@ -21,7 +21,7 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
           }
         </ul>
       }
-      <strong>Amenaza</strong>
+      @if (!ciudadano()) { <strong>Amenaza</strong> }
       <ul>
         <li><i style="border-color:#1f5fbf"></i>Inundación</li>
         <li><i style="border-color:#7a4a21"></i>Deslizamiento</li>
@@ -39,10 +39,16 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
     small { color: var(--tenue); margin-left: auto; padding-left: 10px }
     i { width: 18px; height: 11px; border: 2px solid; border-radius: 2px }
     .sin-base { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1; margin: 0; padding: 8px 12px; background: var(--tinta); color: #fff; border-radius: 6px; font-size: 14px }
-    @media (max-width: 700px) { .leyenda { display: none } }`,
+    @media (max-width: 700px) { .leyenda:not(.publica) { display: none } }
+    .publica { bottom: auto; top: 10px; left: 10px; max-width: calc(100% - 70px); padding: 7px 10px; font-size: 13px; font-weight: 600 }
+    .publica li { gap: 5px }
+    .publica ul { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0 }`,
 })
 export class Mapa implements AfterViewInit, OnDestroy {
   readonly e = inject(Estado);
+  /** Vista pública: el mapa no roba el desplazamiento de la página y resalta las zonas del barrio. */
+  readonly ciudadano = input(false);
+  readonly zonas = input<string[]>([]);
   readonly niveles = NIVELES;
   readonly t = texto;
   readonly rango = { CRITICO: '75–100', ALTO: '50–74', MEDIO: '25–49', BAJO: '0–24' };
@@ -78,7 +84,8 @@ export class Mapa implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    const m = L.map(this.lienzo().nativeElement, { center: CENTRO, zoom: 13, minZoom: 11, zoomControl: false, preferCanvas: false });
+    const m = L.map(this.lienzo().nativeElement, { center: CENTRO, zoom: 13, minZoom: 11, zoomControl: false, preferCanvas: false,
+      zoomSnap: this.ciudadano() ? 0.25 : 1, scrollWheelZoom: !this.ciudadano(), dragging: !(this.ciudadano() && matchMedia('(pointer: coarse)').matches) });
     L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(m);
     L.control.scale({ imperial: false, position: 'bottomright' }).addTo(m);
     // Teselas públicas de OSM: aptas para la demostración; en producción usar un servicio propio o contratado.
@@ -167,7 +174,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
     if (b && b.geometria === this.editada) return; // el cambio viene del propio arrastre: no reconstruir la capa
     const g = this.capas.borrador.clearLayers();
     if (!b) return;
-    const capa = L.geoJSON(b.geometria, { pane: 'borrador', style: { color: '#1d4ed8', weight: 3, fillOpacity: 0.12 } }).addTo(g);
+    const capa = L.geoJSON(b.geometria, { pane: 'borrador', style: { color: '#0943b5', weight: 3, fillOpacity: 0.12 } }).addTo(g);
     capa.eachLayer((l) => {
       const pol = l as L.Polygon;
       pol.pm.enable({ allowSelfIntersection: true, snappable: false });
@@ -182,9 +189,10 @@ export class Mapa implements AfterViewInit, OnDestroy {
   private enfocar(m: L.Map) {
     const g = this.capas.foco.clearLayers();
     const s = this.e.seleccion();
+    if (this.ciudadano()) return this.enfocarPublico(m, g, s?.tipo === 'amenaza' ? [s.id] : this.zonas());
     if (!s || s.tipo === 'borrador') return;
     let limites: L.LatLngBounds | undefined;
-    const halo: L.PathOptions = { color: '#1d4ed8', weight: 4, fill: false, interactive: false };
+    const halo: L.PathOptions = { color: '#0943b5', weight: 4, fill: false, interactive: false };
     if (s.tipo === 'inmueble') {
       const i = this.e.inmuebles().find((x) => x.id === s.id);
       if (!i) return;
@@ -198,6 +206,15 @@ export class Mapa implements AfterViewInit, OnDestroy {
       limites = L.geoJSON(geo, { style: halo, interactive: false }).addTo(g).getBounds();
     }
     if (!m.getBounds().contains(limites) || m.getZoom() < 14) m.flyToBounds(limites, { padding: [50, 50], maxZoom: 17, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6 });
+  }
+
+  private enfocarPublico(m: L.Map, g: L.FeatureGroup, ids: string[]) {
+    const f = this.e.amenazas()?.features.filter((x) => x.properties.elemento === 'poligono' && (!ids.length || ids.includes(x.properties.idZona))) ?? [];
+    if (!f.length) return;
+    const halo: L.PathOptions = { color: TINTA, weight: 3, fill: false, opacity: ids.length ? 1 : 0, interactive: false };
+    const bordes = L.geoJSON(f.filter((x) => !ids.length || x.properties.nivelAmenaza !== 'alta'), { style: halo, interactive: false });
+    if (ids.length) bordes.addTo(g);
+    m.fitBounds(bordes.getBounds(), { paddingTopLeft: [14, 66], paddingBottomRight: [14, 28], maxZoom: 15, animate: false });
   }
 
   /** Nodos de texto, nunca HTML: los nombres los escriben personas. */

@@ -3,11 +3,15 @@ package co.civicsense.plan;
 import co.civicsense.comun.ErrorNegocio;
 import co.civicsense.plan.Priorizador.Prioridad;
 import co.civicsense.plan.Resumen.Escenario;
+import co.civicsense.riesgo.NivelRiesgo;
+import co.civicsense.territorio.Evaluacion;
 import co.civicsense.territorio.InmuebleRiesgo;
 import co.civicsense.territorio.RepositorioTerritorio;
 import co.civicsense.territorio.RepositorioTerritorio.Filtro;
 import co.civicsense.territorio.RepositorioTerritorio.ZonaAmenaza;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,6 +19,12 @@ public class ServicioPlan {
     public record ZonaPlan(ZonaAmenaza zona, Resumen resumen) {}
     /** consolidado cuenta cada inmueble una vez; sumar las zonas contaría dos veces los solapes. */
     public record Plan(String formulaPrioridad, List<String> supuestos, Resumen consolidado, List<Prioridad<ZonaPlan>> zonas) {}
+
+    /**
+     * Totales de un barrio para la ciudadanía. Alto y crítico van juntos a propósito: un barrio puede tener
+     * un solo inmueble crítico y publicarlo aparte ayudaría a señalarlo.
+     */
+    public record BarrioPublico(String barrio, String localidad, int inmuebles, int personas, int enRiesgoAlto, List<String> zonas) {}
 
     private final RepositorioTerritorio repo;
     private final AnalizadorTerritorial analizador;
@@ -30,6 +40,16 @@ public class ServicioPlan {
         return new Plan(Priorizador.FORMULA, SimuladorMedidas.SUPUESTOS,
                 analizador.resumir(todos.stream().map(Caso::consolidado).toList()),
                 Priorizador.ordenar(zonas, ZonaPlan::resumen, z -> z.zona().id()));
+    }
+
+    public List<BarrioPublico> barrios() {
+        record Clave(String barrio, String localidad) {}
+        return repo.buscar(Filtro.NINGUNO).stream().collect(Collectors.groupingBy(i -> new Clave(i.barrio(), i.localidad()))).entrySet().stream()
+                .map(b -> new BarrioPublico(b.getKey().barrio(), b.getKey().localidad(), b.getValue().size(),
+                        b.getValue().stream().mapToInt(InmuebleRiesgo::personas).sum(),
+                        (int) b.getValue().stream().filter(i -> i.principal().nivel().compareTo(NivelRiesgo.ALTO) >= 0).count(),
+                        b.getValue().stream().flatMap(i -> i.evaluaciones().stream()).map(Evaluacion::idZona).distinct().sorted().toList()))
+                .sorted(Comparator.comparing(BarrioPublico::localidad).thenComparing(BarrioPublico::barrio)).toList();
     }
 
     public Prioridad<ZonaPlan> zona(String id) {

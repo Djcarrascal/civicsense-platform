@@ -6,7 +6,6 @@ import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
 @Component({
   selector: 'app-panel-capas',
   template: `
-    @if (e.sesion.actual()) {
       <section>
         <h3>Registrar una zona</h3>
         @if (e.dibujando()) {
@@ -59,18 +58,7 @@ import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
         @for (c of capas; track c.id) {
           <label class="check"><input type="checkbox" [checked]="e.capas()[c.id]" (change)="capa(c.id)" />{{ c.nombre }}</label>
         }
-      </section>
-    } @else {
-      <section>
-        <h3>Zonas de amenaza, por prioridad</h3>
-        <p class="chico tenue">La consulta pública muestra solo totales por zona. La ubicación de inmuebles y los datos de hogares están reservados.</p>
-        <ol class="zonas">
-          @for (z of e.publicas(); track z.id) {
-            <li><button [class.activa]="activa('amenaza', z.id)" (click)="e.elegir({ tipo: 'amenaza', id: z.id })"><b>{{ z.orden }}</b><span>{{ z.nombre }}<small>{{ t(z.tipoAmenaza) }}</small></span></button></li>
-          }
-        </ol>
-      </section>
-    }`,
+      </section>`,
   styles: `
     :host { display: block; overflow-y: auto; background: var(--papel); border-right: 1px solid var(--linea) }
     section { padding: 16px; border-bottom: 1px solid var(--linea); display: grid; gap: 10px }
@@ -81,7 +69,7 @@ import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
     .check input { width: 17px; height: 17px; margin: 0; accent-color: var(--accion) }
     .zonas { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
     .zonas button { display: flex; gap: 10px; width: 100%; text-align: left; font-weight: 500; border-color: transparent; padding: 6px 8px }
-    .zonas button.activa { background: #e5ecfd; border-color: var(--accion) }
+    .zonas button.activa { background: #e3ebfb; border-color: var(--accion) }
     .zonas b { min-width: 18px; text-align: right; font-variant-numeric: tabular-nums }
     .zonas small { display: block; color: var(--tenue); font-size: 13px; font-weight: 400 }`,
 })
