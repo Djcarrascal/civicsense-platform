@@ -34,8 +34,14 @@
 - Chromium sin interfaz verificó consulta ciudadana, ingreso de ambos roles, indicadores, concentración y simulación en 360, 390, 768, 1024, 1366 y 1920 px. La comprobación midió desbordamiento horizontal y errores JavaScript de esos recorridos.
 - El mapa 3D se verificó en Chromium a 1366 y 390 px. Se comprobó la carga diferida del worker local, la selección de un inmueble, la conservación de filtros al volver a 2D y el fallback con WebGL deshabilitado y con pérdida de contexto durante el uso.
 
+## Gestión de cuentas
+
+- ADMIN crea cuentas persistentes y cambia el rol de otros usuarios. El backend registra ambos eventos y valida el rol y la versión de la cuenta con cada JWT. Las cuentas anteriores de demostración se incorporan al iniciar.
+- Las visitas nuevas requieren un inspector elegido por ADMIN. Las visitas abiertas pueden transferirse a otro inspector. La transferencia conserva el estado y registra el nuevo responsable en el historial.
+- La suite de cuentas y asignaciones completó 64 pruebas Java con PostGIS y 12 pruebas Angular. Chromium verificó el alta de dos inspectores y una cuenta ciudadana, el cambio de rol, el aislamiento de las visitas, la reasignación y la validación del informe.
+
 ## Alcance pendiente
 
-- Agregar múltiples cuentas administrables, asignación entre varios inspectores, mapa integrado de visitas y evidencias. El recorrido actual usa un inspector configurado y ubicación aproximada.
+- Agregar mapa integrado de visitas y evidencias. La vista actual ofrece ubicación aproximada.
 - Incorporar aprobación formal de planes, historial de intervenciones y publicación de alertas de demostración. Calidad de datos conserva la comparación histórica de lluvia frente a umbrales.
 - Completar las capas temáticas, exportaciones adicionales y una revisión WCAG con tecnologías de asistencia.

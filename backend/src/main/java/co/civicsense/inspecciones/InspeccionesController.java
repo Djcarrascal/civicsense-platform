@@ -1,13 +1,13 @@
 package co.civicsense.inspecciones;
 
 import co.civicsense.comun.ErrorNegocio;
+import co.civicsense.seguridad.Usuarios;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.OffsetDateTime;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.Authentication;
@@ -21,7 +21,9 @@ class InspeccionesController {
     enum Prioridad { ALTA, MEDIA, BAJA }
     enum Estructura { BUENA, REGULAR, MALA, SIN_DATO }
 
-    record Asignacion(@NotBlank @Size(max = 120) String inmueble, @NotNull Prioridad prioridad) {}
+    record Asignacion(@NotBlank @Size(max = 120) String inmueble, @NotNull Prioridad prioridad,
+                      @NotBlank @Size(max = 120) String inspector) {}
+    record Reasignacion(@NotBlank @Size(max = 120) String inspector) {}
     record Cambio(@NotNull Estado estado, @Size(max = 2000) String hallazgos, Estructura estructura) {}
     record Inspeccion(long id, String inmueble, String inspector, Prioridad prioridad, Estado estado, String hallazgos,
                       Estructura estructura, String barrio, String localidad, Double latitud, Double longitud,
@@ -35,14 +37,11 @@ class InspeccionesController {
             FROM inspecciones x LEFT JOIN inmuebles i ON i.id_inmueble = x.inmueble
             """;
     private final JdbcClient db;
-    private final String inspector;
-    private final boolean habilitado;
+    private final Usuarios usuarios;
 
-    InspeccionesController(JdbcClient db, @Value("${civicsense.seguridad.inspector-user}") String inspector,
-                           @Value("${civicsense.seguridad.inspector-password}") String claveInspector) {
+    InspeccionesController(JdbcClient db, Usuarios usuarios) {
         this.db = db;
-        this.inspector = inspector;
-        this.habilitado = !claveInspector.isBlank();
+        this.usuarios = usuarios;
     }
 
     @GetMapping
@@ -56,16 +55,31 @@ class InspeccionesController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     Inspeccion asignar(@Valid @RequestBody Asignacion asignacion, Authentication actor) {
-        if (!habilitado) throw new ErrorNegocio(HttpStatus.CONFLICT, "inspector_inactivo", "Configura el inspector de demostración");
+        usuarios.exigirInspector(asignacion.inspector());
         long id = db.sql("""
                 INSERT INTO inspecciones (inmueble, inspector, prioridad, estado)
                 SELECT id_inmueble, :inspector, :prioridad, 'ASIGNADA' FROM inmuebles WHERE id_inmueble = :inmueble
                 RETURNING id
-                """).param("inspector", inspector).param("prioridad", asignacion.prioridad().name())
+                """).param("inspector", asignacion.inspector()).param("prioridad", asignacion.prioridad().name())
                 .param("inmueble", asignacion.inmueble()).query(Long.class).optional()
                 .orElseThrow(() -> ErrorNegocio.noEncontrado("El inmueble"));
-        auditar(id, actor.getName(), Estado.ASIGNADA);
+        auditar(id, actor.getName(), Estado.ASIGNADA, asignacion.inspector());
         return db.sql(FICHAS + " WHERE x.id = :id").param("id", id).query(Inspeccion.class).single();
+    }
+
+    @PatchMapping("/{id}/inspector")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    void reasignar(@PathVariable long id, @Valid @RequestBody Reasignacion cambio, Authentication actor) {
+        usuarios.exigirInspector(cambio.inspector());
+        Estado estado = db.sql("SELECT estado FROM inspecciones WHERE id = :id FOR UPDATE").param("id", id)
+                .query(String.class).optional().map(Estado::valueOf).orElseThrow(() -> ErrorNegocio.noEncontrado("La inspección"));
+        if (estado != Estado.ASIGNADA && estado != Estado.EN_PROGRESO) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "visita_en_revision", "La visita ya fue enviada a revisión");
+        }
+        int cambios = db.sql("UPDATE inspecciones SET inspector = :inspector WHERE id = :id AND inspector <> :inspector")
+                .param("id", id).param("inspector", cambio.inspector()).update();
+        if (cambios != 0) auditar(id, actor.getName(), estado, cambio.inspector());
     }
 
     @PatchMapping("/{id}")
@@ -95,12 +109,12 @@ class InspeccionesController {
         }
         db.sql("UPDATE inspecciones SET estado = :estado WHERE id = :id")
                 .param("estado", siguiente.name()).param("id", id).update();
-        auditar(id, actor.getName(), siguiente);
+        auditar(id, actor.getName(), siguiente, null);
     }
 
-    private void auditar(long id, String actor, Estado estado) {
-        db.sql("INSERT INTO inspecciones_historial (inspeccion, actor, estado) VALUES (:id, :actor, :estado)")
-                .param("id", id).param("actor", actor).param("estado", estado.name()).update();
+    private void auditar(long id, String actor, Estado estado, String inspector) {
+        db.sql("INSERT INTO inspecciones_historial (inspeccion, actor, estado, inspector) VALUES (:id, :actor, :estado, :inspector)")
+                .param("id", id).param("actor", actor).param("estado", estado.name()).param("inspector", inspector).update();
     }
 
     private static boolean admin(Authentication actor) {

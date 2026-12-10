@@ -22,7 +22,7 @@ Abre [CivicSense](http://localhost:4200). `preparar.sh` crea las contraseñas de
 |---|---|---|
 | ADMIN | `funcionario` | `FUNCIONARIO_PASSWORD` |
 | INSPECTOR | `inspector` | `INSPECTOR_PASSWORD` |
-| CIUDADANO | Acceso público | — |
+| CIUDADANO | Acceso público o cuenta creada por ADMIN | — |
 
 Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre carga al activar la vista. Puedes inclinar y rotar la cámara, enfocar elementos, cambiar capas y volver al mapa de Leaflet. Los volúmenes simbolizan los niveles de amenaza del conjunto de datos. Si WebGL2 no está disponible, falla la inicialización o se pierde el contexto gráfico, CivicSense vuelve a Leaflet y conserva los filtros.
 
@@ -48,7 +48,9 @@ Documentación de la API, con el backend activo: http://localhost:8090/swagger-u
 - **INSPECTOR:** asignaciones propias, ubicación aproximada, hallazgos y remisión a revisión.
 - **CIUDADANO:** geometrías generales de amenaza, consulta agregada por barrio y guía preventiva imprimible. Se ocultan conteos de barrios o subgrupos demasiado pequeños.
 
-Las transiciones de inspección son asignada → en progreso → en revisión → validada. El inspector inicia la visita y remite los hallazgos. El administrador valida. Cualquier cambio de estado queda registrado. La cuenta de demostración del inspector se configura con `INSPECTOR_USER` y `INSPECTOR_PASSWORD`. El JWT de ambos usuarios dura ocho horas.
+En **Usuarios**, ADMIN crea cuentas y asigna los roles ADMIN, INSPECTOR o CIUDADANO. Las contraseñas nuevas requieren al menos 12 caracteres y se guardan como hashes PBKDF2 en PostgreSQL. Las variables de entorno de demostración crean las cuentas iniciales si todavía no existen. Cambiarlas después del primer arranque no actualiza cuentas existentes. Las sesiones emitidas antes de migrar a cuentas persistentes requieren iniciar sesión nuevamente.
+
+En **Inspecciones**, ADMIN elige un inmueble, la prioridad y un inspector. Puede reasignar una visita asignada o en progreso. El inspector ve sus visitas y remite los hallazgos, y ADMIN valida. La asignación y los cambios de estado quedan registrados. Un cambio de rol invalida las sesiones existentes de esa cuenta. Para cambiar el rol de un inspector con visitas abiertas, primero completa o reasigna esas visitas.
 
 ## Pruebas
 
@@ -102,7 +104,7 @@ Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recal
 ## Límites conocidos
 
 - Los puntos, umbrales y efectos de las medidas son criterio del equipo; no están calibrados ni validados por expertos.
-- El despliegue local admite una cuenta ADMIN y una cuenta INSPECTOR configuradas por entorno. La gestión institucional de identidad, las cuentas múltiples y el límite de intentos de ingreso quedan pendientes.
+- El despliegue local usa cuentas de demostración y usuarios creados por ADMIN. La integración con identidad institucional y el límite de intentos de ingreso quedan pendientes.
 - La primera construcción descarga PySpark (cerca de 430 MB) para el servicio de limpieza.
 - Las tablas subidas deben usar los nombres de columna del sample o sus equivalencias; no hay una pantalla para emparejar columnas con otros nombres.
 - El mapa base usa las teselas públicas de OpenStreetMap, que no son para producción.

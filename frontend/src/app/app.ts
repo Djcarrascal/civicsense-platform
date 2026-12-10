@@ -12,7 +12,8 @@ import { PanelDetalle } from './panel-detalle';
   selector: 'app-root',
   imports: [Ciudadano, Mapa, PanelCapas, PanelDetalle, Hoja, Inspecciones],
   template: `
-    @if (e.sesion.actual(); as s) {
+    @let s = e.sesion.actual();
+    @if (s && s.rol !== "CIUDADANO") {
     <div class="trabajo">
     <header>
       <div class="marca"><h1>CivicSense</h1><span>{{ s.rol === "ADMIN" ? "Planeación territorial" : "Trabajo de campo" }}</span></div>
@@ -43,7 +44,7 @@ import { PanelDetalle } from './panel-detalle';
 
     <dialog #dialogo aria-labelledby="titulo-ingreso">
       <form (submit)="$event.preventDefault(); entrar(usuario.value, clave)">
-        <h2 id="titulo-ingreso">Ingreso de funcionarios</h2>
+        <h2 id="titulo-ingreso">Ingreso a CivicSense</h2>
         <label>Usuario<input #usuario required autocomplete="username" /></label>
         <label>Contraseña<input #clave type="password" required autocomplete="current-password" /></label>
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
@@ -93,7 +94,7 @@ export class App {
   readonly e = inject(Estado);
   readonly izquierda = signal(matchMedia('(min-width: 1001px)').matches);
   readonly vistas: { id: Vista; nombre: string }[] = [
-    { id: 'resumen', nombre: 'Resumen general' }, { id: 'plan', nombre: 'Plan de prevención' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' }, { id: 'simulador', nombre: 'Simulador de impacto' }, { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'inspecciones', nombre: 'Inspecciones' }, { id: 'calidad', nombre: 'Calidad de datos' }, { id: 'carga', nombre: 'Actualizar datos' }];
+    { id: 'resumen', nombre: 'Resumen general' }, { id: 'plan', nombre: 'Plan de prevención' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' }, { id: 'simulador', nombre: 'Simulador de impacto' }, { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'inspecciones', nombre: 'Inspecciones' }, { id: 'usuarios', nombre: 'Usuarios' }, { id: 'calidad', nombre: 'Calidad de datos' }, { id: 'carga', nombre: 'Actualizar datos' }];
   readonly entrando = signal(false);
   readonly error = signal('');
   private dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');

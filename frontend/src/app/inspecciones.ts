@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Estado, mensajeError } from './estado';
@@ -24,7 +24,7 @@ interface Visita {
     <section aria-labelledby="titulo-visitas">
       <h2 id="titulo-visitas">{{ admin() ? 'Inspecciones de campo' : 'Mis visitas asignadas' }}</h2>
       @if (admin()) {
-        <form class="asignar" (submit)="$event.preventDefault(); asignar(inmueble.value, prioridad.value)">
+        <form class="asignar" (submit)="$event.preventDefault(); asignar(inmueble.value, prioridad.value, inspector.value)">
           <label>Inmueble
             <select #inmueble required>
               <option value="">Seleccionar inmueble</option>
@@ -34,8 +34,19 @@ interface Visita {
             </select>
           </label>
           <label>Prioridad<select #prioridad><option>ALTA</option><option>MEDIA</option><option>BAJA</option></select></label>
-          <button class="principal" [disabled]="ocupado()">Asignar al inspector</button>
+          <label>Inspector
+            <select #inspector required>
+              <option value="">Seleccionar inspector</option>
+              @for (cuenta of inspectores(); track cuenta.usuario) {
+                <option [value]="cuenta.usuario">{{ cuenta.usuario }}</option>
+              }
+            </select>
+          </label>
+          <button class="principal" [disabled]="ocupado() || cargando() || !inspectores().length">Asignar visita</button>
         </form>
+        @if (!cargando() && !error() && !inspectores().length) {
+          <p>Para asignar visitas, crea una cuenta con rol INSPECTOR en Usuarios.</p>
+        }
       }
       <label class="filtro">Estado
         <select (change)="filtro.set($any($event.target).value)">
@@ -56,6 +67,19 @@ interface Visita {
                target="_blank" rel="noopener noreferrer">Ver ubicación aproximada</a>
           }
           @if (v.hallazgos) { <p class="hallazgos">{{ v.hallazgos }}</p><p>Estado estructural {{ v.estructura?.toLowerCase()?.replace('_', ' ') }}</p> }
+          @if (admin() && (v.estado === 'ASIGNADA' || v.estado === 'EN_PROGRESO')) {
+            <form class="reasignar" (submit)="$event.preventDefault(); reasignar(v.id, destino.value)">
+              <label>Reasignar inspección {{ v.id }}
+                <select #destino required>
+                  <option value="">Elegir otro inspector</option>
+                  @for (cuenta of inspectores(); track cuenta.usuario) {
+                    @if (cuenta.usuario !== v.inspector) { <option [value]="cuenta.usuario">{{ cuenta.usuario }}</option> }
+                  }
+                </select>
+              </label>
+              <button [disabled]="ocupado()">Reasignar</button>
+            </form>
+          }
           @if (!admin() && v.estado === 'ASIGNADA') {
             <button class="principal" [disabled]="ocupado()" (click)="avanzar(v.id, 'EN_PROGRESO')">Iniciar visita</button>
           }
@@ -81,14 +105,15 @@ interface Visita {
     section { display: grid; gap: 16px; max-width: 960px; margin: auto }
     article, form { display: grid; gap: 10px }
     article { padding: 16px; border: 1px solid var(--linea); border-radius: 8px; background: var(--papel) }
-    .asignar { grid-template-columns: 2fr 1fr auto; align-items: end }
+    .asignar { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); align-items: end }
+    .reasignar { display: flex; flex-wrap: wrap; align-items: end }
     .filtro { max-width: 280px }
     .hallazgos { white-space: pre-wrap; overflow-wrap: anywhere }
     button { justify-self: start }
     @media (max-width: 640px) { .asignar { grid-template-columns: 1fr } }
   `,
 })
-export class Inspecciones {
+export class Inspecciones implements OnInit {
   readonly admin = input(false);
   private readonly http = inject(HttpClient);
   private readonly territorio = inject(Estado);
@@ -97,6 +122,7 @@ export class Inspecciones {
   readonly estados: EstadoVisita[] = ['ASIGNADA', 'EN_PROGRESO', 'EN_REVISION', 'VALIDADA'];
   readonly nombres: Record<EstadoVisita, string> = { ASIGNADA: 'Asignada', EN_PROGRESO: 'En progreso', EN_REVISION: 'En revisión', VALIDADA: 'Validada' };
   readonly visitas = signal<Visita[]>([]);
+  readonly inspectores = signal<{ usuario: string }[]>([]);
   readonly filtro = signal('');
   readonly visibles = computed(() => this.visitas().filter(v => !this.filtro() || v.estado === this.filtro()));
   readonly error = signal('');
@@ -104,13 +130,18 @@ export class Inspecciones {
   readonly cargando = signal(true);
   readonly ocupado = signal(false);
 
-  constructor() { void this.cargar(); }
+  ngOnInit() { void this.cargar(); }
 
   async cargar() {
     this.cargando.set(true);
     this.error.set('');
     try {
-      this.visitas.set(await firstValueFrom(this.http.get<Visita[]>('/api/inspecciones')));
+      const [visitas, inspectores] = await Promise.all([
+        firstValueFrom(this.http.get<Visita[]>('/api/inspecciones')),
+        this.admin() ? firstValueFrom(this.http.get<{ usuario: string }[]>('/api/usuarios/inspectores')) : Promise.resolve([]),
+      ]);
+      this.visitas.set(visitas);
+      this.inspectores.set(inspectores);
     } catch (e) {
       this.error.set(mensajeError(e));
     } finally {
@@ -118,11 +149,18 @@ export class Inspecciones {
     }
   }
 
-  asignar(inmueble: string, prioridad: string) {
-    return this.guardar(firstValueFrom(this.http.post('/api/inspecciones', { inmueble, prioridad })), 'Inspección asignada');
+  asignar(inmueble: string, prioridad: string, inspector: string) {
+    if (this.ocupado()) return;
+    return this.guardar(firstValueFrom(this.http.post('/api/inspecciones', { inmueble, prioridad, inspector })), 'Inspección asignada');
+  }
+
+  reasignar(id: number, inspector: string) {
+    if (this.ocupado()) return;
+    return this.guardar(firstValueFrom(this.http.patch('/api/inspecciones/' + id + '/inspector', { inspector })), 'Inspección reasignada');
   }
 
   avanzar(id: number, estado: EstadoVisita, hallazgos?: string, estructura?: string) {
+    if (this.ocupado()) return;
     return this.guardar(firstValueFrom(this.http.patch('/api/inspecciones/' + id, { estado, hallazgos, estructura })), 'Inspección actualizada');
   }
 

@@ -14,7 +14,11 @@ const PREFIJO = '#barrio/';
   template: `
     <header>
       <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)">CivicSense<small>Barranquilla</small></a>
-      <button class="ingreso" (click)="ingresar.emit()">Ingreso de funcionarios</button>
+      @if (e.sesion.actual()) {
+        <button class="ingreso" (click)="e.sesion.cerrar()">Salir</button>
+      } @else {
+        <button class="ingreso" (click)="ingresar.emit()">Iniciar sesión</button>
+      }
       <a class="sos" href="tel:123">Emergencias <b>123</b></a>
     </header>
     @if (e.origenDatos() && e.origenDatos() !== 'oficial') { <p class="origen">Datos de demostración. No muestran la situación real de los barrios.</p> }
@@ -119,7 +123,11 @@ const PREFIJO = '#barrio/';
         <footer>
           <button class="imprimir" (click)="imprimir()">Imprimir guía preventiva</button>
           <p>Esta página ayuda a prevenir y no envía alertas de emergencia. Muestra solo totales por barrio: las direcciones y los datos de las familias son reservados.</p>
-          <button class="enlace" (click)="ingresar.emit()">Ingreso de funcionarios</button>
+          @if (e.sesion.actual()) {
+            <button class="enlace" (click)="e.sesion.cerrar()">Salir</button>
+          } @else {
+            <button class="enlace" (click)="ingresar.emit()">Iniciar sesión</button>
+          }
         </footer>
       </div>
     </main>`,

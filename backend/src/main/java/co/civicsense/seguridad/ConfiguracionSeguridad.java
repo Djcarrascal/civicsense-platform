@@ -12,6 +12,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -66,9 +69,15 @@ class ConfiguracionSeguridad {
     }
 
     @Bean
-    JwtDecoder decodificador(PropiedadesSeguridad p) {
+    JwtDecoder decodificador(PropiedadesSeguridad p, Usuarios usuarios) {
         var decoder = NimbusJwtDecoder.withSecretKey(clave(p)).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("civicsense"));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer("civicsense"), jwt -> {
+            Object version = jwt.getClaim("cuenta_version");
+            String rol = jwt.getClaimAsString("scope");
+            if (version instanceof Number n && jwt.getSubject() != null && rol != null
+                    && usuarios.vigente(jwt.getSubject(), rol, n.longValue())) return OAuth2TokenValidatorResult.success();
+            return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Vuelve a iniciar sesión", null));
+        }));
         return decoder;
     }
 
