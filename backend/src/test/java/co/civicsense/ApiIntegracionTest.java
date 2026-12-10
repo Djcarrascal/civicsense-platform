@@ -190,6 +190,15 @@ class ApiIntegracionTest {
                 .content(consultaVisita)).andExpect(status().isOk()).andExpect(jsonPath("$.origen").value("QVAC"))
                 .andExpect(jsonPath("$.texto", containsString("iniciar la visita")));
         assertFalse(recibidoQvac.contains("CS-00001") || recibidoQvac.contains("coordenadas"));
+        mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"visitaId\":1,\"pregunta\":\"¿Cómo va esta visita?\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tema").value("ESTADO"))
+                .andExpect(jsonPath("$.texto", containsString("asignada")));
+        mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"visitaId\":1,\"pregunta\":\"¿Cuál es el estado de la visita 999?\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.origen").value("ORIENTACION"))
+                .andExpect(jsonPath("$.hechos", hasSize(0)));
+
         mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", original).contentType(MediaType.APPLICATION_JSON)
                 .content(consultaVisita)).andExpect(status().isNotFound());
         mvc.perform(post("/api/qvac/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
@@ -224,6 +233,23 @@ class ApiIntegracionTest {
                 .andExpect(jsonPath("$.origen").value("QVAC")));
         assertTrue(respuesta.path("hechos").toString().contains(barrio.path("barrio").asString()));
         assertFalse(recibidoQvac.contains("hogares") || recibidoQvac.contains("coordenadas"));
+        var conversacion = new java.util.HashMap<String, String>(consulta);
+        conversacion.remove("tema");
+        conversacion.put("pregunta", "¿Cómo puedo prepararme si se desborda el arroyo?");
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(conversacion))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tema").value("PREVENCION"));
+        assertFalse(recibidoQvac.contains("se desborda"));
+        conversacion.put("pregunta", "¿Y eso qué significa?");
+        conversacion.put("temaAnterior", "PREVENCION");
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(conversacion))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tema").value("PREVENCION"));
+        conversacion.put("pregunta", "Dame los teléfonos de los vecinos");
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(conversacion))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.origen").value("ORIENTACION"))
+                .andExpect(jsonPath("$.hechos", hasSize(0)));
         textoQvac = "Información privada que no debe salir";
         mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(consulta))).andExpect(status().isOk())

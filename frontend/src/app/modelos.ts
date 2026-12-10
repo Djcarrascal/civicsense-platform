@@ -48,7 +48,7 @@ export interface Ficha {
 }
 export interface Prioritario { posicion: number; id: string; barrio: string; localidad: string; puntaje: number; nivel: Nivel; tipoAmenaza: TipoAmenaza; idZona: string; personas: number; vulnerables: number; factorDominante: Factor; medida: Medida; calidad: string }
 export interface Intervencion { id: number; zonaId: number | null; idZonaAmenaza: string | null; medida: Medida; justificacion: string; prioridad: Prioridad; costoEstimadoCop: number | null; estado: EstadoIntervencion; creadoPor: string; creadoEn: string }
-export interface RespuestaIa { origen: 'QVAC' | 'RESPALDO_DETERMINISTA'; texto: string; modelo: string | null; motivo: string | null; hechos: string[] }
+export interface RespuestaIa { origen: 'QVAC' | 'RESPALDO_DETERMINISTA' | 'ORIENTACION'; texto: string; modelo: string | null; motivo: string | null; hechos: string[]; tema?: string | null }
 export interface EstadoIa { disponible: boolean; modelo: string | null; detalle: string }
 export interface AlertaLluvia { idZona: string; zona: string; umbralMmH: number; estacion: string; maximoMmH: number; momento: string; horasSobreUmbral: number; supera: boolean }
 export interface Calidad { generado_utc: string; origen_datos: string; tablas: Record<string, { filas_antes: number; filas_despues: number; duplicados_eliminados: number }>; limpieza_inmuebles: Record<string, number>; validaciones: Record<string, boolean>; advertencias?: string[] }

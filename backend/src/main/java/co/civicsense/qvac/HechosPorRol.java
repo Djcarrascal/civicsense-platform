@@ -10,10 +10,12 @@ import org.springframework.stereotype.Service;
 
 @Service
 class HechosPorRol {
-    enum TemaVisita { ESTADO, PROXIMO_PASO }
+    enum TemaVisita { ESTADO, PROXIMO_PASO, PRIORIDAD, UBICACION }
     enum TemaBarrio { AMENAZAS, PREVENCION, EVALUACION }
     record Visita(String estado, String prioridad, String barrio) {}
-    record ConsultaHechos(String pregunta, List<String> hechos) {}
+    record ConsultaHechos(String pregunta, List<String> hechos, String tema) {
+        static ConsultaHechos aclarar(String texto) { return new ConsultaHechos(texto, List.of(), null); }
+    }
 
     private final JdbcClient db;
     private final ServicioPlan plan;
@@ -25,13 +27,15 @@ class HechosPorRol {
         this.territorio = territorio;
     }
 
-    ConsultaHechos visita(String inspector, long id, TemaVisita tema) {
+    ConsultaHechos visita(String inspector, long id, TemaVisita sugerido, String pregunta, TemaVisita anterior) {
         var visita = db.sql("""
                 SELECT x.estado, x.prioridad, i.barrio
                 FROM inspecciones x LEFT JOIN inmuebles i ON i.id_inmueble = x.inmueble
                 WHERE x.id = :id AND x.inspector = :inspector
                 """).param("id", id).param("inspector", inspector).query(Visita.class).optional()
                 .orElseThrow(() -> ErrorNegocio.noEncontrado("La inspección"));
+        TemaVisita tema = sugerido == null ? TemasConversacion.visita(pregunta, id, anterior) : sugerido;
+        if (tema == null) return ConsultaHechos.aclarar("Puedo ayudarte con el estado, la prioridad, el barrio y el siguiente paso de la visita seleccionada. ¿Qué quieres saber sobre esa visita?");
         String estado = switch (visita.estado()) {
             case "ASIGNADA" -> "asignada";
             case "EN_PROGRESO" -> "en progreso";
@@ -45,16 +49,36 @@ class HechosPorRol {
             case "EN_REVISION" -> "La visita está pendiente de validación por un administrador.";
             default -> "La visita ya fue validada.";
         };
-        var hechos = new ArrayList<String>();
-        hechos.add(tema == TemaVisita.ESTADO ? "La visita está " + estado + "." : paso);
-        hechos.add("La prioridad asignada es " + visita.prioridad().toLowerCase(java.util.Locale.ROOT) + ".");
-        if (visita.barrio() != null) hechos.add("La ubicación corresponde al barrio " + limpiar(visita.barrio()) + ".");
-        return new ConsultaHechos(tema == TemaVisita.ESTADO ? "¿En qué estado está la visita?" : "¿Cuál es el próximo paso?", hechos);
+        String prioridad = "La prioridad asignada es " + visita.prioridad().toLowerCase(java.util.Locale.ROOT) + ".";
+        String ubicacion = visita.barrio() == null ? "Esta visita no tiene un barrio asociado en la base vigente."
+                : "La ubicación corresponde al barrio " + limpiar(visita.barrio()) + ".";
+        var hechos = switch (tema) {
+            case ESTADO -> List.of("La visita está " + estado + ".", prioridad, ubicacion);
+            case PROXIMO_PASO -> List.of(paso, prioridad, ubicacion);
+            case PRIORIDAD -> List.of(prioridad, "La visita está " + estado + ".");
+            case UBICACION -> List.of(ubicacion);
+        };
+        if (sugerido == null && TemasConversacion.seguimiento(pregunta)) {
+            hechos = switch (tema) {
+                case ESTADO, PROXIMO_PASO -> List.of("La visita está " + estado + ". " + paso, prioridad);
+                case PRIORIDAD -> List.of(prioridad + " La prioridad se registra al asignar la visita.");
+                case UBICACION -> List.of(ubicacion + " En Trabajo de campo puedes consultar el mapa de tus visitas.");
+            };
+        }
+        var consulta = switch (tema) {
+            case ESTADO -> "¿En qué estado está la visita?";
+            case PROXIMO_PASO -> "¿Cuál es el próximo paso?";
+            case PRIORIDAD -> "¿Qué prioridad tiene la visita?";
+            case UBICACION -> "¿En qué barrio está la visita?";
+        };
+        return new ConsultaHechos(consulta, hechos, tema.name());
     }
 
-    ConsultaHechos barrio(String nombre, String localidad, TemaBarrio tema) {
+    ConsultaHechos barrio(String nombre, String localidad, TemaBarrio sugerido, String texto, TemaBarrio anterior) {
         var barrio = plan.barrios().stream().filter(b -> b.barrio().equals(nombre) && b.localidad().equals(localidad))
                 .findFirst().orElseThrow(() -> ErrorNegocio.noEncontrado("El barrio"));
+        TemaBarrio tema = sugerido == null ? TemasConversacion.barrio(texto, anterior) : sugerido;
+        if (tema == null) return ConsultaHechos.aclarar("Puedo responder sobre las amenazas, los datos públicos y la prevención en el barrio seleccionado. ¿Qué quieres saber sobre tu barrio?");
         var tipos = territorio.zonasAmenaza().stream().filter(z -> barrio.zonas().contains(z.id()))
                 .map(RepositorioTerritorio.ZonaAmenaza::tipoAmenaza).distinct().toList();
         var hechos = new ArrayList<String>();
@@ -83,8 +107,16 @@ class HechosPorRol {
                 if (hechos.isEmpty()) hechos.add("Los conteos de este barrio están reservados para proteger a los grupos pequeños.");
             }
         }
+        if (sugerido == null && TemasConversacion.seguimiento(texto)) {
+            String detalle = switch (tema) {
+                case AMENAZAS -> "El mapa muestra las amenazas identificadas en las zonas evaluadas del barrio.";
+                case PREVENCION -> "Consulta la guía del barrio para saber cómo prepararte y qué hacer si ocurre una emergencia.";
+                case EVALUACION -> "Los resultados describen los inmuebles que se evaluaron dentro de zonas de amenaza.";
+            };
+            hechos.addFirst(detalle);
+        }
         hechos.add("Barrio " + limpiar(barrio.barrio()) + ", localidad " + limpiar(barrio.localidad()) + ".");
-        return new ConsultaHechos(pregunta, hechos);
+        return new ConsultaHechos(pregunta, hechos, tema.name());
     }
 
     private static String limpiar(String s) {

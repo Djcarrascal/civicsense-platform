@@ -32,7 +32,7 @@ Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre 
 - **INSPECTOR:** en **Trabajo de campo → Consultar mis visitas con QVAC**, elige una asignación propia y consulta su estado o el siguiente paso.
 - **CIUDADANO:** busca tu barrio y abre **Preguntar a QVAC por mi barrio**. Puedes consultar amenazas, prevención y resultados públicos sin iniciar sesión.
 
-Cada respuesta identifica su origen y permite ver los datos utilizados. En Inspector y Ciudadanía, QVAC selecciona frases verificadas a partir de temas guiados. ADMIN admite preguntas escritas.
+Los tres portales admiten preguntas escritas y ofrecen sugerencias para empezar. Inspector y Ciudadanía pueden pedir una aclaración sobre el último tema de la visita o del barrio seleccionado. Cada respuesta identifica su origen y permite ver los datos utilizados. En esos dos portales, CivicSense interpreta la pregunta y QVAC selecciona frases verificadas del contexto autorizado.
 
 ```bash
 docker compose --profile ia up -d --build --wait

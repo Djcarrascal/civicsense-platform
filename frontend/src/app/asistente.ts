@@ -60,7 +60,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
             <article class="pregunta"><p class="subtitulo">Tu consulta</p><p>{{ turno.pregunta }}</p></article>
             @if (turno.respuesta; as r) {
               <article class="respuesta">
-                <p class="subtitulo">{{ r.origen === 'QVAC' ? (modo() === 'admin' ? 'QVAC local' : 'Selección de QVAC') : 'Respuesta por reglas' }}</p>
+                <p class="subtitulo">{{ r.origen === 'QVAC' ? 'QVAC local' : r.origen === 'ORIENTACION' ? 'Asistente' : 'Respuesta por reglas' }}</p>
                 <p class="texto">{{ r.texto }}</p>
                 @if (r.motivo) { <p class="chico tenue">{{ r.motivo }}</p> }
                 @if (r.hechos.length) {
@@ -78,20 +78,19 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
         </div>
       }
 
-      @if (modo() === 'admin') { <form (submit)="$event.preventDefault(); preguntar(campo.value, campo)">
+      <form (submit)="$event.preventDefault(); preguntar(campo.value, campo)">
         <label>Tu pregunta
-          <textarea #campo required maxlength="400" rows="3" placeholder="Por ejemplo, ¿qué explica el riesgo de esta zona?"
+          <textarea #campo required maxlength="400" rows="3" [placeholder]="ejemplo()"
             [disabled]="ocupado() || !seleccion() || deshabilitado()"></textarea>
         </label>
+        @if (modo() !== 'admin') { <p class="tenue chico">{{ alcance() }}</p> }
         <div class="fila">
           <button type="submit" class="principal" [disabled]="ocupado() || !seleccion() || deshabilitado()">Enviar pregunta</button>
           @if (turnos().length && !ocupado()) {
             <button type="button" (click)="turnos.set([])">Limpiar consultas</button>
           }
         </div>
-      </form> } @else if (turnos().length && !ocupado()) {
-        <button type="button" class="limpiar" (click)="turnos.set([])">Limpiar consultas</button>
-      }
+      </form>
       </div>
     </section>`,
   styles: `
@@ -113,7 +112,6 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
     .contexto span { color: var(--tenue); font-size: 13px }
     .sugerencias button { display: inline-flex; align-items: center; gap: 7px; text-align: left; min-height: 42px; color: #165b4d; border-color: #bcd4c7; font-size: 14px }
     .sugerencias button span { font-weight: 800; color: #397c6a }
-    .limpiar { justify-self: start }
     .conversacion { display: grid; gap: 9px }
     article { padding: 13px 16px; border-radius: 13px; border: 1px solid var(--linea); display: grid; gap: 5px; overflow-wrap: anywhere }
     article .subtitulo { margin: 0 }
@@ -177,6 +175,14 @@ export class Asistente {
     return b ? { clave: b.localidad + '/' + b.barrio, nombre: b.barrio, referencia: { barrio: b.barrio, localidad: b.localidad } } : null;
   });
   readonly titulo = computed(() => ({ admin: 'Asistente territorial', inspector: 'Asistente de visitas', ciudadano: 'Asistente de tu barrio' })[this.modo()]);
+  readonly ejemplo = computed(() => ({
+    admin: '¿Qué explica el riesgo de esta zona?',
+    inspector: '¿Cómo va esta visita? ¿Qué hago después?',
+    ciudadano: '¿Qué riesgos hay en mi barrio? ¿Cómo puedo prepararme?',
+  })[this.modo()]);
+  readonly alcance = computed(() => this.modo() === 'inspector'
+    ? 'Puedes preguntar por la visita que elegiste.'
+    : 'Puedes preguntar por las amenazas, la prevención y los datos públicos de este barrio.');
   readonly introduccion = computed(() => ({
     admin: 'Explora prioridades, factores de riesgo y medidas del plan por zona.',
     inspector: 'Consulta el estado y el siguiente paso de tus asignaciones.',
@@ -235,13 +241,15 @@ export class Asistente {
     if (!zona || !pregunta || pregunta.length > 400 || this.ocupado() || this.deshabilitado()) return;
     this.ocupado.set(true);
     const id = ++this.consulta;
+    const temaAnterior = this.turnos().filter(t => t.respuesta?.tema).at(-1)?.respuesta?.tema;
     if (campo) campo.value = '';
     this.turnos.update(t => [...t.slice(-19), { id, pregunta }]);
     try {
       const modo = this.modo();
       const ruta = modo === 'admin' ? '/api/qvac/consulta' : '/api/qvac/' + modo + '/consulta';
+      const entrada = tema ? { tema } : { pregunta, temaAnterior };
       const respuesta = await firstValueFrom(this.http.post<RespuestaIa>(ruta, {
-        ...zona.referencia, ...(modo === 'admin' ? { pregunta } : { tema }),
+        ...zona.referencia, ...(modo === 'admin' ? { pregunta } : entrada),
       }).pipe(takeUntilDestroyed(this.destroy)));
       if (id === this.consulta && this.seleccion()?.clave === zona.clave) this.turnos.update(t => t.map(x => x.id === id ? { ...x, respuesta } : x));
     } catch (err) {

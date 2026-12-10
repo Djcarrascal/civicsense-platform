@@ -32,13 +32,18 @@ import org.springframework.web.client.RestClientException;
 @RestController
 @RequestMapping("/api/qvac")
 class QvacController {
-    enum Origen { QVAC, RESPALDO_DETERMINISTA }
+    enum Origen { QVAC, RESPALDO_DETERMINISTA, ORIENTACION }
     record Consulta(Long zonaId, String idZonaAmenaza, @NotBlank @Size(max = 400) String pregunta) {}
-    record ConsultaVisita(@NotNull @Positive Long visitaId, @NotNull HechosPorRol.TemaVisita tema) {}
+    record ConsultaVisita(@NotNull @Positive Long visitaId, HechosPorRol.TemaVisita tema,
+                          @Size(max = 400) String pregunta, HechosPorRol.TemaVisita temaAnterior) {}
     record ConsultaBarrio(@NotBlank @Size(max = 180) String barrio, @NotBlank @Size(max = 180) String localidad,
-                           @NotNull HechosPorRol.TemaBarrio tema) {}
+                           HechosPorRol.TemaBarrio tema, @Size(max = 400) String pregunta, HechosPorRol.TemaBarrio temaAnterior) {}
     /** modelo solo viene cuando la respuesta la generó QVAC; motivo solo cuando se usó el respaldo. */
-    record Respuesta(Origen origen, String texto, String modelo, String motivo, List<String> hechos) {}
+    record Respuesta(Origen origen, String texto, String modelo, String motivo, List<String> hechos, String tema) {
+        Respuesta(Origen origen, String texto, String modelo, String motivo, List<String> hechos) {
+            this(origen, texto, modelo, motivo, hechos, null);
+        }
+    }
     record EstadoIa(boolean disponible, String modelo, String detalle) {}
     private record Peticion(List<String> hechos, String pregunta, boolean seleccionar) {}
     private record Generada(String texto, String modelo) {}
@@ -104,22 +109,33 @@ class QvacController {
 
     @PostMapping("/inspector/consulta")
     Respuesta consultarVisita(@Valid @RequestBody ConsultaVisita c, Authentication actor) {
-        return consultarHechos(hechosPorRol.visita(actor.getName(), c.visitaId(), c.tema()), true);
+        validarPregunta(c.tema(), c.pregunta());
+        return consultarHechos(hechosPorRol.visita(actor.getName(), c.visitaId(), c.tema(), c.pregunta(), c.temaAnterior()), true);
     }
 
     @PostMapping("/ciudadano/consulta")
     Respuesta consultarBarrio(@Valid @RequestBody ConsultaBarrio c) {
+        validarPregunta(c.tema(), c.pregunta());
+        var contexto = hechosPorRol.barrio(c.barrio(), c.localidad(), c.tema(), c.pregunta(), c.temaAnterior());
         boolean turno = consultaPublica.tryAcquire();
         try {
-            return consultarHechos(hechosPorRol.barrio(c.barrio(), c.localidad(), c.tema()), turno);
+            return consultarHechos(contexto, turno);
         } finally {
             if (turno) consultaPublica.release();
+        }
+    }
+
+    private static void validarPregunta(Enum<?> tema, String pregunta) {
+        boolean escrita = pregunta != null && !pregunta.isBlank();
+        if (escrita == (tema != null)) {
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "pregunta_invalida", "Escribe una pregunta o elige un tema");
         }
     }
 
     /** El modelo selecciona frases verificadas. Nunca se devuelve texto libre en los portales restringidos. */
     private Respuesta consultarHechos(HechosPorRol.ConsultaHechos contexto, boolean usarModelo) {
         var hechos = contexto.hechos();
+        if (contexto.tema() == null) return new Respuesta(Origen.ORIENTACION, contexto.pregunta(), null, null, hechos);
         String motivo = "QVAC está ocupado";
         if (usarModelo) {
             try {
@@ -132,7 +148,7 @@ class QvacController {
                         var frases = new java.util.ArrayList<String>();
                         frases.add(hechos.getFirst());
                         for (int indice : seleccion) if (indice != 1) frases.add(hechos.get(indice - 1));
-                        return new Respuesta(Origen.QVAC, String.join(" ", frases), g.modelo(), null, hechos);
+                        return new Respuesta(Origen.QVAC, String.join(" ", frases), g.modelo(), null, hechos, contexto.tema());
                     }
                 }
                 motivo = "La selección de QVAC no pasó la verificación";
@@ -140,7 +156,7 @@ class QvacController {
                 motivo = "Servicio de inteligencia artificial no disponible";
             }
         }
-        return new Respuesta(Origen.RESPALDO_DETERMINISTA, String.join(" ", hechos), null, motivo, hechos);
+        return new Respuesta(Origen.RESPALDO_DETERMINISTA, String.join(" ", hechos), null, motivo, hechos, contexto.tema());
     }
 
     private HechosZona hechos(Consulta c) {
