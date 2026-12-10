@@ -133,7 +133,8 @@ const PREFIJO = '#barrio/';
     h1:focus { outline: 0 }
     .portada p { max-width: 34ch; font-size: 18px; line-height: 1.4 }
     form { display: flex; margin-top: 6px }
-    form input { flex: 1; height: 54px; padding: 0 14px; border: 0; border-radius: 6px 0 0 6px; font-size: 18px; color: var(--tinta) }
+    form input { -webkit-appearance: none; appearance: none; flex: 1; height: 54px; padding: 0 14px; border: 0; border-radius: 6px 0 0 6px; font-size: 18px; color: var(--tinta) }
+    form input::placeholder { color: var(--tenue); opacity: 1 }
     form button { height: 54px; padding: 0 20px; border: 0; border-radius: 0 6px 6px 0; background: var(--acento); color: var(--tinta); font-size: 17px; font-weight: 800 }
     .portada :focus-visible { outline-color: #fff }
     .portada form :focus-visible { outline: 3px solid var(--tinta); outline-offset: -3px }
@@ -151,7 +152,9 @@ const PREFIJO = '#barrio/';
     .bloque h2 { font-size: 25px; font-weight: 800 }
     .bloque h3 { font-size: 18px; font-weight: 800 }
     .abajo > .bloque + .bloque, footer { border-top: 1px solid var(--linea) }
-    .casas { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 400px }
+    .casas { display: flex; gap: 4px }
+    /* Ancho y alto explícitos: Safari no deduce el tamaño de un SVG que solo trae viewBox. */
+    .casas svg { display: block; flex: none; width: min(36px, 7.6vw); height: min(36px, 7.6vw) }
     .casas path { fill: #fff; stroke: #8792a5; stroke-width: 1.5; stroke-linejoin: round }
     .casas .si path { fill: var(--alto); stroke: #9c4a00 }
     .dato { font-size: 22px; line-height: 1.3 }
