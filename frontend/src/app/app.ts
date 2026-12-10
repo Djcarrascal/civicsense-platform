@@ -61,7 +61,7 @@ import { PanelDetalle } from './panel-detalle';
           @if (izquierda() && !e.vista()) { <app-panel-capas /> }
           @if (e.vista()) { <app-hoja /> }
           @if (e.seleccion()) { <app-panel-detalle (consultar)="brisaAdmin.abrir($event)" /> }
-          <app-brisa #brisaAdmin modo="admin" />
+          <app-brisa #brisaAdmin modo="admin" [ocultarBoton]="!!e.seleccion() && e.seleccion()?.tipo !== 'borrador'" />
           @if (e.cargando()) { <p class="cargando" role="status">Cargando el territorio…</p> }
         </main>
       }

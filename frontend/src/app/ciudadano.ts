@@ -136,7 +136,7 @@ const PREFIJO = '#barrio/';
         </footer>
       </div>
     </main>
-    <app-brisa #brisa [barrio]="barrio()" [porLocalidad]="porLocalidad()" />`,
+    <app-brisa #brisa [barrio]="barrio()" [porLocalidad]="porLocalidad()" [ocultarBoton]="!!zonaTocada()" />`,
   styles: `
     @media print { button, form, .mapa, .paisaje, .recordatorio { display: none !important } }
     :host { display: block; min-height: 100dvh; background: var(--fondo); font-size: 16px }

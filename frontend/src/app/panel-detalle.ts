@@ -53,7 +53,23 @@ import { ResumenZona } from './resumen-zona';
       <h2>{{ x.inmueble.id }}</h2>
       <p class="chico tenue">{{ x.inmueble.barrio }}, {{ x.inmueble.localidad }}</p>
       <div class="puntaje"><strong>{{ x.principal.puntaje }}</strong><div><span class="etiqueta" [class]="x.principal.nivel">{{ t(x.principal.nivel) }}</span><p class="chico">{{ t(x.principal.tipoAmenaza) }}, {{ x.principal.zona }}</p></div></div>
-      <ng-container [ngTemplateOutlet]="consulta" />
+      <div class="fila acciones-inmueble">
+        <ng-container [ngTemplateOutlet]="consulta" />
+        <button type="button" class="contacto" aria-haspopup="dialog" (click)="simulada.set(false); contacto.showModal()">Contacto del habitante</button>
+      </div>
+      <dialog #contacto class="dialogo-contacto" aria-labelledby="titulo-contacto" aria-describedby="descripcion-contacto">
+        <div class="contenido-contacto">
+          <p class="subtitulo">Modo de prueba</p>
+          <h3 id="titulo-contacto">Contacto del habitante</h3>
+          <p class="chico tenue">{{ x.inmueble.id }} · {{ x.inmueble.barrio }}</p>
+          <p id="descripcion-contacto">Puedes simular una solicitud de visita. El contacto y el envío de solicitudes están pendientes de implementación.</p>
+          @if (simulada()) { <p class="nota" role="status">Simulación completada. No se creó una visita ni se notificó al habitante.</p> }
+          <div class="fila">
+            <button type="button" autofocus (click)="contacto.close()">Cerrar</button>
+            @if (!simulada()) { <button type="button" class="principal" (click)="simulada.set(true)">Simular solicitud de visita</button> }
+          </div>
+        </div>
+      </dialog>
       @for (a of x.advertencias; track a) { <p class="nota">{{ a }}.</p> }
       <section>
         <h3>Qué subió el puntaje</h3>
@@ -91,6 +107,13 @@ import { ResumenZona } from './resumen-zona';
   styles: `
     :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 14px; overflow-y: auto; padding: 18px; background: var(--papel); border-left: 1px solid var(--linea) }
     .consultar { justify-self: start }
+    .acciones-inmueble button, .contenido-contacto button { min-height: 44px }
+    .contacto { color: var(--accion); border-color: #a8bce2 }
+    .dialogo-contacto { width: min(420px, calc(100% - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--linea); border-radius: 16px; color: var(--tinta); background: var(--papel); box-shadow: var(--sombra) }
+    .dialogo-contacto::backdrop { background: #17263555 }
+    .contenido-contacto { display: grid; gap: 10px; padding: clamp(16px, 4vw, 24px) }
+    .contenido-contacto h3 { font-size: 22px }
+    .contenido-contacto .subtitulo { margin: 0 }
     .cerrar { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-color: transparent }
     h2 { padding-right: 40px; overflow-wrap: anywhere }
     form, section { display: grid; gap: 10px }
@@ -98,7 +121,7 @@ import { ResumenZona } from './resumen-zona';
     form { padding-bottom: 16px; border-bottom: 1px solid var(--linea) }
     .peligro { background: #a50d26; border-color: #a50d26; color: #fff }
     .puntaje { display: flex; gap: 14px; align-items: center }
-    .puntaje strong { font-size: 60px; line-height: 1; letter-spacing: -0.03em }
+    .puntaje strong { flex: none; font-size: 60px; line-height: 1; letter-spacing: -0.03em }
     .factor { display: grid; gap: 4px }
     .cab { display: flex; gap: 8px; align-items: baseline }
     .cab .n { margin-left: auto }
@@ -118,6 +141,7 @@ export class PanelDetalle {
   readonly amenazas: TipoAmenaza[] = ['inundacion', 'deslizamiento', 'incendio_forestal'];
   readonly prioridades: Prioridad[] = ['ALTA', 'MEDIA', 'BAJA'];
 
+  readonly simulada = signal(false);
   readonly ficha = signal<Ficha | null>(null);
   readonly analisis = signal<Analisis | null>(null);
   readonly cargando = signal(false);

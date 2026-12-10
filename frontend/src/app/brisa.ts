@@ -17,11 +17,11 @@ import { BarrioPublico } from './modelos';
       </svg>
     </ng-template>
 
-    <button type="button" class="flotante" aria-label="Abrir chat con Brisa" aria-haspopup="dialog"
-      aria-controls="dialogo-brisa" [attr.aria-expanded]="brisaAbierta()" (click)="abrir()">
+    <button type="button" class="flotante" #flotante [class.oculto]="ocultarBoton() || brisaAbierta()" aria-label="Abrir chat con Brisa" aria-haspopup="dialog"
+      aria-controls="dialogo-brisa" [attr.aria-expanded]="brisaAbierta()" (click)="abrirDesdeBoton()">
       <ng-container [ngTemplateOutlet]="robot" /><span>Brisa</span>
     </button>
-    <dialog #dialogo id="dialogo-brisa" class="dialogo-brisa" aria-labelledby="brisa-titulo" (close)="brisaAbierta.set(false)">
+    <dialog #dialogo id="dialogo-brisa" class="dialogo-brisa" aria-labelledby="brisa-titulo" (close)="alCerrar()">
       <header class="cab-brisa">
         <ng-container [ngTemplateOutlet]="robot" />
         <div><h2 id="brisa-titulo">Brisa</h2><p>{{ subtitulo() }}</p></div>
@@ -59,6 +59,7 @@ import { BarrioPublico } from './modelos';
     :host { display: contents }
     @media print { :host { display: none } }
     .flotante { position: fixed; z-index: 6; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 7px; min-height: 54px; padding: 8px 15px 8px 11px; border: 2px solid white; border-radius: 30px; background: var(--accion); color: white; font-weight: 850; box-shadow: 0 6px 24px #173e7460 }
+    .flotante.oculto { visibility: hidden }
     .flotante svg, .cab-brisa svg { width: 30px; height: 30px; flex: none }
     .dialogo-brisa { width: min(430px, calc(100% - 24px)); max-width: none; max-height: min(720px, calc(100dvh - 24px)); inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--linea); border-radius: 20px; color: var(--tinta); background: var(--papel); box-shadow: 0 18px 44px #17263540 }
     .dialogo-brisa[open] { display: flex; flex-direction: column }
@@ -79,6 +80,7 @@ import { BarrioPublico } from './modelos';
 `,
 })
 export class Brisa {
+  readonly ocultarBoton = input(false);
   readonly modo = input<'ciudadano' | 'admin' | 'inspector'>('ciudadano');
   readonly barrio = input<BarrioPublico | null>(null);
   readonly porLocalidad = input<readonly { localidad: string; barrios: readonly BarrioPublico[] }[]>([]);
@@ -95,6 +97,20 @@ export class Brisa {
   private readonly nombreBarrioBrisa = signal('');
   readonly barrioBrisa = computed(() => this.e.barrios().find(b => b.barrio === this.nombreBarrioBrisa()) ?? null);
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
+
+  private readonly flotante = viewChild.required<ElementRef<HTMLButtonElement>>('flotante');
+  private desdeBoton = false;
+
+  abrirDesdeBoton() {
+    this.desdeBoton = true;
+    this.abrir();
+  }
+
+  alCerrar() {
+    this.brisaAbierta.set(false);
+    if (this.desdeBoton && !this.ocultarBoton()) requestAnimationFrame(() => this.flotante()?.nativeElement.focus());
+    this.desdeBoton = false;
+  }
 
   abrir(zona?: Contexto | null) {
     if (zona !== undefined) this.zonaBrisa.set(zona);
