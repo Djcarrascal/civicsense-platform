@@ -59,4 +59,22 @@ class PlanTest {
         assertEquals(200, new Costos.Tarifas(Map.of("REUBICACION", 100L)).costo(c, Medida.REUBICAR));
         assertThrows(IllegalStateException.class, () -> new Costos.Tarifas(Map.of()).costo(c, Medida.MITIGAR));
     }
+
+    @Test
+    void laZonaSoloSeMitigaSiYaHayRiesgoCritico() {
+        assertEquals(Medida.MITIGAR, ReglasMedida.paraZona(100, 5, 60, 30, Map.of()).medida(), "justo en el mínimo");
+        assertEquals(Medida.VIGILAR, ReglasMedida.paraZona(100, 4, 60, 25, Map.of()).medida(), "casi sin críticos y mucho por verificar");
+        assertEquals(Medida.COMUNICAR, ReglasMedida.paraZona(100, 0, 60, 24, Map.of()).medida(), "sin críticos y con información");
+        assertEquals(Medida.VIGILAR, ReglasMedida.paraZona(100, 10, 39, 30, Map.of()).medida(), "poco riesgo alto");
+        assertEquals(Medida.REUBICAR, ReglasMedida.paraZona(100, 30, 60, 30, Map.of(Medida.REUBICAR, 20)).medida());
+        assertTrue(ReglasMedida.paraZona(50, 0, 28, 17, Map.of()).regla().startsWith("No hay inmuebles críticos y el 34 %"));
+    }
+
+    @Test
+    void describeLaObraSegunLaAmenaza() {
+        Caso agua = caso(false, false, false, 1, ev("A", "inundacion", 90, 70, 50, 50)), ladera = caso(false, false, false, 1, ev("B", "deslizamiento", 90, 70, 50, 50));
+        assertEquals("Mitigar: control y limpieza del cauce en 2 inmuebles y muro de contención y drenaje en 1 inmueble. Además, reubicar 1 e informar a las familias de 1",
+                DescripcionPlan.redactar(Medida.MITIGAR, Map.of(Medida.MITIGAR, List.of(agua, agua, ladera), Medida.REUBICAR, List.of(agua), Medida.COMUNICAR, List.of(agua)), 0));
+        assertEquals("Vigilar: visita técnica y control de ocupación en 17 inmuebles (16 de ellos en riesgo alto o crítico)", DescripcionPlan.redactar(Medida.VIGILAR, Map.of(Medida.VIGILAR, List.of(agua)), 17));
+    }
 }

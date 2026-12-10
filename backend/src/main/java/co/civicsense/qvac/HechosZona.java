@@ -30,6 +30,7 @@ record HechosZona(String nombre, Resumen r, List<CruceAmenaza> amenazas, String 
         var v = r.vulnerablesCritico();
         l.add("En inmuebles críticos viven " + v.menores5() + " menores de 5 años, " + v.adultosMayores() + " adultos mayores y " + v.discapacidad() + " personas con discapacidad");
         l.add("Medida principal propuesta: " + medida(r.medidaPrincipal().name()) + ". Razón: " + r.reglaPrincipal());
+        l.add("Qué hacer en la zona: " + r.queHacer());
         r.medidas().forEach(m -> l.add("Grupo " + medida(m.medida().name()) + ": " + m.inmuebles() + " inmuebles, " + m.personas() + " personas, costo de referencia " + millones(m.costoCop())));
         l.add("Costo de referencia total: " + millones(r.costoTotalCop()));
         l.add("Escenario si se ejecuta la propuesta: los inmuebles críticos pasarían de " + r.meta().criticosAntes() + " a " + r.meta().criticosDespues());

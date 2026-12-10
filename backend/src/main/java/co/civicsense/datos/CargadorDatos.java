@@ -42,6 +42,7 @@ class CargadorDatos implements ApplicationRunner {
     /**
      * Un par por cada amenaza que alcanza al inmueble: la declarada en la fuente y, además,
      * cualquier polígono de otra zona que lo cubra (ST_Covers incluye el borde).
+     * Los contornos provisionales no tienen nivel de amenaza y por eso no cuentan.
      */
     private static final String PARES = """
             WITH pares AS (
@@ -53,7 +54,7 @@ class CargadorDatos implements ApplicationRunner {
                           FROM zonas_amenaza_elementos c WHERE c.id_zona = z.id_zona AND c.elemento = 'cauce'),
                        NULL
                 FROM inmuebles i
-                JOIN zonas_amenaza_elementos e ON e.elemento = 'poligono' AND ST_Covers(e.geom, i.geom)
+                JOIN zonas_amenaza_elementos e ON e.elemento = 'poligono' AND e.nivel_amenaza IS NOT NULL AND ST_Covers(e.geom, i.geom)
                 JOIN zonas_amenaza z ON z.id_zona = e.id_zona AND z.id_zona <> i.id_zona
                 GROUP BY i.id_inmueble, i.geom, z.id_zona, z.tipo_amenaza
             ), social AS (
@@ -135,7 +136,7 @@ class CargadorDatos implements ApplicationRunner {
         for (JsonNode f : json.readTree(leer("zonas_amenaza.geojson")).path("features")) {
             JsonNode p = f.path("properties");
             String id = p.path("id_zona").asString();
-            JsonNode umbral = p.path("umbral_lluvia_mm_24h");
+            JsonNode umbral = p.path("umbral_lluvia_mm_h");
             jdbc.update("INSERT INTO zonas_amenaza VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", id, p.path("nombre").asString(),
                     p.path("tipo_amenaza").asString(), p.path("localidad").asString(), umbral.isNumber() ? umbral.asDouble() : null,
                     p.path("fuente").asString("desconocida"));

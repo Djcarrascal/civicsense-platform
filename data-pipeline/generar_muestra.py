@@ -7,7 +7,7 @@ legible, pero no representa ningún mapa oficial de amenaza.
 Siembra errores intencionales (duplicados, coordenadas invertidas, barrios en
 mayúsculas, vacíos) para que el ETL tenga algo real que detectar y corregir.
 
-Uso: python generar_muestra.py [--salida data/raw] [--semilla 2026]
+Uso: python generar_muestra.py [--salida data/muestra_propia] [--semilla 2026]
 """
 
 from __future__ import annotations
@@ -162,7 +162,7 @@ def generar(salida: Path, semilla: int) -> None:
             alta, fuera = escalar(media, 0.55), escalar(media, 1.2)
         geo[zid] = (linea, media, alta, fuera)
         base = {"id_zona": zid, "nombre": nombre, "tipo_amenaza": amenaza, "localidad": localidad,
-                "umbral_lluvia_mm_24h": umbral, "fuente": "sintetico"}
+                "umbral_lluvia_mm_h": umbral, "fuente": "sintetico"}
         for nivel, anillo in (("media", media), ("alta", alta)):
             ring = [[round(c, 6) for c in a_lonlat(centro, *p)] for p in anillo]
             ring[-1] = ring[0]
@@ -305,7 +305,7 @@ def escribir(ruta: Path, columnas, filas) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--salida", type=Path, default=Path(__file__).parent / "data" / "raw")
+    ap.add_argument("--salida", type=Path, default=Path(__file__).parent / "data" / "muestra_propia")
     ap.add_argument("--semilla", type=int, default=2026)
     a = ap.parse_args()
     generar(a.salida, a.semilla)

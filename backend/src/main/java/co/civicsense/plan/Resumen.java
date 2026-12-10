@@ -9,7 +9,7 @@ import java.util.Map;
 public record Resumen(int inmuebles, int hogares, int personas, Map<NivelRiesgo, Conteo> porNivel, double riesgoPromedio, int riesgoMaximo,
                       int criticos, PoblacionVulnerable vulnerablesCritico, int vulnerablesAltoCritico,
                       Map<Factor, Double> aportePromedio, Map<Factor, Integer> factorDominante, Informacion informacion,
-                      Medida medidaPrincipal, String reglaPrincipal, List<GrupoMedida> medidas, Long costoTotalCop, Meta meta) {
+                      Medida medidaPrincipal, String reglaPrincipal, String queHacer, List<GrupoMedida> medidas, Long costoTotalCop, Meta meta) {
     public record Conteo(int inmuebles, int personas) {}
     /** Las categorías pueden solaparse: una misma persona puede contar en dos. */
     public record PoblacionVulnerable(int menores5, int adultosMayores, int discapacidad) {}

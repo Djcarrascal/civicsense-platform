@@ -23,13 +23,13 @@ export interface Resumen {
   inmuebles: number; hogares: number; personas: number; porNivel: Record<Nivel, { inmuebles: number; personas: number }>;
   riesgoPromedio: number; riesgoMaximo: number; criticos: number; vulnerablesCritico: { menores5: number; adultosMayores: number; discapacidad: number };
   vulnerablesAltoCritico: number; aportePromedio: Partial<Record<Factor, number>>; informacion: { sinVisita: number; datosFaltantes: number; construccionesNuevas: number };
-  medidaPrincipal: Medida | null; reglaPrincipal: string; medidas: GrupoMedida[]; costoTotalCop: number | null; meta: Meta;
+  medidaPrincipal: Medida | null; reglaPrincipal: string; queHacer: string | null; medidas: GrupoMedida[]; costoTotalCop: number | null; meta: Meta;
 }
 export interface CruceAmenaza { idZona: string; nombre: string; tipoAmenaza: TipoAmenaza; nivelAmenaza: string; areaHa: number }
 export interface Analisis { areaHa: number; amenazas: CruceAmenaza[]; resumen: Resumen }
 export interface Escenario { nombre: string; inmueblesIntervenidos: number; criticosAntes: number; criticosDespues: number; promedioAntes: number; promedioDespues: number; reduccionPromedio: number; costoCop: number }
 export interface Escenarios { supuestos: string[]; escenarios: Escenario[] }
-export interface ZonaAmenaza { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; umbralLluviaMm: number | null; areaHa: number }
+export interface ZonaAmenaza { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; umbralLluviaMmH: number | null; areaHa: number }
 export interface PuestoPlan { orden: number; indice: number; zona: { zona: ZonaAmenaza; resumen: Resumen } }
 export interface Plan { formulaPrioridad: string; supuestos: string[]; consolidado: Resumen; zonas: PuestoPlan[] }
 export interface PuestoZona { orden: number; indice: number; zona: { id: number; nombre: string; tipo: TipoZona; prioridad: Prioridad | null; resumen: Resumen } }
@@ -48,8 +48,8 @@ export interface Prioritario { posicion: number; id: string; barrio: string; loc
 export interface Intervencion { id: number; zonaId: number | null; idZonaAmenaza: string | null; medida: Medida; justificacion: string; prioridad: Prioridad; costoEstimadoCop: number | null; estado: EstadoIntervencion; creadoPor: string; creadoEn: string }
 export interface RespuestaIa { origen: 'QVAC' | 'RESPALDO_DETERMINISTA'; texto: string; modelo: string | null; motivo: string | null; hechos: string[] }
 export interface EstadoIa { disponible: boolean; modelo: string | null; detalle: string }
-export interface AlertaLluvia { idZona: string; zona: string; umbralMm: number; estacion: string; maximo24hMm: number; momento: string; supera: boolean }
-export interface Calidad { generado_utc: string; origen_datos: string; tablas: Record<string, { filas_antes: number; filas_despues: number; duplicados_eliminados: number }>; limpieza_inmuebles: Record<string, number>; validaciones: Record<string, boolean> }
+export interface AlertaLluvia { idZona: string; zona: string; umbralMmH: number; estacion: string; maximoMmH: number; momento: string; horasSobreUmbral: number; supera: boolean }
+export interface Calidad { generado_utc: string; origen_datos: string; tablas: Record<string, { filas_antes: number; filas_despues: number; duplicados_eliminados: number }>; limpieza_inmuebles: Record<string, number>; validaciones: Record<string, boolean>; advertencias?: string[] }
 export type PropEvento = { fecha: string; tipoAmenaza: TipoAmenaza; idZona: string; viviendasAfectadas: number; personasAfectadas: number };
 
 export const NIVELES: readonly Nivel[] = ['CRITICO', 'ALTO', 'MEDIO', 'BAJO'];

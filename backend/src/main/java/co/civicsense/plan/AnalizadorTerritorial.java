@@ -34,7 +34,7 @@ public class AnalizadorTerritorial {
         }
         if (casos.isEmpty()) {
             return new Resumen(0, 0, 0, porNivel, 0, 0, 0, new PoblacionVulnerable(0, 0, 0), 0, Map.of(), Map.of(),
-                    new Informacion(0, 0, 0), null, "No hay inmuebles evaluados dentro del área", List.of(), null, new Meta(0, 0, 0, 0, 0, 0));
+                    new Informacion(0, 0, 0), null, "No hay inmuebles evaluados dentro del área", null, List.of(), null, new Meta(0, 0, 0, 0, 0, 0));
         }
         Map<Caso, Decision> decisiones = new java.util.LinkedHashMap<>();
         casos.forEach(c -> decisiones.put(c, ReglasMedida.paraInmueble(c)));
@@ -47,16 +47,19 @@ public class AnalizadorTerritorial {
         }
         List<GrupoMedida> grupos = new ArrayList<>();
         Map<Medida, Integer> cuenta = new EnumMap<>(Medida.class);
+        Map<Medida, List<Caso>> porMedida = new EnumMap<>(Medida.class);
         for (Medida m : Medida.values()) {
             List<Caso> g = casos.stream().filter(c -> decisiones.get(c).medida() == m).toList();
             if (g.isEmpty()) continue;
             cuenta.put(m, g.size());
+            porMedida.put(m, g);
             grupos.add(new GrupoMedida(m, g.size(), suma(g, InmuebleRiesgo::hogares), suma(g, InmuebleRiesgo::personas),
                     g.stream().mapToLong(c -> tarifas.costo(c, m)).sum(), decisiones.get(g.getFirst()).regla()));
         }
         List<Caso> criticos = casos.stream().filter(c -> c.principal().nivel() == NivelRiesgo.CRITICO).toList();
         List<Caso> severos = casos.stream().filter(c -> c.principal().nivel().compareTo(NivelRiesgo.ALTO) >= 0).toList();
-        Decision zona = ReglasMedida.paraZona(casos.size(), severos.size(), cuenta);
+        int porVerificar = contar(casos, ReglasMedida::porVerificar);
+        Decision zona = ReglasMedida.paraZona(casos.size(), criticos.size(), severos.size(), porVerificar, cuenta);
 
         return new Resumen(casos.size(), suma(casos, InmuebleRiesgo::hogares), suma(casos, InmuebleRiesgo::personas), porNivel,
                 promedio(casos, c -> c.principal().puntaje()), casos.stream().mapToInt(c -> c.principal().puntaje()).max().orElse(0),
@@ -65,7 +68,7 @@ public class AnalizadorTerritorial {
                 suma(severos, i -> i.menores5() + i.adultosMayores() + i.discapacidad()),
                 aportes, dominante,
                 new Informacion(contar(casos, InmuebleRiesgo::sinVisita), contar(casos, InmuebleRiesgo::faltanDatos), contar(casos, InmuebleRiesgo::construccionNueva)),
-                zona.medida(), zona.regla(), grupos, grupos.stream().mapToLong(GrupoMedida::costoCop).sum(),
+                zona.medida(), zona.regla(), DescripcionPlan.redactar(zona.medida(), porMedida, porVerificar), grupos, grupos.stream().mapToLong(GrupoMedida::costoCop).sum(),
                 meta(casos, criticos, c -> decisiones.get(c).medida()));
     }
 

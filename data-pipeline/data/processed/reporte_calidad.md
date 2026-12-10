@@ -1,6 +1,6 @@
 # Reporte de calidad
 
-Generado: 2026-12-09T23:16:12Z · Origen: **sintetico**
+Generado: 2026-12-10T01:43:02Z · Origen: **sintetico**
 
 | Tabla | Antes | Después | Duplicados |
 |---|---:|---:|---:|
@@ -9,7 +9,7 @@ Generado: 2026-12-09T23:16:12Z · Origen: **sintetico**
 | eventos_historicos | 140 | 140 | 0 |
 | estaciones_lluvia | 4 | 4 | 0 |
 | lluvia_horaria_sep2026 | 2880 | 2880 | 0 |
-| costos_referencia | 8 | 8 | 0 |
+| costos_referencia | 8 | 6 | 0 |
 
 ## Limpieza de inmuebles
 
@@ -33,3 +33,7 @@ Generado: 2026-12-09T23:16:12Z · Origen: **sintetico**
 - [x] sin hogar solo comercial
 - [x] lluvia sin negativos
 - [x] conteos internos hogares
+
+## Advertencias
+
+- Eventos con fecha futura, por verificar: EVT-0133.

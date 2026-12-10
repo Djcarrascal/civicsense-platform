@@ -18,7 +18,7 @@ class ValidadorRespuestaTest {
 
     @Test
     void rechazaAfirmacionesFalsasConCifrasReales() {
-        var r = new Resumen(72, 80, 1220, Map.of(), 54.6, 88, 9, null, 0, Map.of(), Map.of(), null, null, null, List.of(), 0L,
+        var r = new Resumen(72, 80, 1220, Map.of(), 54.6, 88, 9, null, 0, Map.of(), Map.of(), null, null, null, null, List.of(), 0L,
                 new Resumen.Meta(9, 0, 9, 40, 54.6, 40));
         var hechos = List.of("Inmuebles: 72; críticos: 9; promedio 54,6; máximo 88 de 100; después 0");
         for (String mala : List.of("El riesgo es 0.", "El riesgo de la zona es de 9", "No hay riesgo en la zona", "El riesgo es nulo", "Hay 72 inmuebles críticos")) {

@@ -36,11 +36,12 @@ import { Escenarios, FACTORES, Medida, millones, Nivel, NIVELES, num, Prioridad,
 
       <section>
         <h3>Medida principal: {{ t(r.medidaPrincipal).toLowerCase() }}</h3>
-        <p class="chico">{{ r.reglaPrincipal }}.</p>
+        <p>{{ r.queHacer }}.</p>
+        <p class="chico tenue">Por qué: {{ r.reglaPrincipal }}.</p>
         <table>
           <thead><tr><th>Medida</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Costo ref.</th></tr></thead>
           <tbody>@for (m of r.medidas; track m.medida) {
-            <tr><td [title]="m.regla">{{ t(m.medida) }}</td><td class="n">{{ f(m.inmuebles) }}</td><td class="n">{{ f(m.personas) }}</td><td class="n">{{ $(m.costoCop) }}</td></tr>
+            <tr><td [title]="m.regla">{{ t(m.medida) }}</td><td class="n">{{ f(m.inmuebles) }}</td><td class="n">{{ f(m.personas) }}</td><td class="n">{{ m.costoCop ? $(m.costoCop) : 'Sin referencia' }}</td></tr>
           }</tbody>
         </table>
         <p class="chico tenue">Propuestas sujetas a evaluación técnica y decisión humana. Costos de referencia sintéticos.</p>
@@ -76,7 +77,7 @@ import { Escenarios, FACTORES, Medida, millones, Nivel, NIVELES, num, Prioridad,
               <h3>Registrar intervención</h3>
               <label>Medida<select #medida (change)="medidaElegida.set($any(medida.value))">@for (m of medidas; track m) { <option [value]="m" [selected]="m === medidaElegida()">{{ t(m) }}</option> }</select></label>
               <label>Prioridad<select #prioridad>@for (p of prioridades; track p) { <option [value]="p">{{ t(p) }}</option> }</select></label>
-              <label>Justificación<textarea #justificacion rows="4" maxlength="2000" required [value]="r.reglaPrincipal + '.'"></textarea></label>
+              <label>Justificación<textarea #justificacion rows="4" maxlength="2000" required [value]="r.queHacer + '. ' + r.reglaPrincipal + '.'"></textarea></label>
               <p class="chico">Costo de referencia: <b>{{ $(costo()) }}</b></p>
               @if (error()) { <p class="error">{{ error() }}</p> }
               <div class="fila"><button class="principal" [disabled]="ocupado() || !justificacion.value.trim()">Registrar</button><button type="button" (click)="registrando.set(false)">Cancelar</button></div>

@@ -1,5 +1,5 @@
 {
-  "generado_utc": "2026-12-09T23:16:12Z",
+  "generado_utc": "2026-12-10T01:43:02Z",
   "origen_datos": "sintetico",
   "tablas": {
     "inmuebles": {
@@ -29,7 +29,7 @@
     },
     "costos_referencia": {
       "filas_antes": 8,
-      "filas_despues": 8,
+      "filas_despues": 6,
       "duplicados_eliminados": 0
     }
   },
@@ -53,5 +53,8 @@
     "sin_hogar_solo_comercial": true,
     "lluvia_sin_negativos": true,
     "conteos_internos_hogares": true
-  }
+  },
+  "advertencias": [
+    "Eventos con fecha futura, por verificar: EVT-0133."
+  ]
 }

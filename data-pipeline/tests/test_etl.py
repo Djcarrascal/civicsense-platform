@@ -62,3 +62,42 @@ def test_no_exporta_si_falla_una_validacion(tmp_path):
     with pytest.raises(ValueError, match="integridad_hogares_inmuebles"):
         etl_pyspark.ejecutar(tmp_path / "raw", tmp_path / "out")
     assert not (tmp_path / "out").exists()
+
+
+def a_formato_oficial(raw):
+    """Reescribe la muestra con los nombres de columna del sample del reto y sin geometrías."""
+    inversos = {t: {v: k for k, v in m.items()} for t, m in etl_pyspark.ALIAS.items()}
+    for tabla in ("inmuebles", "hogares"):
+        filas = [{inversos[tabla].get(k, k): v for k, v in f.items()} for f in leer(raw / f"{tabla}.csv")]
+        if tabla == "inmuebles":
+            filas = [{**f, "localidad": f"Localidad {f['localidad']}", "direccion_aprox": "Calle 1 # 2-3"} for f in filas]
+        else:
+            filas = [{**f, "telefono_enmascarado": "300***0000"} for f in filas]
+        generar_muestra.escribir(raw / f"{tabla}.csv", list(filas[0]), filas)
+    tarifas = sorted({d for partes in etl_pyspark.COSTO_POR_INMUEBLE.values() for d, _ in partes})
+    generar_muestra.escribir(raw / "costos_referencia.csv", ["intervencion", "unidad", "costo_referencia_cop"],
+                             [{"intervencion": d, "unidad": "u", "costo_referencia_cop": 1000} for d in tarifas])
+    (raw / "zonas_amenaza.geojson").unlink()
+
+
+def test_acepta_el_formato_oficial_y_descarta_datos_personales(tmp_path):
+    generar_muestra.generar(tmp_path / "raw", 2026)
+    a_formato_oficial(tmp_path / "raw")
+    r = etl_pyspark.ejecutar(tmp_path / "raw", tmp_path / "out")
+    assert all(r["validaciones"].values()) and r["tablas"]["inmuebles"]["duplicados_eliminados"] == 5
+    assert "zonas_amenaza.geojson" in r["advertencias"][0]
+    inm, hog = leer(tmp_path / "out" / "inmuebles.csv"), leer(tmp_path / "out" / "hogares.csv")
+    assert "direccion_aprox" not in inm[0] and "telefono_enmascarado" not in hog[0]
+    assert not any(f["localidad"].startswith("Localidad") for f in inm)
+    costos = {f["codigo"]: int(f["costo_cop"]) for f in leer(tmp_path / "out" / "costos_referencia.csv")}
+    assert costos["OBRA_LADERA"] == 12000 and costos["REUBICACION"] == 1000
+
+
+def test_un_valor_ilegible_detiene_la_carga(tmp_path):
+    generar_muestra.generar(tmp_path / "raw", 1)
+    ruta = tmp_path / "raw" / "hogares.csv"
+    filas = leer(ruta)
+    filas[0]["personas"] = "cinco"
+    generar_muestra.escribir(ruta, list(filas[0]), filas)
+    with pytest.raises(ValueError, match="hogares.*personas"):
+        etl_pyspark.ejecutar(tmp_path / "raw", tmp_path / "out")

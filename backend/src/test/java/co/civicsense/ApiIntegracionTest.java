@@ -28,8 +28,8 @@ import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** API completa contra PostGIS real y los datos procesados del repositorio. */
-@SpringBootTest(properties = {"civicsense.seguridad.clave=clave-solo-para-pruebas", "civicsense.seguridad.jwt-secreto=secreto-solo-para-pruebas-de-32-caracteres"})
+/** API completa contra PostGIS real y una muestra propia con polígonos, cauces y umbrales. */
+@SpringBootTest(properties = {"civicsense.datos-dir=src/test/resources/datos", "civicsense.seguridad.clave=clave-solo-para-pruebas", "civicsense.seguridad.jwt-secreto=secreto-solo-para-pruebas-de-32-caracteres"})
 @AutoConfigureMockMvc
 class ApiIntegracionTest {
     @ServiceConnection

@@ -1,4 +1,4 @@
-# Metodología CS-1.0
+# Metodología CS-1.1
 
 ## Puntaje de riesgo
 
@@ -13,7 +13,7 @@ El enunciado sugiere, como base posible, una fórmula multiplicativa. Se usa la 
 | Factor | Variables y puntos |
 |---|---|
 | Amenaza | Nivel del sitio: alta 80, media 50, baja 20. Cauce a ≤ 30 m +10, ≤ 100 m +5. Pendiente ≥ 35 % +10, ≥ 20 % +5. Muro de contención −10. Vegetación a ≤ 15 m +10, ≤ 50 m +5. Eventos previos +4 cada uno, máximo +10 |
-| Vulnerabilidad física | 40 % material: concreto 15, ladrillo 35, madera 75, recuperado 95. 50 % estado: bueno 15, regular 50, malo 95. Sin alcantarillado +10 |
+| Vulnerabilidad física | 40 % material: bloque o concreto 25, mixto 55, madera o bahareque 75, materiales recuperados 95. 50 % estado: bueno 15, regular 50, malo 95. Sin alcantarillado +10 |
 | Vulnerabilidad social | 50 % Sisbén promedio de los hogares: A 95, B 70, C 40, D 15, sin encuesta 60. 50 % proporción de menores de 5, adultos mayores y personas con discapacidad, multiplicada por 1,5 |
 | Exposición | 20 por estar en el área, más 10 por persona hasta 80 |
 
@@ -35,9 +35,13 @@ Se aplica la primera regla que se cumpla.
 ## Medida principal de la zona
 
 1. **Reubicar** si al menos 20 % de los inmuebles cumple la regla de reubicación.
-2. **Mitigar** si al menos 40 % está en riesgo alto o crítico.
-3. **Vigilar** si al menos 25 % necesita vigilancia.
+2. **Mitigar** si al menos 40 % está en riesgo alto o crítico y al menos 5 % en crítico.
+3. **Vigilar** si al menos 25 % no tiene visita, le faltan datos estructurales o es construcción de 2026.
 4. **Comunicar** en otro caso.
+
+Las obras se priorizan donde ya hay viviendas en estado crítico; donde casi no las hay, primero se verifica en campo. Estos mínimos son criterio del equipo, por validar con expertos.
+
+La medida principal resume la zona, pero cada inmueble conserva la suya. Por eso el plan indica también cuántos se reubican, vigilan o informan, y qué obra corresponde: control y limpieza del cauce en inundación, muro de contención y drenaje en ladera, y franja cortafuego en incendio.
 
 ## Orden de las zonas
 
@@ -55,7 +59,23 @@ Se recalcula el puntaje con el mismo motor, sin modificar los datos.
 - **Reubicar** retira el inmueble del área expuesta y su puntaje pasa a 0.
 - **Vigilar** y **comunicar** no cambian el puntaje.
 
-Con los datos sintéticos actuales, ejecutar todo el plan llevaría los inmuebles críticos de 108 a 0. Ese resultado depende de suponer una eficacia uniforme y una ejecución completa: es una cota optimista, no un pronóstico.
+Con los datos sintéticos actuales, ejecutar todo el plan llevaría los inmuebles críticos de 120 a 0. Ese resultado depende de suponer una eficacia uniforme y una ejecución completa: es una cota optimista, no un pronóstico.
+
+## Costos por inmueble
+
+El sample cotiza por metro lineal, hectárea o vivienda. Para costear cada inmueble se supone cuánta obra le corresponde. **Estas cantidades son supuestos del equipo, pendientes de validar con ingeniería.**
+
+| Medida | Cálculo | Por inmueble |
+|---|---|---:|
+| Mitigar ladera | 6 m de muro de contención + 6 m de drenaje | $ 23.100.000 |
+| Mitigar inundación | 2 m de canalización + 20 m de limpieza de cauce | $ 38.400.000 |
+| Mitigar incendio | 0,02 ha de franja cortafuego | $ 90.000 |
+| Mejorar vivienda (si la vulnerabilidad física es ≥ 60) | 1 vivienda | $ 28.000.000 |
+| Reubicar | 1 vivienda por hogar | $ 135.000.000 |
+| Vigilar | 1 visita técnica, si falta visita o información | $ 350.000 |
+| Comunicar | Sin costo de referencia: no suma | — |
+
+Las cantidades están en `COSTO_POR_INMUEBLE`, dentro de `data-pipeline/etl_pyspark.py`.
 
 ## Asistente QVAC
 

@@ -65,9 +65,11 @@ public final class CalculadoraFactores {
     private static double fisica(Sitio s, List<Detalle> d) {
         double material = switch (s.material()) {
             case "Concreto" -> 15;
+            case "Bloque/concreto" -> 25;
             case "Ladrillo" -> 35;
-            case "Madera" -> 75;
-            case "Material recuperado" -> 95;
+            case "Mixto" -> 55;
+            case "Madera", "Bahareque" -> 75;
+            case "Material recuperado", "Materiales recuperados" -> 95;
             default -> SIN_DATO;
         };
         double estado = switch (s.estado()) {

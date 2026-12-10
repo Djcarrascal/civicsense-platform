@@ -5,7 +5,10 @@ import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-/** Costeo con la tabla de referencia. Si falta una referencia, falla en vez de inventar un valor. */
+/**
+ * Costeo con la tabla de referencia. Si falta la de una obra, falla en vez de inventar un valor.
+ * El control de ocupación y la comunicación son gestión de la entidad: sin referencia, no suman.
+ */
 @Component
 public class Costos {
     private final JdbcClient db;
@@ -25,6 +28,8 @@ public class Costos {
             return v;
         }
 
+        private long opcional(String codigo) { return valor.getOrDefault(codigo, 0L); }
+
         public long costo(Caso c, Medida m) {
             var i = c.inmueble();
             var e = c.principal();
@@ -35,8 +40,8 @@ public class Costos {
                     case "deslizamiento" -> "OBRA_LADERA";
                     default -> "OBRA_CORTAFUEGO";
                 }) + (SimuladorMedidas.requiereMejoramiento(e.factores()) ? de("MEJORAMIENTO_VIVIENDA") : 0);
-                case VIGILAR -> de("CONTROL_OCUPACION") + (i.sinVisita() || i.faltanDatos() ? de("VISITA_TECNICA") : 0);
-                case COMUNICAR -> i.hogares() * de("COMUNICACION");
+                case VIGILAR -> opcional("CONTROL_OCUPACION") + (i.sinVisita() || i.faltanDatos() ? de("VISITA_TECNICA") : 0);
+                case COMUNICAR -> i.hogares() * opcional("COMUNICACION");
             };
         }
     }

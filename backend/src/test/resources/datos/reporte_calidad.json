@@ -1,0 +1,57 @@
+{
+  "generado_utc": "2026-12-09T23:16:12Z",
+  "origen_datos": "sintetico",
+  "tablas": {
+    "inmuebles": {
+      "filas_antes": 915,
+      "filas_despues": 910,
+      "duplicados_eliminados": 5
+    },
+    "hogares": {
+      "filas_antes": 1220,
+      "filas_despues": 1220,
+      "duplicados_eliminados": 0
+    },
+    "eventos_historicos": {
+      "filas_antes": 140,
+      "filas_despues": 140,
+      "duplicados_eliminados": 0
+    },
+    "estaciones_lluvia": {
+      "filas_antes": 4,
+      "filas_despues": 4,
+      "duplicados_eliminados": 0
+    },
+    "lluvia_horaria_sep2026": {
+      "filas_antes": 2880,
+      "filas_despues": 2880,
+      "duplicados_eliminados": 0
+    },
+    "costos_referencia": {
+      "filas_antes": 8,
+      "filas_despues": 8,
+      "duplicados_eliminados": 0
+    }
+  },
+  "limpieza_inmuebles": {
+    "coordenadas_invertidas_corregidas": 3,
+    "barrios_normalizados": 6,
+    "estado_estructural_sin_dato": 22,
+    "material_predominante_sin_dato": 15,
+    "informales_sin_codigo_predial_preservados": 380,
+    "construcciones_nuevas_2026": 41,
+    "sin_visita_tecnica": 290
+  },
+  "validaciones": {
+    "llaves_primarias_unicas": true,
+    "integridad_hogares_inmuebles": true,
+    "integridad_lluvia_estaciones": true,
+    "coordenadas_en_rango": true,
+    "barrios_normalizados": true,
+    "sin_nulos_en_estado_y_material": true,
+    "conteos_hogares_por_inmueble": true,
+    "sin_hogar_solo_comercial": true,
+    "lluvia_sin_negativos": true,
+    "conteos_internos_hogares": true
+  }
+}

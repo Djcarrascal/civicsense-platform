@@ -21,7 +21,7 @@ public class RepositorioTerritorio {
     public record Filtro(String localidad, String barrio, String zona, String amenaza, NivelRiesgo nivel) {
         public static final Filtro NINGUNO = new Filtro(null, null, null, null, null);
     }
-    public record ZonaAmenaza(String id, String nombre, String tipoAmenaza, String localidad, Double umbralLluviaMm, double areaHa) {}
+    public record ZonaAmenaza(String id, String nombre, String tipoAmenaza, String localidad, Double umbralLluviaMmH, double areaHa) {}
     public record CruceAmenaza(String idZona, String nombre, String tipoAmenaza, String nivelAmenaza, double areaHa) {}
 
     private static final String BASE = """
@@ -106,7 +106,7 @@ public class RepositorioTerritorio {
                              WHERE e.id_zona = z.id_zona AND elemento = 'poligono') AS area_ha
                 FROM zonas_amenaza z ORDER BY id_zona""")
                 .query((rs, n) -> new ZonaAmenaza(rs.getString("id_zona"), rs.getString("nombre"), rs.getString("tipo_amenaza"),
-                        rs.getString("localidad"), rs.getObject("umbral_lluvia_mm_24h", Double.class), redondear(rs.getDouble("area_ha")))).list();
+                        rs.getString("localidad"), rs.getObject("umbral_lluvia_mm_h", Double.class), redondear(rs.getDouble("area_ha")))).list();
     }
 
     public List<CruceAmenaza> amenazasQueCruzan(MultiPolygon g) {

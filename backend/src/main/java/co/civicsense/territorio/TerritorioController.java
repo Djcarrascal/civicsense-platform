@@ -115,25 +115,23 @@ class TerritorioController {
                         "viviendasAfectadas", rs.getInt("viviendas_afectadas"), "personasAfectadas", rs.getInt("personas_afectadas")))).list());
     }
 
-    record AlertaLluvia(String idZona, String zona, double umbralMm, String estacion, double maximo24hMm, String momento, boolean supera) {}
+    record AlertaLluvia(String idZona, String zona, double umbralMmH, String estacion, double maximoMmH, String momento, int horasSobreUmbral, boolean supera) {}
 
-    /** Simulación sobre la serie de septiembre de 2026; no es meteorología en tiempo real. */
+    /** Simulación sobre la serie de septiembre de 2026; no es meteorología en tiempo real. El umbral es lluvia en una hora. */
     @GetMapping("/api/lluvia/simulacion")
     List<AlertaLluvia> lluvia() {
         return db.sql("""
-                WITH acumulada AS (
-                    SELECT id_estacion, fecha_hora, sum(lluvia_mm) OVER (PARTITION BY id_estacion ORDER BY fecha_hora
-                           RANGE BETWEEN interval '23 hours' PRECEDING AND CURRENT ROW) AS mm FROM lluvia_horaria_sep2026
-                ), pico AS (SELECT DISTINCT ON (id_estacion) * FROM acumulada ORDER BY id_estacion, mm DESC, fecha_hora)
-                SELECT z.id_zona, z.nombre, z.umbral_lluvia_mm_24h, s.nombre AS estacion, p.mm, p.fecha_hora
+                SELECT z.id_zona, z.nombre, z.umbral_lluvia_mm_h, s.nombre AS estacion, p.lluvia_mm, p.fecha_hora,
+                       (SELECT count(*) FROM lluvia_horaria_sep2026 h WHERE h.id_estacion = s.id_estacion AND h.lluvia_mm >= z.umbral_lluvia_mm_h) AS horas
                 FROM zonas_amenaza z
                 JOIN LATERAL (SELECT ST_Centroid(ST_Union(geom)) AS c FROM zonas_amenaza_elementos e WHERE e.id_zona = z.id_zona) g ON true
                 JOIN LATERAL (SELECT * FROM estaciones_lluvia t
-                              ORDER BY ST_Distance(ST_SetSRID(ST_MakePoint(t.longitud, t.latitud), 4326)::geography, g.c::geography) LIMIT 1) s ON true
-                JOIN pico p USING (id_estacion)
-                WHERE z.umbral_lluvia_mm_24h IS NOT NULL ORDER BY p.mm / z.umbral_lluvia_mm_24h DESC, z.id_zona""")
+                              ORDER BY (z.id_zona = ANY (string_to_array(replace(t.zonas_cubiertas, ' ', ''), ','))) DESC NULLS LAST,
+                                       ST_Distance(ST_SetSRID(ST_MakePoint(t.longitud, t.latitud), 4326)::geography, g.c::geography) LIMIT 1) s ON true
+                JOIN LATERAL (SELECT * FROM lluvia_horaria_sep2026 h WHERE h.id_estacion = s.id_estacion ORDER BY lluvia_mm DESC, fecha_hora LIMIT 1) p ON true
+                WHERE z.umbral_lluvia_mm_h IS NOT NULL ORDER BY p.lluvia_mm / z.umbral_lluvia_mm_h DESC, z.id_zona""")
                 .query((rs, n) -> new AlertaLluvia(rs.getString(1), rs.getString(2), rs.getDouble(3), rs.getString(4),
-                        RepositorioTerritorio.redondear(rs.getDouble(5)), rs.getString(6), rs.getDouble(5) >= rs.getDouble(3))).list();
+                        rs.getDouble(5), rs.getString(6), rs.getInt(7), rs.getInt(7) > 0)).list();
     }
 
     @GetMapping("/api/calidad")

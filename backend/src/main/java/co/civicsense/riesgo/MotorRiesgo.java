@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MotorRiesgo {
     /** Cambiar reglas o pesos exige cambiar la versión: forma parte de la huella de recarga. */
-    public static final String METODOLOGIA = "CS-1.0";
+    public static final String METODOLOGIA = "CS-1.1";
 
     public record Resultado(int puntaje, NivelRiesgo nivel, Map<Factor, Double> aportes, Factor dominante) {}
 

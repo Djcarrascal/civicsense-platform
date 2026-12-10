@@ -121,7 +121,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
       },
       onEachFeature: (f, capa) => {
         const p = f.properties as PropAmenaza;
-        capa.bindTooltip(this.rotulo(p.nombre, `${texto(p.tipoAmenaza)}${p.nivelAmenaza ? ` · amenaza ${p.nivelAmenaza}` : ' · cauce'}`), { sticky: true });
+        capa.bindTooltip(this.rotulo(p.nombre, `${texto(p.tipoAmenaza)}${p.nivelAmenaza ? ` · amenaza ${p.nivelAmenaza}` : p.elemento === 'cauce' ? ' · cauce' : ' · contorno aproximado'}`), { sticky: true });
         capa.on('click', () => this.e.elegir({ tipo: 'amenaza', id: p.idZona }));
       },
     }).addTo(g);
@@ -193,7 +193,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
       limites = L.latLng(lat, lon).toBounds(500);
     } else {
       const geo = s.tipo === 'zona' ? this.e.zonas().find((z: Zona) => z.id === s.id)
-        : this.e.amenazas()?.features.find((f) => f.properties.idZona === s.id && f.properties.nivelAmenaza === 'media');
+        : this.e.amenazas()?.features.find((f) => f.properties.idZona === s.id && f.properties.elemento === 'poligono' && f.properties.nivelAmenaza !== 'alta');
       if (!geo) return;
       limites = L.geoJSON(geo, { style: halo, interactive: false }).addTo(g).getBounds();
     }

@@ -1,9 +1,7 @@
 codigo,descripcion,unidad,costo_cop
-COMUNICACION,Comunicación y preparación familiar,hogar,45000
-CONTROL_OCUPACION,Vigilancia y control de ocupación (anual),inmueble,480000
-MEJORAMIENTO_VIVIENDA,Mejoramiento estructural de vivienda,inmueble,26000000
-OBRA_CORTAFUEGO,Franja cortafuego y limpieza de cobertura (prorrateo),inmueble,2500000
-OBRA_INUNDACION,Obra de drenaje y control de desbordamiento (prorrateo),inmueble,15000000
-OBRA_LADERA,Contención y drenaje de ladera (prorrateo),inmueble,19000000
-REUBICACION,Reubicación de hogar,hogar,130000000
-VISITA_TECNICA,Visita técnica de evaluación,inmueble,320000
+MEJORAMIENTO_VIVIENDA,Mejoramiento estructural de vivienda × 1,inmueble,28000000
+OBRA_CORTAFUEGO,Franja cortafuego y limpieza de vegetación × 0.02,inmueble,90000
+OBRA_INUNDACION,Obra de control de inundaciones (canalización de cauce) × 2 + Limpieza y mantenimiento de cauce × 20,inmueble,38400000
+OBRA_LADERA,Muro de contención en ladera × 6 + Drenaje y manejo de aguas en ladera × 6,inmueble,23100000
+REUBICACION,Reubicación de vivienda (VIP/VIS) × 1,inmueble,135000000
+VISITA_TECNICA,Visita técnica de evaluación × 1,inmueble,350000

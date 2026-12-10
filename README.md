@@ -2,7 +2,7 @@
 
 Plataforma web para planear la prevención del riesgo en Barranquilla. Reúne en un mapa los inmuebles en zona de amenaza, calcula un riesgo explicable, propone medidas por zona y permite registrar intervenciones.
 
-> **Todos los datos son sintéticos.** Los genera [`generar_muestra.py`](data-pipeline/generar_muestra.py): barrios, zonas, cauces, inmuebles, hogares, lluvia y costos son inventados. No representan un mapa oficial de amenaza ni emiten alertas.
+> **Todos los datos son sintéticos.** Provienen del sample oficial del reto: barrios, zonas, inmuebles, hogares, lluvia y costos son inventados. El ETL corrige los errores intencionales del sample: 5 duplicados, 3 coordenadas invertidas, 6 barrios en mayúsculas y 37 vacíos. [`generar_muestra.py`](data-pipeline/generar_muestra.py) crea una muestra propia que solo usan las pruebas. No representan un mapa oficial de amenaza ni emiten alertas.
 
 ## Ejecutar
 
@@ -77,7 +77,7 @@ Las del backend levantan un PostGIS real con Testcontainers, así que necesitan 
 cd data-pipeline && .venv/bin/python etl_pyspark.py --entrada data/raw --salida data/processed
 ```
 
-Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recalcula el riesgo. Las zonas e intervenciones registradas no se tocan. Para usar otra fuente hay que adaptarla a las columnas de `data/raw` y declarar su `origen_datos` en el ETL.
+Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recalcula el riesgo. Las zonas e intervenciones registradas no se tocan. El ETL acepta las columnas del sample oficial; las equivalencias están en `ALIAS`, dentro de `etl_pyspark.py`.
 
 ## Recorrido de demostración
 

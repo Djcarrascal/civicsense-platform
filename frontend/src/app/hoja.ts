@@ -13,10 +13,10 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
           <h2>{{ p.zonas[0].zona.zona.nombre }} va primero: {{ f(p.zonas[0].zona.resumen.criticos) }} inmuebles críticos</h2>
           <p>Si se ejecuta todo el plan, los inmuebles críticos pasarían de <b>{{ f(p.consolidado.meta.criticosAntes) }}</b> a <b>{{ f(p.consolidado.meta.criticosDespues) }}</b>, con {{ f(p.consolidado.meta.personasQueBajan) }} personas beneficiadas y un costo de referencia de {{ $(p.consolidado.costoTotalCop) }}. Es un escenario con supuestos, no una predicción.</p>
           <div class="desliza"><table>
-            <thead><tr><th class="n">Orden</th><th>Zona</th><th>Amenaza</th><th>Medida principal</th><th>Regla</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Riesgo prom.</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
+            <thead><tr><th class="n">Orden</th><th>Zona</th><th>Amenaza</th><th>Medida principal</th><th>Qué hacer y por qué</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Riesgo prom.</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
             <tbody>@for (z of p.zonas; track z.zona.zona.id) {
               @let r = z.zona.resumen;
-              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button></td><td>{{ t(z.zona.zona.tipoAmenaza) }}</td><td><b>{{ t(r.medidaPrincipal) }}</b></td><td class="regla">{{ r.reglaPrincipal }}</td>
+              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button></td><td>{{ t(z.zona.zona.tipoAmenaza) }}</td><td><b>{{ t(r.medidaPrincipal) }}</b></td><td class="regla plan">{{ r.queHacer }}.<br><span class="chico tenue">{{ r.reglaPrincipal }}.</span></td>
                 <td class="n">{{ r.meta.criticosAntes }} → {{ r.meta.criticosDespues }}</td><td class="n">{{ f(r.inmuebles) }}</td><td class="n">{{ f(r.personas) }}</td><td class="n">{{ f(r.riesgoPromedio) }}</td><td class="n">{{ $(r.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
             }</tbody></table></div>
           <p class="chico tenue">Índice de prioridad: {{ p.formulaPrioridad }}. Un inmueble expuesto a dos amenazas aparece en ambas zonas, pero cuenta una sola vez en el total.</p>
@@ -54,6 +54,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
         <h2>Calidad de los datos</h2>
         @if (calidad(); as c) {
           <p class="nota">Origen: <b>{{ c.origen_datos }}</b>. Barrios, zonas, inmuebles, hogares, lluvia y costos son inventados para la demostración.</p>
+          @if (c.advertencias?.length) { <div class="nota"><b>Por revisar</b><ul>@for (a of c.advertencias; track a) { <li>{{ a }}</li> }</ul></div> }
           <div class="doble">
             <div class="desliza"><table><thead><tr><th>Tabla</th><th class="n">Antes</th><th class="n">Después</th></tr></thead><tbody>@for (x of pares(c.tablas); track x[0]) { <tr><td>{{ legible(x[0]) }}</td><td class="n">{{ f(x[1].filas_antes) }}</td><td class="n">{{ f(x[1].filas_despues) }}</td></tr> }</tbody></table></div>
             <div class="desliza"><table><thead><tr><th>Tratamiento de inmuebles</th><th class="n">Registros</th></tr></thead><tbody>@for (x of pares(c.limpieza_inmuebles); track x[0]) { <tr><td>{{ legible(x[0]) }}</td><td class="n">{{ f(x[1]) }}</td></tr> }</tbody></table></div>
@@ -61,9 +62,9 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
           </div>
         }
         <h3>Simulación de lluvia, septiembre de 2026</h3>
-        <p class="chico tenue">Máximo acumulado en 24 horas de la estación más cercana frente al umbral de la zona. Serie sintética, no es meteorología en tiempo real.</p>
-        <div class="desliza"><table><thead><tr><th>Zona</th><th>Estación</th><th class="n">Máximo 24 h</th><th class="n">Umbral</th><th>Momento</th><th>Resultado</th></tr></thead>
-          <tbody>@for (a of lluvia(); track a.idZona) { <tr><td>{{ a.zona }}</td><td>{{ a.estacion }}</td><td class="n">{{ f(a.maximo24hMm) }} mm</td><td class="n">{{ f(a.umbralMm) }} mm</td><td>{{ a.momento.slice(0, 16) }}</td><td>@if (a.supera) { <b class="error">Superaría el umbral</b> } @else { Bajo el umbral }</td></tr> }</tbody></table></div>
+        <p class="chico tenue">Hora más lluviosa en la estación que cubre la zona, frente al umbral de esa zona. Serie sintética, no es meteorología en tiempo real.</p>
+        <div class="desliza"><table><thead><tr><th>Zona</th><th>Estación</th><th class="n">Hora más lluviosa</th><th class="n">Umbral</th><th>Momento</th><th>Resultado</th></tr></thead>
+          <tbody>@for (a of lluvia(); track a.idZona) { <tr><td>{{ a.zona }}</td><td>{{ a.estacion }}</td><td class="n">{{ f(a.maximoMmH) }} mm/h</td><td class="n">{{ f(a.umbralMmH) }} mm/h</td><td>{{ a.momento.slice(0, 16) }}</td><td>@if (a.supera) { <b class="error">Superó el umbral en {{ a.horasSobreUmbral }} {{ a.horasSobreUmbral === 1 ? "hora" : "horas" }}</b> } @else { Bajo el umbral }</td></tr> } @empty { <tr><td colspan="6">Faltan los umbrales de lluvia por zona, que vienen en zonas_amenaza.geojson.</td></tr> }</tbody></table></div>
       }
     }`,
   styles: `
@@ -75,6 +76,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
     .cab { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-right: 48px }
     .cab h2 { padding: 0 }
     .regla { min-width: 240px }
+    .regla.plan { min-width: 340px }
     td select { width: auto; padding: 4px 8px }
     .doble { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; align-items: start }
     td .enlace { text-align: left; white-space: nowrap }`,

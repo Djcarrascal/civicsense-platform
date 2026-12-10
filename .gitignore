@@ -11,3 +11,4 @@ __pycache__/
 models/
 .idea/
 .vscode/
+data-pipeline/data/muestra_propia/
