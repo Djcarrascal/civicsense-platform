@@ -155,7 +155,7 @@ export class App {
   readonly vistasTerritorio: { id: Vista; nombre: string }[] = [
     { id: 'resumen', nombre: 'Resumen general' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' },
     { id: 'plan', nombre: 'Plan de prevención' }, { id: 'simulador', nombre: 'Simulador de impacto' },
-    { id: 'asistente', nombre: 'Asistente' },
+    { id: 'asistente', nombre: 'Brisa' },
   ];
   readonly vistasGestion: { id: Vista; nombre: string }[] = [
     { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'inspecciones', nombre: 'Inspecciones' },

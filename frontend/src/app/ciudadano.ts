@@ -1,9 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, effect, ElementRef, inject, output, signal, untracked, viewChild } from '@angular/core';
 import { AMENAZA, buscarBarrios, deCadaDiez, queSePropone } from './ciudadania';
-import { Asistente } from './asistente';
+import { Asistente, Contexto } from './asistente';
 import { Estado } from './estado';
 import { Mapa } from './mapa';
-import { num, texto, TipoAmenaza } from './modelos';
+import { num, TipoAmenaza } from './modelos';
 
 const AMENAZAS: TipoAmenaza[] = ['inundacion', 'deslizamiento', 'incendio_forestal'];
 const PREFIJO = '#barrio/';
@@ -11,8 +12,17 @@ const PREFIJO = '#barrio/';
 /** Vista pública, pensada para el teléfono: solo totales por barrio y por zona. */
 @Component({
   selector: 'app-ciudadano',
-  imports: [Mapa, Asistente],
+  imports: [Mapa, Asistente, NgTemplateOutlet],
   template: `
+    <ng-template #robot>
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 5v4M4 16h3m18 0h3"/>
+        <circle cx="16" cy="4" r="1.3" fill="currentColor"/>
+        <path d="M12 9h8a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-5l-5 4v-4a5 5 0 0 1-3-5v-5a5 5 0 0 1 5-5Z"/>
+        <path d="M12 15v1m8-1v1m-6 3a3 3 0 0 0 4 0"/>
+      </svg>
+    </ng-template>
+
     <header>
       <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)"><span>CivicSense<small>Barranquilla</small></span></a>
       @if (e.sesion.actual()) {
@@ -71,9 +81,14 @@ const PREFIJO = '#barrio/';
         }
       </div>
 
+      <aside class="recordatorio">
+        <div><b>¿Tienes dudas sobre el riesgo en tu barrio?</b><p>Brisa te ayuda a consultar las amenazas y a prepararte.</p></div>
+        <button type="button" (click)="abrirBrisa(null)">Pregúntale a Brisa</button>
+      </aside>
+
       <section class="mapa" aria-labelledby="mapa-ciudadano-titulo">
         <header class="cab-mapa"><h2 id="mapa-ciudadano-titulo">Mapa de riesgo y amenazas</h2><p>Toca un polígono o elige una zona.<span class="dedos"> Usa dos dedos para mover el mapa.</span></p></header>
-        <app-mapa [ciudadano]="true" [zonas]="barrio()?.zonas ?? ninguna" />
+        <app-mapa [ciudadano]="true" [zonas]="barrio()?.zonas ?? ninguna" (consultar)="abrirBrisa($event)" />
       </section>
 
       <div class="abajo">
@@ -81,15 +96,6 @@ const PREFIJO = '#barrio/';
           <section class="bloque tocada" aria-live="polite">
             <h2>Barrios de {{ z.nombre }}</h2>
             <div class="fila">@for (b of barriosDe(z.id); track b.barrio) { <button class="principal" (click)="ir(b.barrio)">{{ b.barrio }}</button> }</div>
-          </section>
-        }
-
-        @if (barrio(); as contexto) {
-          <section class="bloque bloque-asistente">
-            <button type="button" class="boton-asistente" [attr.aria-expanded]="verAsistente()" (click)="verAsistente.update(v => !v)">
-              {{ verAsistente() ? 'Ocultar asistente QVAC' : 'Preguntar a QVAC por mi barrio' }}
-            </button>
-            @if (verAsistente()) { <app-asistente modo="ciudadano" [barrio]="contexto" /> }
           </section>
         }
 
@@ -144,9 +150,42 @@ const PREFIJO = '#barrio/';
           }
         </footer>
       </div>
-    </main>`,
+    </main>
+    <button type="button" class="flotante" aria-label="Abrir chat con Brisa" aria-haspopup="dialog"
+      aria-controls="dialogo-brisa" [attr.aria-expanded]="brisaAbierta()" (click)="abrirBrisa()">
+      <ng-container [ngTemplateOutlet]="robot" /><span>Brisa</span>
+    </button>
+    <dialog #dialogo id="dialogo-brisa" class="dialogo-brisa" aria-labelledby="brisa-titulo" (close)="brisaAbierta.set(false)">
+      <header class="cab-brisa">
+        <ng-container [ngTemplateOutlet]="robot" />
+        <div><h2 id="brisa-titulo">Brisa</h2><p>Guía de prevención de Barranquilla</p></div>
+        <button type="button" aria-label="Cerrar chat" autofocus (click)="dialogo.close()">×</button>
+      </header>
+      @if (brisaIniciada()) {
+        <div class="contenido-brisa">
+          @if (zonaBrisa()) {
+            <button type="button" class="enlace cambiar-contexto" (click)="zonaBrisa.set(null)">Consultar por barrio</button>
+          } @else if (!barrio()) {
+            @if (!barrioBrisa()) { <p class="bienvenida">Hola, soy Brisa. Elige un barrio para conversar sobre sus riesgos y cómo prepararte.</p> }
+            <label class="barrio-chat">Barrio de consulta
+              <select [value]="barrioBrisa()?.barrio ?? ''" (change)="elegirBarrioBrisa($any($event.target).value)">
+                <option value="">Selecciona un barrio</option>
+                @for (grupo of porLocalidad(); track grupo.localidad) {
+                  <optgroup [label]="grupo.localidad">
+                    @for (b of grupo.barrios; track b.barrio) { <option [value]="b.barrio">{{ b.barrio }}</option> }
+                  </optgroup>
+                }
+              </select>
+            </label>
+          }
+          @if (barrio() || barrioBrisa() || zonaBrisa()) {
+            <app-asistente modo="ciudadano" [barrio]="barrio() ?? barrioBrisa()" [contexto]="zonaBrisa()" [integrado]="true" />
+          }
+        </div>
+      }
+    </dialog>`,
   styles: `
-    @media print { button, form, .mapa, .paisaje { display: none !important } }
+    @media print { button, form, .mapa, .paisaje, .dialogo-brisa, .recordatorio { display: none !important } }
     :host { display: block; min-height: 100dvh; background: var(--fondo); font-size: 16px }
     :host > header { position: sticky; top: 0; z-index: 5; min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 10px max(16px, calc((100vw - 1320px) / 2)); background: var(--papel); border-bottom: 1px solid var(--linea); border-top: 4px solid var(--accion) }
     .marca { margin-right: auto; display: flex; align-items: center; gap: 10px; color: var(--tinta); font-size: 22px; font-weight: 900; letter-spacing: -.045em; line-height: 1; text-decoration: none }
@@ -177,8 +216,28 @@ const PREFIJO = '#barrio/';
     .volver { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accion); font-weight: 800; text-decoration: underline; text-underline-offset: 4px }
     .bloque { display: grid; gap: 12px; padding: clamp(16px, 2.4vw, 26px) }
     .bloque h3 { font-size: 17px; font-weight: 800 }
-    .bloque-asistente { padding: clamp(12px, 2vw, 18px) }
-    .boton-asistente { min-height: 44px; text-align: left; color: var(--accion); background: var(--acento); border-color: #c2d3f2 }
+    .recordatorio { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border: 1px solid #ceddf6; border-radius: 14px; padding: 12px 16px; background: #eef4ff }
+    .recordatorio p { color: var(--tenue); font-size: 14px }
+    .recordatorio button { color: var(--accion); border-color: #a8c1ee }
+    .flotante { position: fixed; z-index: 6; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 7px; min-height: 54px; padding: 8px 15px 8px 11px; border: 2px solid white; border-radius: 30px; background: var(--accion); color: white; font-weight: 850; box-shadow: 0 6px 24px #173e7460 }
+    .flotante svg, .cab-brisa svg { width: 30px; height: 30px; flex: none }
+    .dialogo-brisa { width: min(430px, calc(100% - 24px)); max-width: none; max-height: min(720px, calc(100dvh - 24px)); inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--linea); border-radius: 20px; color: var(--tinta); background: var(--papel); box-shadow: 0 18px 44px #17263540 }
+    .dialogo-brisa[open] { display: flex; flex-direction: column }
+    .dialogo-brisa::backdrop { background: #17263536 }
+    .cab-brisa { display: flex; flex: none; align-items: center; gap: 12px; padding: 12px 15px; color: #fff; background: var(--accion) }
+    .cab-brisa h2 { font-size: 23px }
+    .cab-brisa p { font-size: 13px; color: #ebf2ff }
+    .cab-brisa button { flex: none; margin-left: auto; min-width: 44px; min-height: 44px; padding: 0; font-size: 24px; line-height: 1; color: #fff; background: transparent; border-color: #8caee9 }
+    .cab-brisa button:focus-visible { outline-color: #fff }
+    .contenido-brisa { overflow: auto; overscroll-behavior: contain }
+    .bienvenida { padding: 16px 16px 0; color: var(--tenue) }
+    .barrio-chat { padding: 12px 16px }
+    .cambiar-contexto { margin: 6px 16px 0 }
+    main { padding-bottom: 84px }
+    @media (max-width: 540px) {
+      .dialogo-brisa { inset-inline: 0; width: 100%; border-radius: 20px 20px 0 0 }
+      .flotante { min-height: 48px; padding-block: 5px }
+    }
     .abajo { display: grid; gap: 14px; align-content: start }
     .abajo > .bloque, footer, .mapa { background: var(--papel); border: 1px solid var(--linea); border-radius: 16px }
     .arriba > .bloque { background: var(--papel); border-top: 1px solid var(--linea) }
@@ -188,7 +247,7 @@ const PREFIJO = '#barrio/';
     .casas .si path { fill: #e7b178; stroke: #82531e }
     .dato { font-size: 21px; line-height: 1.35 }
     .compartir { justify-self: start; min-height: 44px; color: var(--accion); font-weight: 800 }
-    .mapa { display: grid; grid-template-rows: auto minmax(290px, 1fr); height: clamp(375px, 58vh, 650px); overflow: hidden }
+    .mapa { display: grid; grid-template-rows: auto minmax(290px, 1fr); height: clamp(435px, 65svh, 650px); overflow: hidden }
     .cab-mapa { padding: 15px 18px; border-bottom: 1px solid var(--linea) }
     .cab-mapa h2 { font-size: 22px }
     .cab-mapa p { color: var(--tenue); font-size: 14px }
@@ -228,7 +287,21 @@ export class Ciudadano {
   imprimir() { window.print(); }
   readonly e = inject(Estado);
   readonly ingresar = output();
-  readonly verAsistente = signal(false);
+  readonly brisaIniciada = signal(false);
+  readonly brisaAbierta = signal(false);
+  readonly zonaBrisa = signal<Contexto | null>(null);
+  private readonly nombreBarrioBrisa = signal('');
+  readonly barrioBrisa = computed(() => this.e.barrios().find(b => b.barrio === this.nombreBarrioBrisa()) ?? null);
+  private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
+
+  abrirBrisa(zona?: Contexto | null) {
+    if (zona !== undefined) this.zonaBrisa.set(zona);
+    this.brisaIniciada.set(true);
+    this.dialogo().nativeElement.showModal();
+    this.brisaAbierta.set(true);
+  }
+
+  elegirBarrioBrisa(nombre: string) { this.nombreBarrioBrisa.set(nombre); }
   readonly amenaza = AMENAZA;
   readonly queSePropone = queSePropone;
   readonly f = num;
@@ -259,6 +332,7 @@ export class Ciudadano {
     const alNavegar = () => {
       this.elegido.set(leerBarrio());
       this.consulta.set('');
+      this.zonaBrisa.set(null);
       this.e.seleccion.set(null);
       scrollTo(0, 0);
       setTimeout(() => this.titulo()?.nativeElement.focus({ preventScroll: true }));

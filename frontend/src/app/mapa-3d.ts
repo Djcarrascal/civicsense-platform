@@ -1,3 +1,4 @@
+import { BASES, BASES_MAPA, BaseMapa } from './bases-mapa';
 import type { FeatureCollection, GeoJsonObject } from 'geojson';
 import {
   FullscreenControl, GeoJSONSource, LngLatBounds, Map as MapLibre, NavigationControl, ScaleControl,
@@ -27,7 +28,6 @@ const CAPAS = {
 
 const capas: LayerSpecification[] = [
   { id: 'fondo', type: 'background', paint: { 'background-color': '#eae5d8' } },
-  { id: 'base', type: 'raster', source: 'base', paint: { 'raster-opacity': 0.8 } },
   { id: 'concentracion', type: 'heatmap', source: 'inmuebles', layout: { visibility: 'none' }, paint: {
     'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 11, 14, 18, 36],
     'heatmap-opacity': 0.72,
@@ -55,8 +55,8 @@ export class Mapa3d {
   private readonly espera: ReturnType<typeof setTimeout>;
   private readonly tamano: ResizeObserver;
 
-  constructor(lienzo: HTMLElement, encuadre: Encuadre, acciones: {
-    listo(): void; error(): void; base(visible: boolean): void; elegir(seleccion: Seleccion): void;
+  constructor(lienzo: HTMLElement, encuadre: Encuadre, base: BaseMapa, acciones: {
+    listo(): void; error(): void; base(id: BaseMapa, visible: boolean): void; elegir(seleccion: Seleccion): void;
   }) {
     setWorkerUrl(new URL('/maplibre/maplibre-gl-worker.mjs', location.origin).href);
     this.mapa = new MapLibre({
@@ -65,14 +65,20 @@ export class Mapa3d {
       style: {
         version: 8,
         sources: {
-          base: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256, maxzoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
+          ...Object.fromEntries(BASES.map(id => {
+            const config = BASES_MAPA[id];
+            return ['base-' + id, { type: 'raster', tiles: [config.url], tileSize: 256,
+              maxzoom: config.maxZoom, attribution: config.atribucion } as const];
+          })),
           amenazas: { type: 'geojson', data: VACIO },
           zonas: { type: 'geojson', data: VACIO, promoteId: 'identificador' },
           inmuebles: { type: 'geojson', data: VACIO, promoteId: 'identificador' },
           eventos: { type: 'geojson', data: VACIO },
         },
-        layers: capas,
+        layers: [capas[0], ...BASES.map((id): LayerSpecification => ({
+          id: 'base-' + id, source: 'base-' + id, type: 'raster',
+          layout: { visibility: id === base ? 'visible' : 'none' },
+        })), ...capas.slice(1)],
       },
       locale: { 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar',
         'NavigationControl.ResetBearing': 'Orientar al norte', 'FullscreenControl.Enter': 'Pantalla completa',
@@ -85,8 +91,14 @@ export class Mapa3d {
     });
     this.mapa.on('webglcontextlost', () => queueMicrotask(acciones.error));
     this.mapa.on('error', (evento) => {
-      if ('sourceId' in evento && evento.sourceId === 'base') acciones.base(false);
+      const id = BASES.find(id => 'sourceId' in evento && evento.sourceId === 'base-' + id);
+      if (id) acciones.base(id, false);
       else queueMicrotask(acciones.error);
+    });
+    this.mapa.on('sourcedata', evento => {
+      if (evento.sourceDataType !== 'content' || !evento.tile) return;
+      const id = BASES.find(id => evento.sourceId === 'base-' + id);
+      if (id) acciones.base(id, true);
     });
     this.mapa.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     this.mapa.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-right');
@@ -101,6 +113,10 @@ export class Mapa3d {
     });
     this.tamano = new ResizeObserver(() => this.mapa.resize());
     this.tamano.observe(lienzo);
+  }
+
+  mostrarBase(activa: BaseMapa) {
+    for (const id of BASES) this.mapa.setLayoutProperty('base-' + id, 'visibility', id === activa ? 'visible' : 'none');
   }
 
   actualizar(datos: DatosMapa3d) {

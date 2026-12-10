@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { Estado, mensajeError } from './estado';
@@ -19,8 +19,8 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
 @Component({
   selector: 'app-asistente',
   template: `
-    <section class="asistente" aria-label="Asistente territorial">
-      <header class="cabecera-chat">
+    <section class="asistente" [class.integrado]="integrado()" aria-label="Conversación con Brisa">
+      @if (!integrado()) { <header class="cabecera-chat">
         <div class="marca-chat">
           <div><h2>{{ titulo() }}</h2>@if (!contexto()) { <p>{{ introduccion() }}</p> }</div>
         </div>
@@ -28,7 +28,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
           <span role="status" [class.conectado]="estado()?.disponible">{{ etiquetaModelo() }}</span>
           <button type="button" [disabled]="comprobando()" (click)="comprobar()">Comprobar estado</button>
         </div>
-      </header>
+      </header> }
 
       <div class="panel-chat">
         @if (contexto(); as fijo) {
@@ -44,7 +44,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
           <p class="contexto"><b>{{ lugar.nombre }}</b><span>Datos públicos del barrio</span></p>
         }
 
-        @if (seleccion()) {
+        @if (seleccion() && (!integrado() || !turnos().length)) {
           <div class="sugerencias" aria-label="Preguntas sugeridas">
             @for (s of sugerencias(); track s.pregunta) {
               <button type="button" [disabled]="ocupado() || deshabilitado()" (click)="preguntar(s.pregunta, undefined, s.tema)">
@@ -52,11 +52,11 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
               </button>
             }
           </div>
-        } @else {
+        } @else if (!seleccion()) {
           <p class="tenue">{{ modo() === 'inspector' ? 'Selecciona una visita asignada para empezar.' : 'Selecciona una zona para empezar.' }}</p>
         }
       @if (turnos().length) {
-        <div class="conversacion" role="log" aria-label="Consultas y respuestas" aria-live="polite">
+        <div #conversacion class="conversacion" role="log" aria-label="Consultas y respuestas" aria-live="polite">
           @for (turno of turnos(); track turno.id) {
             <article class="pregunta"><p class="subtitulo">Tu consulta</p><p>{{ turno.pregunta }}</p></article>
             @if (turno.respuesta; as r) {
@@ -98,6 +98,10 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
     :host { display: block }
     .asistente { max-width: 900px; border: 1px solid var(--linea); border-radius: 19px; overflow: hidden; background: var(--papel); box-shadow: var(--sombra) }
     .cabecera-chat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 18px; padding: clamp(18px, 4vw, 28px); background: #172635; color: #fff }
+    .asistente.integrado { border: 0; border-radius: 0; box-shadow: none }
+    .integrado .panel-chat { gap: 12px; padding: 14px }
+    .integrado textarea { font-size: 16px }
+    .integrado .conversacion { max-height: min(32dvh, 260px); overflow-y: auto; overscroll-behavior: contain }
     .marca-chat { display: flex; gap: 13px; align-items: flex-start }
     .cabecera-chat h2 { font-size: clamp(24px, 3vw, 34px) }
     .cabecera-chat h2 + p { margin-top: 6px; color: #d9e4f5; font-size: 14px }
@@ -123,6 +127,7 @@ interface Turno { id: number; pregunta: string; respuesta?: RespuestaIa; error?:
   `,
 })
 export class Asistente {
+  readonly integrado = input(false);
   readonly modo = input<Modo>('admin');
   readonly contexto = input<Contexto | null>(null);
   readonly visitas = input<readonly VisitaAsistente[]>([]);
@@ -181,7 +186,7 @@ export class Asistente {
     const b = this.barrio();
     return b ? { clave: b.localidad + '/' + b.barrio, nombre: b.barrio, referencia: { barrio: b.barrio, localidad: b.localidad } } : null;
   });
-  readonly titulo = computed(() => this.contexto() ? 'Consulta del mapa' : ({ admin: 'Asistente territorial', inspector: 'Asistente de visitas', ciudadano: 'Asistente de tu barrio' })[this.modo()]);
+  readonly titulo = computed(() => this.contexto() ? 'Brisa · Consulta del mapa' : ({ admin: 'Brisa · Asistente territorial', inspector: 'Brisa · Asistente de visitas', ciudadano: 'Brisa · Asistente de tu barrio' })[this.modo()]);
   readonly ejemplo = computed(() => ({
     admin: '¿Qué explica el riesgo de esta zona?',
     inspector: '¿Cómo va esta visita? ¿Qué hago después?',
@@ -202,7 +207,16 @@ export class Asistente {
     return this.estado()?.detalle ?? 'Solo respuestas por reglas';
   });
 
+  private readonly conversacion = viewChild<ElementRef<HTMLDivElement>>('conversacion');
+
   constructor() {
+    afterRenderEffect({
+      write: () => {
+        const conversaciones = this.turnos();
+        const registro = this.conversacion()?.nativeElement;
+        if (conversaciones.length && registro) registro.scrollTop = registro.scrollHeight;
+      },
+    });
     effect(() => {
       const version = this.territorio.version();
       const contexto = this.seleccion()?.clave;

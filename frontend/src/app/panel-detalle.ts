@@ -13,7 +13,7 @@ import { ResumenZona } from './resumen-zona';
     <ng-template #consulta>
       @if (contexto(); as c) {
         <button class="principal consultar" type="button" [attr.aria-expanded]="chat() === c.clave"
-          (click)="chat.set(chat() === c.clave ? null : c.clave)">Preguntar al modelo local</button>
+          (click)="chat.set(chat() === c.clave ? null : c.clave)">Pregúntale a Brisa</button>
         @if (chat() === c.clave) { <app-asistente [contexto]="c" /> }
       }
     </ng-template>

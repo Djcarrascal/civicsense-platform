@@ -38,7 +38,7 @@ interface Visita {
       }
       @if (!admin() && visitas().length) {
         <button class="asistente-visitas" type="button" [attr.aria-expanded]="verAsistente()" (click)="verAsistente.update(v => !v)">
-          {{ verAsistente() ? 'Ocultar asistente QVAC' : 'Consultar mis visitas con QVAC' }}
+          {{ verAsistente() ? 'Ocultar Brisa' : 'Consultar mis visitas con Brisa' }}
         </button>
         @if (verAsistente()) { <app-asistente modo="inspector" [visitas]="visitas()" /> }
       }
@@ -103,7 +103,7 @@ interface Visita {
           }
           @if (!admin() && seleccionada() === v.id) {
             <button type="button" [attr.aria-expanded]="consultaVisita() === v.id"
-              (click)="consultaVisita.set(consultaVisita() === v.id ? null : v.id)">Preguntar al modelo local</button>
+              (click)="consultaVisita.set(consultaVisita() === v.id ? null : v.id)">Pregúntale a Brisa</button>
             @if (consultaVisita() === v.id) {
               <app-asistente modo="inspector" [contexto]="{ clave: '' + v.id, nombre: v.inmueble, referencia: { visitaId: v.id } }" />
             }
