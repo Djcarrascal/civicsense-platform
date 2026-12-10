@@ -27,7 +27,7 @@ export interface Resumen {
 }
 export interface CruceAmenaza { idZona: string; nombre: string; tipoAmenaza: TipoAmenaza; nivelAmenaza: string; areaHa: number }
 export interface Analisis { areaHa: number; amenazas: CruceAmenaza[]; resumen: Resumen }
-export interface Escenario { nombre: string; inmueblesIntervenidos: number; criticosAntes: number; criticosDespues: number; promedioAntes: number; promedioDespues: number; reduccionPromedio: number; costoCop: number }
+export interface Escenario { nombre: string; inmueblesIntervenidos: number; criticosAntes: number; criticosDespues: number; promedioAntes: number; promedioDespues: number; reduccionPromedio: number; costoCop: number; inmueblesQueBajan: number; personasQueBajan: number }
 export interface Escenarios { supuestos: string[]; escenarios: Escenario[] }
 export interface ZonaAmenaza { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; umbralLluviaMmH: number | null; areaHa: number }
 export interface PuestoPlan { orden: number; indice: number; zona: { zona: ZonaAmenaza; resumen: Resumen } }

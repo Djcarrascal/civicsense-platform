@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import L from 'leaflet';
-import { Estado } from './estado';
+import { Estado, SIN_FILTROS } from './estado';
 import { COLOR_AMENAZA, COLOR_NIVEL, NIVELES, num, PropAmenaza, texto, Zona } from './modelos';
 
 const CENTRO: L.LatLngTuple = [10.972, -74.815];
@@ -11,14 +11,25 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
   selector: 'app-mapa',
   template: `
     <div #lienzo class="lienzo" role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
+    @if (!ciudadano()) {
+      <div class="controles">
+        <button (click)="restablecer()">Restablecer vista</button>
+        <button [attr.aria-pressed]="concentracion()" (click)="concentracion.set(!concentracion())">Concentración</button>
+      </div>
+    }
     <div class="leyenda" [class.publica]="ciudadano()" aria-label="Leyenda">
       @if (!ciudadano()) {
+        @if (concentracion()) {
+          <strong>Concentración de inmuebles</strong>
+          <p>Mayor opacidad indica más inmuebles por celda.</p>
+        } @else {
         <strong>Riesgo del inmueble</strong>
         <ul>
           @for (n of niveles; track n) {
             <li><span class="punto" [class]="n" aria-hidden="true">{{ t(n)[0] }}</span>{{ t(n) }} <small>{{ rango[n] }}</small></li>
           }
         </ul>
+        }
       }
       @if (!ciudadano()) { <strong>Amenaza</strong> }
       <ul>
@@ -31,6 +42,8 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
   styles: `
     :host { position: relative; display: block; min-height: 0 }
     .lienzo { position: absolute; inset: 0; background: #e9ecef; z-index: 0 }
+    .controles { position: absolute; top: 12px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px }
+    .controles button[aria-pressed='true'] { background: var(--accion); color: var(--papel) }
     .leyenda { position: absolute; left: 12px; bottom: 12px; z-index: 1; background: var(--papel); border: 1px solid var(--linea); border-radius: 6px; padding: 10px 12px; font-size: 13px }
     ul { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 3px }
     ul:last-child { margin-bottom: 0 }
@@ -52,6 +65,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
   readonly t = texto;
   readonly rango = { CRITICO: '75–100', ALTO: '50–74', MEDIO: '25–49', BAJO: '0–24' };
   readonly sinMapaBase = signal(false);
+  readonly concentracion = signal(false);
   private lienzo = viewChild.required<ElementRef<HTMLDivElement>>('lienzo');
   private mapa = signal<L.Map | null>(null);
   /** Puntos más pequeños al alejarse, para que no tapen las zonas. */
@@ -71,7 +85,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
     pintar((m) => {
       const c = this.e.capas();
       for (const k of ['amenazas', 'zonas', 'inmuebles', 'eventos'] as const) {
-        if (c[k]) this.capas[k].addTo(m); else this.capas[k].remove();
+        if (this.ciudadano() ? k === 'amenazas' : c[k]) this.capas[k].addTo(m); else this.capas[k].remove();
       }
     });
   }
@@ -131,6 +145,11 @@ export class Mapa implements AfterViewInit, OnDestroy {
 
   private pintarInmuebles() {
     const g = this.capas.inmuebles.clearLayers();
+    if (this.ciudadano()) return;
+    if (this.concentracion()) {
+      this.pintarConcentracion(g);
+      return;
+    }
     // Los críticos se pintan al final para que queden encima.
     const k = this.escala();
     const orden = [...this.e.visibles()].sort((a, b) => a.properties.puntaje - b.properties.puntaje);
@@ -142,6 +161,32 @@ export class Mapa implements AfterViewInit, OnDestroy {
         .bindTooltip(this.rotulo(`${texto(p.nivel)} · ${p.puntaje} de 100`, `${p.barrio} · ${num(p.personas)} personas`))
         .on('click', () => this.e.elegir({ tipo: 'inmueble', id: String(i.id) })).addTo(g);
     }
+  }
+
+  private pintarConcentracion(capa: L.FeatureGroup) {
+    const paso = 0.0025;
+    const celdas = new Map<string, { lat: number; lon: number; total: number }>();
+    for (const inmueble of this.e.visibles()) {
+      const [x, y] = inmueble.geometry.coordinates;
+      const lat = Math.floor(y / paso) * paso;
+      const lon = Math.floor(x / paso) * paso;
+      const id = lat + ',' + lon;
+      const celda = celdas.get(id) ?? { lat, lon, total: 0 };
+      celda.total++;
+      celdas.set(id, celda);
+    }
+    const maximo = Math.max(1, ...Array.from(celdas.values(), (c) => c.total));
+    for (const { lat, lon, total } of celdas.values()) {
+      L.rectangle([[lat, lon], [lat + paso, lon + paso]], {
+        pane: 'puntos', color: '#6d28d9', weight: 1, fillOpacity: 0.12 + 0.62 * total / maximo,
+      }).bindTooltip(num(total) + ' inmuebles en la celda').addTo(capa);
+    }
+  }
+
+  restablecer() {
+    this.e.filtros.set(SIN_FILTROS);
+    this.e.elegir(null);
+    this.mapa()?.setView(CENTRO, 13, { animate: false });
   }
 
   private pintarEventos() {

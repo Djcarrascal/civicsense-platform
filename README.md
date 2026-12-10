@@ -93,7 +93,7 @@ Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recal
 1. Busca «Las Garzas» en la consulta pública y abre la guía preventiva.
 2. Ingresa como administrador y abre «Resumen general». Compara los críticos actuales con la meta proyectada.
 3. En el mapa, filtra los inmuebles, abre una ficha y revisa las contribuciones al puntaje.
-4. Abre «Plan de prevención», selecciona la primera zona, compara mitigación y reubicación, y descarga el CSV.
+4. Abre «Plan de prevención», descarga el CSV y compara mitigación y reubicación para la primera zona en «Simulador de impacto».
 5. Asigna un inmueble en «Inspecciones». Ingresa como inspector, inicia la visita, registra hallazgos y envíalos a revisión.
 6. Vuelve como administrador, valida la visita y revisa el reporte de calidad.
 

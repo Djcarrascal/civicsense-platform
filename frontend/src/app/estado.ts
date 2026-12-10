@@ -10,7 +10,7 @@ import { DatosSesion, Sesion } from './sesion';
 
 export type Seleccion = { tipo: 'inmueble'; id: string } | { tipo: 'amenaza'; id: string } | { tipo: 'zona'; id: number } | { tipo: 'borrador' };
 export interface Borrador { geometria: Poligono; nombre: string; fuente: string | null; editando: Zona | null }
-export type Vista = 'resumen' | 'inspecciones' | 'plan' | 'inmuebles' | 'intervenciones' | 'calidad' | 'carga';
+export type Vista = 'simulador' | 'resumen' | 'inspecciones' | 'plan' | 'inmuebles' | 'intervenciones' | 'calidad' | 'carga';
 export interface Filtros { texto: string; localidad: string; barrio: string; zona: string; amenaza: TipoAmenaza | ''; niveles: Record<Nivel, boolean> }
 export type Capa = 'inmuebles' | 'amenazas' | 'zonas' | 'eventos';
 

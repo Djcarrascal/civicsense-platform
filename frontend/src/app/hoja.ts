@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Carga } from './carga';
+import { Simulador } from './simulador';
 import { Inspecciones } from './inspecciones';
 import { Estado } from './estado';
 import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prioritario, Resumen, texto } from './modelos';
@@ -7,10 +8,11 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prio
 /** Vistas de tabla: se abren sobre la parte baja del mapa para no perderlo de vista. */
 @Component({
   selector: 'app-hoja',
-  imports: [Carga, Inspecciones],
+  imports: [Carga, Inspecciones, Simulador],
   template: `
     <button class="cerrar" aria-label="Cerrar vista" (click)="e.vista.set(null)">×</button>
     @switch (e.vista()) {
+      @case ('simulador') { <app-simulador /> }
       @case ('inspecciones') { <app-inspecciones [admin]="true" /> }
       @case ('resumen') {
         <h2>Resumen territorial</h2>

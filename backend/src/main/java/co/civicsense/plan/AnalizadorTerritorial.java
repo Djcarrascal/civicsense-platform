@@ -90,7 +90,7 @@ public class AnalizadorTerritorial {
     }
 
     private Escenario escenario(String nombre, List<Caso> casos, Function<Caso, Medida> medida, Tarifas t) {
-        int intervenidos = 0, criticosDespues = 0;
+        int intervenidos = 0, criticosDespues = 0, inmueblesQueBajan = 0, personasQueBajan = 0;
         long costo = 0, suma = 0;
         for (Caso c : casos) {
             Medida m = medida.apply(c);
@@ -100,12 +100,16 @@ public class AnalizadorTerritorial {
                 costo += t.costo(c, m);
                 p = simulador.puntajeDespues(c, m);
             }
+            if (NivelRiesgo.de(p).compareTo(c.principal().nivel()) < 0) {
+                inmueblesQueBajan++;
+                personasQueBajan += c.inmueble().personas();
+            }
             suma += p;
             if (NivelRiesgo.de(p) == NivelRiesgo.CRITICO) criticosDespues++;
         }
         double antes = promedio(casos, c -> c.principal().puntaje()), despues = uno((double) suma / casos.size());
         return new Escenario(nombre, intervenidos, (int) casos.stream().filter(c -> c.principal().nivel() == NivelRiesgo.CRITICO).count(),
-                criticosDespues, antes, despues, uno(antes - despues), costo);
+                criticosDespues, antes, despues, uno(antes - despues), costo, inmueblesQueBajan, personasQueBajan);
     }
 
     private static boolean severo(Caso c) { return c.principal().nivel().compareTo(NivelRiesgo.ALTO) >= 0; }
