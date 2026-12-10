@@ -42,13 +42,15 @@
 
 ## Alcance pendiente
 
-- Agregar mapa integrado de visitas y evidencias. La vista actual ofrece ubicación aproximada.
+- Agregar evidencias de campo a las visitas.
 - Incorporar aprobación formal de planes, historial de intervenciones y publicación de alertas de demostración. Calidad de datos conserva la comparación histórica de lluvia frente a umbrales.
 - Completar las capas temáticas, exportaciones adicionales y una revisión WCAG con tecnologías de asistencia.
 
 ## Rediseño visual de los portales
 
 Administración tiene navegación lateral y vistas completas para el mapa, los indicadores y la gestión. El portal de inspecciones muestra filtros por estado y cantidades de visitas. Ciudadanía reúne el buscador, un mapa sin datos individuales y la guía de prevención.
+
+El mapa de campo reutiliza las asignaciones autorizadas por la API de inspecciones y sus coordenadas aproximadas. Los marcadores abren la ficha y se actualizan junto con la lista al aplicar filtros o consultar cambios.
 
 La [ilustración de portada](frontend/public/paisaje-barranquilla.webp) fue generada con la herramienta integrada de imágenes y optimizada como WebP. Prompt empleado:
 

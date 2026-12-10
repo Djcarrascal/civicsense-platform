@@ -66,3 +66,8 @@ tbody tr:hover { background: #f6faf7 }
 .sello::after { inset: 12px; border-radius: 2px; background: #236658 }
 .subtitulo { margin-bottom: 6px; color: var(--accion); font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase }
 ::selection { color: var(--tinta); background: #d5ebdc }
+
+.abrir-marca-visita { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #156656; color: #fff; box-shadow: 0 2px 7px #132e3273; font-size: 17px; font-weight: 850; touch-action: manipulation }
+.abrir-marca-visita:focus-visible { outline: 3px solid #17383b; outline-offset: 3px }
+.lista-marca-visita { display: grid; gap: 6px }
+.lista-marca-visita button { min-height: 44px; text-align: left }

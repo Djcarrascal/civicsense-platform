@@ -52,6 +52,8 @@ En **Usuarios**, ADMIN crea cuentas y asigna los roles ADMIN, INSPECTOR o CIUDAD
 
 En **Inspecciones**, ADMIN elige un inmueble, la prioridad y un inspector. Puede reasignar una visita asignada o en progreso. El inspector ve sus visitas y remite los hallazgos, y ADMIN valida. La asignación y los cambios de estado quedan registrados. Un cambio de rol invalida las sesiones existentes de esa cuenta. Para cambiar el rol de un inspector con visitas abiertas, primero completa o reasigna esas visitas.
 
+En **Trabajo de campo → Mapa de visitas**, el inspector toca un marcador para abrir la ficha de su asignación. Los filtros por estado también se aplican al mapa. Si varias visitas comparten una ubicación aproximada, el marcador permite elegir una. Las asignaciones sin ubicación quedan disponibles en la lista. **Actualizar visitas** consulta los cambios de asignación.
+
 ## Pruebas
 
 ```bash
