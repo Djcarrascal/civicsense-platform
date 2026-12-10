@@ -1,32 +1,21 @@
 import { Component, computed, inject } from '@angular/core';
 import { Capa, Estado, Filtros, SIN_FILTROS } from './estado';
-import { leerPoligono, MAX_BYTES } from './geojson';
 import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
 
 @Component({
   selector: 'app-panel-capas',
   template: `
+      @if (e.prioridadZonas().length) {
       <section>
-        <h3>Registrar una zona</h3>
-        @if (e.dibujando()) {
-          <p class="chico">Haz clic en el mapa para marcar cada vértice. Cierra el polígono sobre el primer punto.</p>
-          <button (click)="e.dibujando.set(false)">Cancelar dibujo</button>
-        } @else {
-          <div class="fila">
-            <button class="principal" [disabled]="!!e.borrador()" (click)="e.seleccion.set(null); e.dibujando.set(true)">Dibujar polígono</button>
-            <button [disabled]="!!e.borrador()" (click)="archivo.click()">Importar GeoJSON</button>
-            <input #archivo type="file" hidden accept=".geojson,.json,application/geo+json" aria-label="Archivo GeoJSON" (change)="importar(archivo)" />
-          </div>
-        }
-        @if (e.prioridadZonas().length) {
+          <h3>Zonas registradas</h3>
           <ol class="zonas" aria-label="Zonas registradas por prioridad">
             @for (z of e.prioridadZonas(); track z.zona.id) {
               <li><button [class.activa]="activa('zona', z.zona.id)" (click)="e.elegir({ tipo: 'zona', id: z.zona.id })">
                 <b>{{ z.orden }}</b><span>{{ z.zona.nombre }}<small>{{ t(z.zona.tipo) }}, {{ f(z.zona.resumen.criticos) }} críticos</small></span></button></li>
             }
           </ol>
-        }
       </section>
+      }
       <section class="filtros">
         <div class="titulo"><h3>Filtrar inmuebles</h3>@if (hayFiltros()) { <button class="enlace chico" (click)="e.filtros.set(sin)">Limpiar</button> }</div>
         <p class="chico tenue" aria-live="polite">{{ f(e.visibles().length) }} de {{ f(e.inmuebles().length) }} en el mapa</p>
@@ -99,19 +88,6 @@ export class PanelCapas {
   nivel(n: Nivel) { this.e.filtros.update((f) => ({ ...f, niveles: { ...f.niveles, [n]: !f.niveles[n] } })); }
   capa(c: Capa) { this.e.capas.update((x) => ({ ...x, [c]: !x[c] })); }
 
-  async importar(entrada: HTMLInputElement) {
-    const archivo = entrada.files?.[0];
-    entrada.value = '';
-    if (!archivo) return;
-    try {
-      if (archivo.size > MAX_BYTES) throw new Error('El archivo supera 1 MB');
-      const { geometria, nombre } = leerPoligono(await archivo.text());
-      await this.e.analizar(geometria); // valida en el servidor antes de mostrarlo
-      this.e.proponer({ geometria, nombre, fuente: `Importado de ${archivo.name}`.slice(0, 120), editando: null });
-    } catch (err) {
-      this.e.fallo(err);
-    }
-  }
 }
 
 const unicos = (v: string[]) => [...new Set(v)].sort((a, b) => a.localeCompare(b, 'es'));

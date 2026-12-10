@@ -3,11 +3,11 @@
 :root {
   color-scheme: light;
   --papel: #fff;
-  --fondo: #f1f2f4;
-  --tinta: #142334;
-  --tenue: #586073;
-  --linea: #d3d7de;
-  --accion: #0943b5;
+  --fondo: #F4F7FA;
+  --tinta: #102A43;
+  --tenue: #52647A;
+  --linea: #E2E8F0;
+  --accion: #1D4ED8;
   --acento: #ffcb05;
   --critico: #c8102e;
   --alto: #f07d12;
@@ -46,8 +46,8 @@ th { font-weight: 600; color: var(--tenue); white-space: nowrap }
 /* Nivel de riesgo: color + letra + texto, nunca solo color. */
 .punto { display: inline-grid; place-items: center; flex: none; width: 19px; height: 19px; border-radius: 50%; font-size: 11px; font-weight: 800; line-height: 1 }
 .CRITICO { background: var(--critico); color: #fff }
-.ALTO { background: var(--alto); color: #142334 }
-.MEDIO { background: var(--medio); color: #142334 }
+.ALTO { background: var(--alto); color: #102A43 }
+.MEDIO { background: var(--medio); color: #102A43 }
 .BAJO { background: var(--bajo); color: #fff }
 .etiqueta { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 13px; white-space: nowrap }
 
@@ -56,3 +56,5 @@ th { font-weight: 600; color: var(--tenue); white-space: nowrap }
 .leaflet-tooltip { font-size: 13px; white-space: normal; max-width: 240px; width: max-content }
 /* Base atenuada para que destaquen las capas de riesgo. */
 .base { filter: grayscale(0.85) contrast(0.85) brightness(1.08) }
+
+@media (pointer: coarse) { button, select, input:not([type="checkbox"]) { min-height: 44px } }

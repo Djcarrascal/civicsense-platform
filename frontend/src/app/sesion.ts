@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export interface DatosSesion { token: string; usuario: string; expira: string }
+export interface DatosSesion { token: string; usuario: string; expira: string; rol: "ADMIN" | "INSPECTOR" }
 const CLAVE = 'civicsense.sesion';
 
 /** sessionStorage: la sesión termina al cerrar la pestaña, adecuado para equipos compartidos. */
@@ -22,7 +22,7 @@ export class Sesion {
 function leer(): DatosSesion | null {
   try {
     const s = JSON.parse(sessionStorage.getItem(CLAVE) ?? 'null') as DatosSesion | null;
-    return s && new Date(s.expira) > new Date() ? s : null;
+    return s && (s.rol === "ADMIN" || s.rol === "INSPECTOR") && new Date(s.expira) > new Date() ? s : null;
   } catch {
     return null;
   }

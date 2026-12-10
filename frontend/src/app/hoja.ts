@@ -1,18 +1,40 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Carga } from './carga';
+import { Inspecciones } from './inspecciones';
 import { Estado } from './estado';
-import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, Resumen, texto } from './modelos';
+import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prioritario, Resumen, texto } from './modelos';
 
 /** Vistas de tabla: se abren sobre la parte baja del mapa para no perderlo de vista. */
 @Component({
   selector: 'app-hoja',
-  imports: [Carga],
+  imports: [Carga, Inspecciones],
   template: `
     <button class="cerrar" aria-label="Cerrar vista" (click)="e.vista.set(null)">×</button>
     @switch (e.vista()) {
+      @case ('inspecciones') { <app-inspecciones [admin]="true" /> }
+      @case ('resumen') {
+        <h2>Resumen territorial</h2>
+        @if (e.plan(); as p) {
+          @let r = p.consolidado;
+          <dl class="indicadores">
+            <div><dt>Inmuebles evaluados</dt><dd>{{ f(r.inmuebles) }}</dd></div>
+            <div><dt>Personas evaluadas</dt><dd>{{ f(r.personas) }}</dd></div>
+            <div><dt>Zonas de amenaza</dt><dd>{{ f(p.zonas.length) }}</dd></div>
+            <div><dt>Críticos tras el plan</dt><dd>{{ r.meta.criticosAntes }} → {{ r.meta.criticosDespues }}</dd></div>
+          </dl>
+          <h3>Distribución del riesgo</h3>
+          @for (n of niveles; track n) {
+            <div class="distribucion"><span>{{ t(n) }}</span><meter min="0" [max]="r.inmuebles || 1" [value]="r.porNivel[n].inmuebles"></meter><b>{{ f(r.porNivel[n].inmuebles) }}</b></div>
+          }
+          <p>{{ f(r.porNivel.CRITICO.personas) }} personas en inmuebles críticos. Población vulnerable en este nivel:
+          {{ f(r.vulnerablesCritico.menores5) }} menores de cinco años, {{ f(r.vulnerablesCritico.adultosMayores) }} adultos mayores
+          y {{ f(r.vulnerablesCritico.discapacidad) }} personas con discapacidad. Las categorías pueden coincidir.</p>
+          <p class="tenue">La meta es una proyección bajo los supuestos del plan de prevención.</p>
+        }
+      }
       @case ('plan') {
         @if (e.plan(); as p) {
-          <h2>{{ p.zonas[0].zona.zona.nombre }} va primero: {{ f(p.zonas[0].zona.resumen.criticos) }} inmuebles críticos</h2>
+          <div class="cab"><h2>Plan de prevención</h2><button (click)="descargar('/api/plan.csv', 'plan_prevencion.csv')">Descargar plan (CSV)</button></div>
           <p>Si se ejecuta todo el plan, los inmuebles críticos pasarían de <b>{{ f(p.consolidado.meta.criticosAntes) }}</b> a <b>{{ f(p.consolidado.meta.criticosDespues) }}</b>, con {{ f(p.consolidado.meta.personasQueBajan) }} personas beneficiadas y un costo de referencia de {{ $(p.consolidado.costoTotalCop) }}. Es un escenario con supuestos, no una predicción.</p>
           <div class="desliza"><table>
             <thead><tr><th class="n">Orden</th><th>Zona</th><th>Amenaza</th><th>Medida principal</th><th>Qué hacer y por qué</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Riesgo prom.</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
@@ -72,6 +94,11 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
       }
     }`,
   styles: `
+    .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 0 }
+    .indicadores div { padding: 10px 14px; border: 1px solid var(--linea); border-radius: 8px; background: var(--fondo) }
+    .indicadores dd { font-size: 1.4rem; font-weight: 750; margin: 0 }
+    .distribucion { display: grid; grid-template-columns: 70px minmax(0, 360px) 48px; gap: 8px; align-items: center }
+    meter { width: 100% }
     :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 12px; overflow-y: auto; padding: 18px 20px; background: var(--papel); border-top: 1px solid var(--linea) }
     .cerrar { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-color: transparent }
     h2 { padding-right: 48px }
@@ -87,6 +114,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
 })
 export class Hoja {
   readonly e = inject(Estado);
+  readonly niveles = NIVELES;
   readonly t = texto;
   readonly f = num;
   readonly $ = millones;
@@ -131,10 +159,10 @@ export class Hoja {
     try { await this.e.cambiarIntervencion(id, estado); } catch (err) { this.e.fallo(err); }
   }
 
-  async descargar() {
+  async descargar(ruta = '/api/prioridades/inmuebles.csv', archivo = 'resultados_riesgo.csv') {
     try {
-      const url = URL.createObjectURL(await this.e.blob('/api/prioridades/inmuebles.csv'));
-      Object.assign(document.createElement('a'), { href: url, download: 'resultados_riesgo.csv' }).click();
+      const url = URL.createObjectURL(await this.e.blob(ruta));
+      Object.assign(document.createElement('a'), { href: url, download: archivo }).click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (err) { this.e.fallo(err); }
   }

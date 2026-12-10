@@ -11,32 +11,11 @@ import { ResumenZona } from './resumen-zona';
     @if (s?.tipo !== 'borrador') { <button class="cerrar" aria-label="Cerrar panel" (click)="e.seleccion.set(null)">×</button> }
     @if (error()) { <p class="error">{{ error() }}</p> }
 
-    @if (s?.tipo === 'borrador' && e.borrador(); as b) {
-      <h2>{{ b.editando ? 'Editar zona' : 'Nueva zona' }}</h2>
-      <p class="chico tenue">Arrastra los vértices en el mapa para ajustar el área. Los indicadores se recalculan solos.</p>
-      <form (submit)="$event.preventDefault(); guardar(nombre.value, tipo.value, amenaza.value, prioridad.value, descripcion.value)">
-        <label>Nombre<input #nombre required maxlength="120" [value]="b.editando?.properties?.nombre ?? b.nombre" /></label>
-        <label>Tipo de zona<select #tipo (change)="tipoZona.set($any(tipo.value))">
-          <option value="INTERVENCION" [selected]="tipoZona() === 'INTERVENCION'">Intervención: aplicar medidas</option>
-          <option value="SEGUIMIENTO" [selected]="tipoZona() === 'SEGUIMIENTO'">Seguimiento: observar o inspeccionar</option>
-          <option value="AMENAZA" [selected]="tipoZona() === 'AMENAZA'">Amenaza: área expuesta a un fenómeno</option></select></label>
-        <label>Amenaza<select #amenaza>
-          @if (tipoZona() !== 'AMENAZA') { <option value="">Sin especificar</option> }
-          @for (a of amenazas; track a) { <option [value]="a" [selected]="a === b.editando?.properties?.tipoAmenaza">{{ t(a) }}</option> }</select></label>
-        <label>Prioridad<select #prioridad><option value="">Sin definir</option>
-          @for (p of prioridades; track p) { <option [value]="p" [selected]="p === b.editando?.properties?.prioridad">{{ t(p) }}</option> }</select></label>
-        <label>Descripción<textarea #descripcion rows="2" maxlength="1000" [value]="b.editando?.properties?.descripcion ?? ''"></textarea></label>
-        @if (errorForm()) { <p class="error">{{ errorForm() }}</p> }
-        <div class="fila"><button class="principal" [disabled]="ocupado() || !!error()">{{ b.editando ? 'Guardar cambios' : 'Registrar zona' }}</button><button type="button" (click)="e.descartar()">Descartar</button></div>
-      </form>
-    }
-
     @if (s?.tipo === 'zona' && zona(); as z) {
       <h2>{{ z.properties.nombre }}</h2>
       <p class="chico tenue">Zona de {{ t(z.properties.tipo).toLowerCase() }}. {{ z.properties.fuente }}.</p>
       @if (z.properties.descripcion) { <p>{{ z.properties.descripcion }}</p> }
       <div class="fila">
-        <button (click)="editar()">Editar</button>
         @if (confirmando()) { <button class="peligro" (click)="archivar(z.id)">Sí, archivar</button><button (click)="confirmando.set(false)">No</button> }
         @else { <button (click)="confirmando.set(true)">Archivar</button> }
       </div>

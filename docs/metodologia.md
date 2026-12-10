@@ -77,6 +77,6 @@ El sample cotiza por metro lineal, hectárea o vivienda. Para costear cada inmue
 
 Las cantidades están en `COSTO_POR_INMUEBLE`, dentro de `data-pipeline/etl_pyspark.py`.
 
-## Asistente QVAC
+## Integración futura con QVAC
 
-El modelo recibe solo totales de la zona ya redactados, sin identificadores ni datos de hogares, y nunca calcula el puntaje. El backend descarta la respuesta si contiene una cifra ajena a esos datos, un puntaje o conteo de críticos distinto al oficial, o si niega el riesgo. En ese caso, o si el servicio no responde, entrega una respuesta por reglas e indica el motivo.
+El despliegue no inicia un proveedor de modelos. Una integración futura puede consultar el consolidado y las zonas mediante `ServicioPlan`, pedir al módulo de inspecciones la vista limitada al inspector autenticado y reutilizar los DTO públicos para ciudadanía. La autorización y el filtrado se aplicarán antes de construir cualquier consulta al asistente. El proveedor recibe el mínimo de datos necesario y las explicaciones se basan en las contribuciones y reglas calculadas por CivicSense.

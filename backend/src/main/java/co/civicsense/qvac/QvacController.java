@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "civicsense.qvac.habilitado", havingValue = "true")
 @RestController
 @RequestMapping("/api/qvac")
 class QvacController {

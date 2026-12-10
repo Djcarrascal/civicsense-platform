@@ -1,8 +1,7 @@
 import { AfterViewInit, Component, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import L from 'leaflet';
-import '@geoman-io/leaflet-geoman-free';
 import { Estado } from './estado';
-import { COLOR_AMENAZA, COLOR_NIVEL, NIVELES, num, Poligono, PropAmenaza, texto, Zona } from './modelos';
+import { COLOR_AMENAZA, COLOR_NIVEL, NIVELES, num, PropAmenaza, texto, Zona } from './modelos';
 
 const CENTRO: L.LatLngTuple = [10.972, -74.815];
 const TINTA = '#142334';
@@ -13,7 +12,7 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
   template: `
     <div #lienzo class="lienzo" role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
     <div class="leyenda" [class.publica]="ciudadano()" aria-label="Leyenda">
-      @if (e.sesion.actual()) {
+      @if (!ciudadano()) {
         <strong>Riesgo del inmueble</strong>
         <ul>
           @for (n of niveles; track n) {
@@ -58,9 +57,8 @@ export class Mapa implements AfterViewInit, OnDestroy {
   /** Puntos más pequeños al alejarse, para que no tapen las zonas. */
   private escala = signal(0.6);
   private tamano?: ResizeObserver;
-  private editada?: Poligono;
   private capas = {
-    amenazas: L.featureGroup(), zonas: L.featureGroup(), inmuebles: L.featureGroup(), eventos: L.featureGroup(), borrador: L.featureGroup(), foco: L.featureGroup(),
+    amenazas: L.featureGroup(), zonas: L.featureGroup(), inmuebles: L.featureGroup(), eventos: L.featureGroup(), foco: L.featureGroup(),
   };
 
   constructor() {
@@ -69,17 +67,12 @@ export class Mapa implements AfterViewInit, OnDestroy {
     pintar(() => this.pintarZonas());
     pintar(() => this.pintarInmuebles());
     pintar(() => this.pintarEventos());
-    pintar((m) => this.pintarBorrador(m));
     pintar((m) => this.enfocar(m));
     pintar((m) => {
       const c = this.e.capas();
       for (const k of ['amenazas', 'zonas', 'inmuebles', 'eventos'] as const) {
         if (c[k]) this.capas[k].addTo(m); else this.capas[k].remove();
       }
-    });
-    pintar((m) => {
-      if (this.e.dibujando()) m.pm.enableDraw('Polygon', { snappable: false, allowSelfIntersection: false, pathOptions: { color: TINTA }, templineStyle: { color: TINTA }, hintlineStyle: { color: TINTA, dashArray: '5 5' } });
-      else m.pm.disableDraw();
     });
   }
 
@@ -94,15 +87,8 @@ export class Mapa implements AfterViewInit, OnDestroy {
     }).addTo(m);
     base.on('tileerror', () => this.sinMapaBase.set(true)).on('tileload', () => this.sinMapaBase.set(false));
     // Orden de pintado: amenazas, zonas, puntos. El lienzo de puntos deja pasar clics donde no hay ninguno.
-    for (const [nombre, z] of [['amenazas', 410], ['zonas', 420], ['puntos', 430], ['borrador', 440]] as const) m.createPane(nombre).style.zIndex = String(z);
-    m.pm.setLang('es');
+    for (const [nombre, z] of [['amenazas', 410], ['zonas', 420], ['puntos', 430]] as const) m.createPane(nombre).style.zIndex = String(z);
     m.on('zoomend', () => this.escala.set(m.getZoom() >= 15 ? 1 : m.getZoom() >= 14 ? 0.8 : 0.6));
-    m.on('pm:create', ({ layer }) => {
-      const geometria = (layer as L.Polygon).toGeoJSON().geometry as Poligono;
-      layer.remove();
-      this.e.proponer({ geometria, nombre: '', fuente: null, editando: null });
-    });
-    this.capas.borrador.addTo(m);
     this.capas.foco.addTo(m);
     this.tamano = new ResizeObserver(() => m.invalidateSize());
     this.tamano.observe(this.lienzo().nativeElement);
@@ -136,9 +122,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
 
   private pintarZonas() {
     const g = this.capas.zonas.clearLayers();
-    const editando = this.e.borrador()?.editando?.id;
     for (const z of this.e.zonas()) {
-      if (z.id === editando) continue;
       L.geoJSON(z, { pane: 'zonas', style: { color: TINTA, weight: 2.5, dashArray: z.properties.tipo === 'SEGUIMIENTO' ? '2 6' : '9 5', fillColor: TINTA, fillOpacity: 0.05 } })
         .bindTooltip(this.rotulo(z.properties.nombre, `Zona de ${texto(z.properties.tipo).toLowerCase()}`), { sticky: true })
         .on('click', () => this.e.elegir({ tipo: 'zona', id: z.id })).addTo(g);
@@ -167,23 +151,6 @@ export class Mapa implements AfterViewInit, OnDestroy {
       L.marker([lat, lon], { pane: 'puntos', icon: L.divIcon({ className: 'evento', iconSize: [12, 12] }), keyboard: false })
         .bindTooltip(this.rotulo(`${texto(f.properties.tipoAmenaza)}, ${f.properties.fecha}`, `${f.properties.viviendasAfectadas} viviendas afectadas`)).addTo(g);
     }
-  }
-
-  private pintarBorrador(m: L.Map) {
-    const b = this.e.borrador();
-    if (b && b.geometria === this.editada) return; // el cambio viene del propio arrastre: no reconstruir la capa
-    const g = this.capas.borrador.clearLayers();
-    if (!b) return;
-    const capa = L.geoJSON(b.geometria, { pane: 'borrador', style: { color: '#0943b5', weight: 3, fillOpacity: 0.12 } }).addTo(g);
-    capa.eachLayer((l) => {
-      const pol = l as L.Polygon;
-      pol.pm.enable({ allowSelfIntersection: true, snappable: false });
-      pol.on('pm:edit', () => {
-        const geometria = (this.editada = pol.toGeoJSON().geometry as Poligono);
-        this.e.borrador.update((x) => x && { ...x, geometria });
-      });
-    });
-    if (!m.getBounds().contains(capa.getBounds())) m.fitBounds(capa.getBounds(), { padding: [60, 60] });
   }
 
   private enfocar(m: L.Map) {

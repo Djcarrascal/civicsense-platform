@@ -6,7 +6,7 @@ Plataforma web para planear la prevención del riesgo en Barranquilla. Reúne en
 
 ## Ejecutar
 
-Requisitos: Docker con Compose y, en Mac con Apple Silicon, Node 24.9 o superior para la IA nativa.
+Requisitos para Ubuntu y otros sistemas: Docker con Compose y OpenSSL.
 
 ```bash
 ./scripts/preparar.sh
@@ -16,23 +16,17 @@ Requisitos: Docker con Compose y, en Mac con Apple Silicon, Node 24.9 o superior
 docker compose up -d --build --wait
 ```
 
-Abre http://localhost:4200. El usuario es `funcionario` y la contraseña está en `FUNCIONARIO_PASSWORD`, dentro de `.env`.
+Abre [CivicSense](http://localhost:4200). `preparar.sh` crea las contraseñas de demostración en `.env`, y añade la del inspector si ya tenías un entorno de la versión anterior.
 
-### Inteligencia artificial (QVAC)
+| Acceso | Usuario | Contraseña |
+|---|---|---|
+| ADMIN | `funcionario` | `FUNCIONARIO_PASSWORD` |
+| INSPECTOR | `inspector` | `INSPECTOR_PASSWORD` |
+| CIUDADANO | Acceso público | — |
 
-El mapa y el plan funcionan sin ella. La primera vez descarga el modelo (cerca de 1 GB). La imagen del contenedor ocupa 4,6 GB.
+Si antes ejecutabas el perfil local de QVAC, actualiza el entorno con `docker compose up -d --build --wait --remove-orphans`.
 
-- **Mac con Apple Silicon** (usa la GPU; `preparar.sh` ya deja `QVAC_URL` apuntando aquí):
-
-  ```bash
-  cd ai-service && npm ci && npm start
-  ```
-
-- **Linux, en contenedor** (con `QVAC_URL=http://qvac:11500` en `.env`):
-
-  ```bash
-  docker compose --profile ia up -d --build
-  ```
+La integración futura con QVAC se describe en [metodología](docs/metodologia.md). El despliegue actual no ejecuta modelos.
 
 ## Cómo está hecho
 
@@ -40,16 +34,19 @@ El mapa y el plan funcionan sin ella. La primera vez descarga el modelo (cerca d
 |---|---|
 | `data-pipeline/` | ETL en PySpark con 10 validaciones y reporte de calidad, el servicio que lo ejecuta desde la web y el generador de la muestra de pruebas |
 | `backend/` | Java 21, Spring Boot 4.1, PostgreSQL con PostGIS, Flyway, JWT |
-| `ai-service/` | Servicio Node con `@qvac/sdk`, inferencia local |
-| `frontend/` | Angular 22, Leaflet y Geoman |
+| `ai-service/` | Implementación histórica de IA, fuera del despliegue de esta fase |
+| `frontend/` | Angular 22 y Leaflet |
 | `docs/` | [Metodología del riesgo y del plan](docs/metodologia.md), [integración institucional](docs/integracion.md) y [guion del pitch](docs/pitch.md) |
 
 Documentación de la API, con el backend activo: http://localhost:8090/swagger-ui.html
 
 ### Accesos
 
-- **Consulta pública:** vista ciudadana para el teléfono. Cada persona busca su barrio y ve sus amenazas, qué se propone y cómo prepararse. Solo muestra totales por barrio y por zona.
-- **Funcionario:** inmuebles, fichas, zonas, plan, intervenciones y asistente. Todo endpoint nuevo queda cerrado salvo que se abra de forma explícita.
+- **ADMIN:** mapa, resumen, inmuebles, plan, simulación por zona, intervenciones, inspecciones y cargas. Exporta clasificación y plan por CSV.
+- **INSPECTOR:** asignaciones propias, ubicación aproximada, hallazgos y remisión a revisión.
+- **CIUDADANO:** geometrías generales de amenaza, consulta agregada por barrio y guía preventiva imprimible. Se ocultan conteos de barrios o subgrupos demasiado pequeños.
+
+Las transiciones de inspección son asignada → en progreso → en revisión → validada. El inspector inicia la visita y remite los hallazgos. El administrador valida. Cualquier cambio de estado queda registrado. La cuenta de demostración del inspector se configura con `INSPECTOR_USER` y `INSPECTOR_PASSWORD`. El JWT de ambos usuarios dura ocho horas.
 
 ## Pruebas
 
@@ -58,7 +55,7 @@ cd backend && mvn test
 ```
 
 ```bash
-cd frontend && npx ng test --watch=false
+cd frontend && npm ci && npx ng test --watch=false
 ```
 
 ```bash
@@ -93,21 +90,18 @@ Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recal
 
 ## Recorrido de demostración
 
-1. Consulta pública: buscar un barrio en la portada, por ejemplo «Las Garzas». No aparece ningún inmueble.
-2. Ingreso de funcionario: inmuebles por nivel de riesgo.
-3. Dibujar un polígono y ver sus indicadores antes de guardarlo.
-4. Registrar la zona y comparar mitigar frente a reubicar.
-5. Preguntar a QVAC por qué es prioritaria y abrir «Datos usados».
-6. Registrar la intervención propuesta.
-7. Abrir el plan de prevención: orden, medida, regla y meta por zona.
-8. Abrir un inmueble y ver qué subió su puntaje.
-9. En «Actualizar datos», subir los archivos de `data-pipeline/data/raw` y ver qué corrige la limpieza antes de confirmar.
+1. Busca «Las Garzas» en la consulta pública y abre la guía preventiva.
+2. Ingresa como administrador y abre «Resumen general». Compara los críticos actuales con la meta proyectada.
+3. En el mapa, filtra los inmuebles, abre una ficha y revisa las contribuciones al puntaje.
+4. Abre «Plan de prevención», selecciona la primera zona, compara mitigación y reubicación, y descarga el CSV.
+5. Asigna un inmueble en «Inspecciones». Ingresa como inspector, inicia la visita, registra hallazgos y envíalos a revisión.
+6. Vuelve como administrador, valida la visita y revisa el reporte de calidad.
 
 ## Límites conocidos
 
 - Los puntos, umbrales y efectos de las medidas son criterio del equipo; no están calibrados ni validados por expertos.
-- Hay un solo usuario funcionario, configurado por entorno, y no hay límite de intentos de ingreso. Antes de publicarla en internet hay que conectar el proveedor de identidad de la entidad y limitar esos intentos.
+- El despliegue local admite una cuenta ADMIN y una cuenta INSPECTOR configuradas por entorno. La gestión institucional de identidad, las cuentas múltiples y el límite de intentos de ingreso quedan pendientes.
 - La primera construcción descarga PySpark (cerca de 430 MB) para el servicio de limpieza.
 - Las tablas subidas deben usar los nombres de columna del sample o sus equivalencias; no hay una pantalla para emparejar columnas con otros nombres.
 - El mapa base usa las teselas públicas de OpenStreetMap, que no son para producción.
-- La validación de respuestas de QVAC comprueba cifras y afirmaciones sobre el puntaje y los críticos, no toda afirmación cualitativa.
+- El trabajo de campo ofrece ubicación aproximada y hallazgos escritos. No recoge evidencias ni altera el motor de riesgo.

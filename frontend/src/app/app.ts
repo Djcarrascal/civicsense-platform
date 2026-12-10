@@ -3,26 +3,32 @@ import { Component, ElementRef, inject, signal, viewChild } from '@angular/core'
 import { Ciudadano } from './ciudadano';
 import { Estado, mensajeError, Vista } from './estado';
 import { Hoja } from './hoja';
+import { Inspecciones } from './inspecciones';
 import { Mapa } from './mapa';
 import { PanelCapas } from './panel-capas';
 import { PanelDetalle } from './panel-detalle';
 
 @Component({
   selector: 'app-root',
-  imports: [Ciudadano, Mapa, PanelCapas, PanelDetalle, Hoja],
+  imports: [Ciudadano, Mapa, PanelCapas, PanelDetalle, Hoja, Inspecciones],
   template: `
     @if (e.sesion.actual(); as s) {
     <div class="trabajo">
     <header>
-      <h1>CivicSense</h1>
+      <div class="marca"><h1>CivicSense</h1><span>{{ s.rol === "ADMIN" ? "Planeación territorial" : "Trabajo de campo" }}</span></div>
+      @if (s.rol === "ADMIN") {
       <button class="menu" [attr.aria-expanded]="izquierda()" (click)="izquierda.set(!izquierda())">Capas y filtros</button>
         <nav aria-label="Vistas">
+          <button [attr.aria-pressed]="e.vista() === null" (click)="e.vista.set(null)">Mapa territorial</button>
           @for (v of vistas; track v.id) { <button [attr.aria-pressed]="e.vista() === v.id" (click)="e.vista.set(e.vista() === v.id ? null : v.id)">{{ v.nombre }}</button> }
         </nav>
-        <span class="ia chico" [class.lista]="e.ia()?.disponible" [title]="e.ia()?.detalle ?? ''">QVAC {{ e.ia()?.disponible ? 'activo' : 'no disponible' }}</span>
+      }
         <button (click)="e.sesion.cerrar()" [title]="'Sesión de ' + s.usuario">Salir</button>
     </header>
-    @if (e.origenDatos() && e.origenDatos() !== 'oficial') { <p class="origen">Datos sintéticos para demostración: no representan un mapa oficial de amenaza.</p> }
+    @if (e.origenDatos() !== 'oficial') { <p class="origen">Datos sintéticos de demostración</p> }
+    @if (s.rol === 'INSPECTOR') {
+      <div class="portal-campo"><app-inspecciones /></div>
+    } @else {
     <main [class.sin-izq]="!izquierda()" [class.con-der]="e.seleccion()" [class.con-hoja]="e.vista()">
       @if (izquierda()) { <app-panel-capas /> }
       <app-mapa />
@@ -30,6 +36,7 @@ import { PanelDetalle } from './panel-detalle';
       @if (e.seleccion()) { <app-panel-detalle /> }
       @if (e.cargando()) { <p class="cargando" role="status">Cargando el territorio…</p> }
     </main>
+    }
     </div>
     } @else { <app-ciudadano (ingresar)="abrir()" /> }
     @if (e.aviso(); as a) { <p class="aviso" [class.mal]="a.error" role="status">{{ a.texto }}</p> }
@@ -46,14 +53,15 @@ import { PanelDetalle } from './panel-detalle';
   styles: `
     .trabajo { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100dvh }
     header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 16px; background: var(--tinta); color: #fff }
+    .marca { display: grid; line-height: 1.15; margin-right: 8px }
+    .marca span { font-size: 12px; color: #c2d4e8; margin-top: 3px }
+    .portal-campo { grid-row: 3; overflow: auto; padding: clamp(16px, 3vw, 40px) }
     h1 { font-size: 20px; letter-spacing: -0.02em; margin-right: 8px }
-    header button { background: transparent; border-color: #56657b; color: #fff; padding: 6px 12px }
+    header button { background: transparent; border-color: #56657b; color: #fff; padding: 6px 12px; min-height: 42px }
     header button:hover { border-color: #fff }
     header button:focus-visible { outline-color: #fff }
     nav { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto }
     nav button[aria-pressed='true'] { background: #fff; color: var(--tinta); border-color: #fff }
-    .ia::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 2px solid #aab2c2; border-radius: 50% }
-    .ia.lista::before { background: #4ade80; border-color: #4ade80 }
     .origen { padding: 5px 16px; background: #fff6dc; font-size: 13px; border-bottom: 1px solid #e4d399 }
     main { position: relative; display: grid; grid-template-columns: 290px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-row: 3 }
     main.con-der { grid-template-columns: 290px minmax(0, 1fr) 400px }
@@ -78,13 +86,14 @@ import { PanelDetalle } from './panel-detalle';
       app-panel-capas { position: absolute; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 3 }
       main app-panel-detalle { grid-column: 1; position: absolute; inset: auto 0 0 auto; width: min(420px, 100%); height: 62%; z-index: 2; border-top: 1px solid var(--linea) }
     }
-    @media (max-width: 600px) { .ia { display: none } nav { order: 5; width: 100%; flex-wrap: nowrap; overflow-x: auto } nav button { flex: none } }`,
+    @media (max-width: 700px) { main app-panel-capas { inset: auto 0 0; width: 100%; max-height: 66%; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 20px #102a4329 } }
+    @media (max-width: 600px) { nav { order: 5; width: 100%; flex-wrap: nowrap; overflow-x: auto } nav button { flex: none } }`,
 })
 export class App {
   readonly e = inject(Estado);
   readonly izquierda = signal(matchMedia('(min-width: 1001px)').matches);
   readonly vistas: { id: Vista; nombre: string }[] = [
-    { id: 'plan', nombre: 'Plan de prevención' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' }, { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'calidad', nombre: 'Calidad de datos' }, { id: 'carga', nombre: 'Actualizar datos' }];
+    { id: 'resumen', nombre: 'Resumen general' }, { id: 'plan', nombre: 'Plan de prevención' }, { id: 'inmuebles', nombre: 'Inmuebles prioritarios' }, { id: 'intervenciones', nombre: 'Intervenciones' }, { id: 'inspecciones', nombre: 'Inspecciones' }, { id: 'calidad', nombre: 'Calidad de datos' }, { id: 'carga', nombre: 'Actualizar datos' }];
   readonly entrando = signal(false);
   readonly error = signal('');
   private dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');

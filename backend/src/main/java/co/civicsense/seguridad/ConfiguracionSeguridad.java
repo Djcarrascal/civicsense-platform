@@ -15,6 +15,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -22,10 +25,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/**
- * Dos accesos: consulta pública (solo agregados por zona) y funcionario (todo lo demás, con JWT).
- * La regla es cerrada por defecto: un endpoint nuevo exige autenticación salvo que se abra aquí.
- */
 @Configuration
 class ConfiguracionSeguridad {
     @Bean
@@ -36,9 +35,12 @@ class ConfiguracionSeguridad {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/publico/**", "/api/amenazas", "/api/estado").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/publico/barrios", "/api/publico/zonas", "/api/amenazas").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estado").hasAuthority("SCOPE_ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/inspecciones").hasAnyAuthority("SCOPE_ADMIN", "SCOPE_INSPECTOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/inspecciones/*").hasAnyAuthority("SCOPE_ADMIN", "SCOPE_INSPECTOR")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/actuator/health/**", "/error").permitAll()
-                        .anyRequest().hasAuthority("SCOPE_funcionario"))
+                        .anyRequest().hasAuthority("SCOPE_ADMIN"))
                 .oauth2ResourceServer(o -> o.jwt(j -> {}))
                 .build();
     }
@@ -56,13 +58,18 @@ class ConfiguracionSeguridad {
     }
 
     @Bean
+    PasswordEncoder claves() { return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8(); }
+
+    @Bean
     JwtEncoder codificador(PropiedadesSeguridad p) {
         return new NimbusJwtEncoder(new ImmutableSecret<>(clave(p)));
     }
 
     @Bean
     JwtDecoder decodificador(PropiedadesSeguridad p) {
-        return NimbusJwtDecoder.withSecretKey(clave(p)).macAlgorithm(MacAlgorithm.HS256).build();
+        var decoder = NimbusJwtDecoder.withSecretKey(clave(p)).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("civicsense"));
+        return decoder;
     }
 
     private static SecretKey clave(PropiedadesSeguridad p) {

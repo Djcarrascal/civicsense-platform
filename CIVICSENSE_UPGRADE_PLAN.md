@@ -1,0 +1,27 @@
+# CivicSense 2.0
+
+## Auditoría inicial
+
+- La rama principal partía de `7559ef9` sin cambios locales. La implementación se aísla en `feature/civicsense-platform-upgrade`. La búsqueda de tareas abiertas que mencionan CivicSense en Jira devolvió cero resultados.
+- PostGIS, Spring Boot, Leaflet y el servicio PySpark estaban activos en Compose. El ETL ya registra sus correcciones y la carga administrativa tiene vista previa, confirmación transaccional y restauración.
+- El motor calcula cuatro contribuciones ponderadas y conserva la amenaza dominante. El plan consolida inmuebles únicos. La reubicación ya lleva a cero el puntaje simulado del inmueble retirado.
+- El acceso actual usa un JWT compartido por todo el personal. La consulta pública devuelve geometrías de amenaza y agregados, pero publica conteos para grupos pequeños. Los endpoints administrativo y ciudadano requieren listas explícitas.
+- Los filtros y el mapa 2D ya funcionan. Geoman conecta la creación y edición de áreas en tres componentes. Las zonas registradas tienen referencias desde intervenciones y deben conservarse. Los GeoJSON de amenazas ya pueden entrar por el módulo de carga.
+- El resumen, la simulación y la calidad viven en paneles con scroll. El diseño móvil necesita controles táctiles, paneles con cierre y validación en navegadores. El cliente carga eventos de forma anticipada y redibuja los puntos al cambiar zoom.
+- QVAC estaba activo en la instalación anterior. La nueva fase reserva sus contratos de consulta y desactiva el acceso y ejecución por defecto.
+- La línea base de compilación usa Compose. El host tiene Node 20.18, incompatible con el Angular actual. Las pruebas frontend se ejecutan con Node 24 y las de integración Java requieren Docker.
+
+## Prioridades de implementación
+
+1. Conservar los contratos de datos y riesgo. Separar permisos, limitar los agregados pequeños y retirar la edición cartográfica y el asistente de la interfaz.
+2. Consolidar la navegación, mejorar los controles táctiles y publicar indicadores y exportaciones derivados del plan.
+3. Implementar inspecciones asignadas con transiciones auditadas y un portal de campo con DTO limitado.
+4. Validar cada recorrido y evaluar el mapa 3D como vista independiente. Alertas, evidencias y notificaciones son posteriores al flujo de campo.
+
+## Decisiones aplicadas
+
+- Ciudadanía sin cuenta. Las zonas públicas exponen identidad, geometría de amenaza y orientación de prevención. Los barrios mantienen las referencias territoriales y omiten conteos con menos de cinco inmuebles o con un subconjunto de riesgo menor de cinco.
+- ADMIN reutiliza el usuario de demostración preexistente. INSPECTOR usa una cuenta de demostración separada. La sesión incluye un rol firmado, el backend valida el emisor y cada transición de inspección se audita. Un inspector consulta sus asignaciones y recibe coordenadas redondeadas a tres decimales.
+- Las visitas conservan sus hallazgos al cambiar el dataset. Se hace una unión opcional con la base vigente para los datos territoriales. La revisión de una visita no recalcula el riesgo.
+- Se conservan las zonas registradas y sus intervenciones. El mapa permite consultarlas y el módulo de datos mantiene el ingreso autorizado de GeoJSON.
+- Leaflet sigue siendo el motor 2D. La capa 3D se considera después del flujo de campo y de la validación responsive.

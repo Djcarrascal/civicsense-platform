@@ -28,13 +28,17 @@ const PREFIJO = '#barrio/';
             <p>Localidad {{ b.localidad }}</p>
           </section>
           <section class="bloque">
+            @if (b.enRiesgoAlto !== null) {
             <div class="casas" aria-hidden="true">
               @for (i of diez; track i) { <svg viewBox="0 0 24 24" [class.si]="i <= proporcion()"><path d="M12 2.5 1.8 11.4h2.9V21.5h14.6V11.4h2.9z" /></svg> }
             </div>
             @if (b.enRiesgoAlto) {
               <p class="dato">Cerca de <b>{{ proporcion() }} de cada 10</b> inmuebles evaluados están en riesgo alto o crítico.</p>
             } @else { <p class="dato">Ningún inmueble evaluado está en riesgo alto o crítico.</p> }
-            <p class="tenue">Se evaluaron {{ f(b.inmuebles) }} inmuebles dentro de zonas de amenaza, donde viven {{ f(b.personas) }} personas. No es todo el barrio.</p>
+            } @else { <p class="dato">Consulta las amenazas y recomendaciones de este barrio.</p> }
+            @if (b.inmuebles !== null && b.personas !== null) {
+              <p class="tenue">Se evaluaron {{ f(b.inmuebles) }} inmuebles dentro de zonas de amenaza, donde viven {{ f(b.personas) }} personas.</p>
+            }
             @if (puedeCompartir) { <button class="compartir" (click)="compartir(b.barrio)">Compartir con mis vecinos</button> }
           </section>
         } @else {
@@ -113,12 +117,14 @@ const PREFIJO = '#barrio/';
         }
 
         <footer>
+          <button class="imprimir" (click)="imprimir()">Imprimir guía preventiva</button>
           <p>Esta página ayuda a prevenir y no envía alertas de emergencia. Muestra solo totales por barrio: las direcciones y los datos de las familias son reservados.</p>
           <button class="enlace" (click)="ingresar.emit()">Ingreso de funcionarios</button>
         </footer>
       </div>
     </main>`,
   styles: `
+    @media print { button, form, app-mapa { display: none !important } }
     :host { display: block; min-height: 100dvh; background: var(--papel); font-size: 17px }
     header { position: sticky; top: 0; z-index: 5; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--linea) }
     .marca { margin-right: auto; color: var(--accion); font-size: 22px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; text-decoration: none }
@@ -203,6 +209,7 @@ const PREFIJO = '#barrio/';
     }`,
 })
 export class Ciudadano {
+  imprimir() { window.print(); }
   readonly e = inject(Estado);
   readonly ingresar = output();
   readonly amenaza = AMENAZA;
@@ -218,7 +225,7 @@ export class Ciudadano {
   /** El barrio vive en la dirección: así funcionan el botón atrás del teléfono y los enlaces compartidos. */
   private elegido = signal(leerBarrio());
   readonly barrio = computed(() => this.e.barrios().find((b) => b.barrio === this.elegido()) ?? null);
-  readonly proporcion = computed(() => { const b = this.barrio(); return b ? deCadaDiez(b.enRiesgoAlto, b.inmuebles) : 0; });
+  readonly proporcion = computed(() => { const b = this.barrio(); return b ? deCadaDiez(b.enRiesgoAlto ?? 0, b.inmuebles ?? 0) : 0; });
   readonly zonasDelBarrio = computed(() => { const b = this.barrio(); return b ? this.e.publicas().filter((z) => b.zonas.includes(z.id)) : []; });
   readonly consejos = computed(() => (this.barrio() ? AMENAZAS.filter((a) => this.zonasDelBarrio().some((z) => z.tipoAmenaza === a)) : AMENAZAS));
   readonly zonaTocada = computed(() => { const s = this.e.seleccion(); return s?.tipo === 'amenaza' ? (this.e.publicas().find((z) => z.id === s.id) ?? null) : null; });
