@@ -91,6 +91,10 @@ class QvacController {
 
     @PostMapping("/consulta")
     Respuesta consultar(@Valid @RequestBody Consulta c) {
+        var orientacion = TemasConversacion.orientacionAdmin(c.pregunta());
+        if (orientacion.isPresent()) {
+            return new Respuesta(Origen.ORIENTACION, orientacion.get(), null, null, List.of());
+        }
         HechosZona h = hechos(c);
         if (h.r().inmuebles() == 0) {
             return new Respuesta(Origen.RESPALDO_DETERMINISTA, "No hay inmuebles evaluados en esta zona, así que no existen datos suficientes para responder.",
@@ -186,12 +190,14 @@ class QvacController {
             var orden = zonas.prioridades();
             String prioridad = orden.stream().filter(o -> o.zona().id().equals(z.getId())).findFirst()
                     .map(o -> puesto(o.orden(), orden.size(), "zonas registradas")).orElse("sin orden, la zona está archivada");
-            return new HechosZona(z.getNombre(), a.resumen(), a.amenazas(), prioridad);
+            return new HechosZona(z.getNombre(), a.resumen(), a.amenazas(), prioridad, plan.rankingGlobal());
         }
-        var puesto = plan.zona(c.idZonaAmenaza());
+        var planActual = plan.plan();
+        var puesto = planActual.zonas().stream().filter(z -> z.zona().zona().id().equals(c.idZonaAmenaza())).findFirst()
+                .orElseThrow(() -> ErrorNegocio.noEncontrado("La zona de amenaza " + c.idZonaAmenaza()));
         var p = puesto.zona();
         return new HechosZona(p.zona().nombre(), p.resumen(), List.of(new CruceAmenaza(p.zona().id(), p.zona().nombre(), p.zona().tipoAmenaza(), null, p.zona().areaHa())),
-                puesto(puesto.orden(), plan.plan().zonas().size(), "zonas de amenaza"));
+                puesto(puesto.orden(), planActual.zonas().size(), "zonas de amenaza"), plan.rankingGlobal(planActual));
     }
 
     private static String puesto(int orden, int total, String conjunto) {

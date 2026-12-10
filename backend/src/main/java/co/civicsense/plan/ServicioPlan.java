@@ -26,6 +26,9 @@ public class ServicioPlan {
      */
     public record BarrioPublico(String barrio, String localidad, Integer inmuebles, Integer personas, Integer enRiesgoAlto, List<String> zonas) {}
 
+    /** Extremos del ordenamiento municipal para consultas comparativas en el asistente administrativo. */
+    public record RankingGlobal(String zonaMasPrioritaria, String zonaMenosPrioritaria, String barrioMasPerjudicado, String barrioMenosPerjudicado) {}
+
     private final RepositorioTerritorio repo;
     private final AnalizadorTerritorial analizador;
 
@@ -66,6 +69,43 @@ public class ServicioPlan {
     public Prioridad<ZonaPlan> zona(String id) {
         return plan().zonas().stream().filter(z -> z.zona().zona().id().equals(id)).findFirst()
                 .orElseThrow(() -> ErrorNegocio.noEncontrado("La zona de amenaza " + id));
+    }
+
+    public RankingGlobal rankingGlobal() {
+        return rankingGlobal(plan());
+    }
+
+    public RankingGlobal rankingGlobal(Plan p) {
+        var zonasConDatos = p.zonas().stream().filter(z -> z.zona().resumen().inmuebles() > 0).toList();
+        String zonaMayor = zonasConDatos.isEmpty() ? null : zonasConDatos.getFirst().zona().zona().nombre();
+        String zonaMenor = zonasConDatos.size() < 2 ? null : zonasConDatos.getLast().zona().zona().nombre();
+
+        record Clave(String barrio, String localidad) {}
+        record MetricaBarrio(String etiqueta, long criticos, double promedio, long altos, int inmuebles) {}
+        var barriosOrdenados = repo.buscar(Filtro.NINGUNO).stream()
+                .filter(i -> i.barrio() != null && !i.barrio().isBlank())
+                .collect(Collectors.groupingBy(i -> new Clave(i.barrio(), i.localidad() == null ? "" : i.localidad())))
+                .entrySet().stream()
+                .map(e -> {
+                    var is = e.getValue();
+                    long criticos = is.stream().filter(i -> i.principal().nivel() == NivelRiesgo.CRITICO).count();
+                    long altos = is.stream().filter(i -> i.principal().nivel().compareTo(NivelRiesgo.ALTO) >= 0).count();
+                    double promedio = is.stream().mapToInt(i -> i.principal().puntaje()).average().orElse(0);
+                    String etiqueta = e.getKey().localidad().isBlank()
+                            ? e.getKey().barrio()
+                            : e.getKey().barrio() + " (" + e.getKey().localidad() + ")";
+                    return new MetricaBarrio(etiqueta, criticos, promedio, altos, is.size());
+                })
+                .sorted(Comparator.comparingLong(MetricaBarrio::criticos).reversed()
+                        .thenComparing(Comparator.comparingDouble(MetricaBarrio::promedio).reversed())
+                        .thenComparing(Comparator.comparingLong(MetricaBarrio::altos).reversed())
+                        .thenComparing(Comparator.comparingInt(MetricaBarrio::inmuebles).reversed())
+                        .thenComparing(MetricaBarrio::etiqueta))
+                .toList();
+
+        String barrioMayor = barriosOrdenados.isEmpty() ? null : barriosOrdenados.getFirst().etiqueta();
+        String barrioMenor = barriosOrdenados.size() < 2 ? null : barriosOrdenados.getLast().etiqueta();
+        return new RankingGlobal(zonaMayor, zonaMenor, barrioMayor, barrioMenor);
     }
 
     public List<Escenario> escenarios(String id) {

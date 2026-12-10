@@ -431,6 +431,10 @@ class ApiIntegracionTest {
         textoQvac = "La zona es prioritaria por su nivel de amenaza.";
         preguntar("¿Por qué es prioritaria?").andExpect(jsonPath("$.origen").value("QVAC")).andExpect(jsonPath("$.modelo").value("doble-de-prueba"));
         assertFalse(recibidoQvac.contains("CS-0") || recibidoQvac.contains("HS-"), "el modelo no recibe identificadores");
+        assertTrue(recibidoQvac.contains("Ranking municipal de barrios"), "el modelo recibe el ranking municipal");
+
+        preguntar("¿Cuál es la capital de Francia?").andExpect(jsonPath("$.origen").value("ORIENTACION"))
+                .andExpect(jsonPath("$.hechos", hasSize(0)));
 
         textoQvac = "Hay 987654 inmuebles críticos.";
         preguntar("¿Cuántos inmuebles críticos existen?").andExpect(jsonPath("$.origen").value("RESPALDO_DETERMINISTA"))

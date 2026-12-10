@@ -1,6 +1,7 @@
 package co.civicsense.qvac;
 
 import co.civicsense.plan.Resumen;
+import co.civicsense.plan.ServicioPlan.RankingGlobal;
 import co.civicsense.riesgo.Factor;
 import co.civicsense.riesgo.NivelRiesgo;
 import co.civicsense.territorio.RepositorioTerritorio.CruceAmenaza;
@@ -12,7 +13,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /** Lo único que ve el modelo: agregados de la zona, ya redactados. Sin identificadores de inmuebles ni datos de hogares. */
-record HechosZona(String nombre, Resumen r, List<CruceAmenaza> amenazas, String prioridad) {
+record HechosZona(String nombre, Resumen r, List<CruceAmenaza> amenazas, String prioridad, RankingGlobal ranking) {
+    HechosZona(String nombre, Resumen r, List<CruceAmenaza> amenazas, String prioridad) {
+        this(nombre, r, amenazas, prioridad, null);
+    }
     static final Map<Factor, String> FACTOR = Map.of(Factor.AMENAZA, "amenaza del sitio", Factor.VULNERABILIDAD_FISICA, "vulnerabilidad física",
             Factor.VULNERABILIDAD_SOCIAL, "vulnerabilidad social", Factor.EXPOSICION, "exposición");
     private static final Map<String, String> AMENAZA = Map.of("inundacion", "inundación", "deslizamiento", "deslizamiento", "incendio_forestal", "incendio de cobertura vegetal");
@@ -36,6 +40,16 @@ record HechosZona(String nombre, Resumen r, List<CruceAmenaza> amenazas, String 
         l.add("Escenario si se ejecuta la propuesta: los inmuebles críticos pasarían de " + r.meta().criticosAntes() + " a " + r.meta().criticosDespues());
         l.add("Información faltante: " + r.informacion().sinVisita() + " inmuebles sin visita técnica; " + r.informacion().datosFaltantes()
                 + " sin material o estado estructural; " + r.informacion().construccionesNuevas() + " construcciones de 2026 por verificar");
+        if (ranking != null) {
+            if (ranking.barrioMasPerjudicado() != null && ranking.barrioMenosPerjudicado() != null) {
+                l.add("Ranking municipal de barrios: el barrio más perjudicado es " + ranking.barrioMasPerjudicado()
+                        + " y el menos perjudicado es " + ranking.barrioMenosPerjudicado());
+            }
+            if (ranking.zonaMasPrioritaria() != null && ranking.zonaMenosPrioritaria() != null) {
+                l.add("Ranking municipal de zonas de amenaza: la zona más prioritaria es " + ranking.zonaMasPrioritaria()
+                        + " y la menos prioritaria es " + ranking.zonaMenosPrioritaria());
+            }
+        }
         return l;
     }
 
