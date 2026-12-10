@@ -8,7 +8,7 @@ const conToken: HttpInterceptorFn = (req, next) => {
   const token = sesion.actual()?.token;
   return next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req).pipe(
     catchError((e: HttpErrorResponse) => {
-      if (e.status === 401 && token) sesion.cerrar();
+      if (e.status === 401 && token && sesion.actual()?.token === token) sesion.cerrar();
       return throwError(() => e);
     }),
   );

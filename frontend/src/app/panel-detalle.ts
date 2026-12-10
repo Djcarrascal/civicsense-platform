@@ -1,42 +1,29 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Contexto } from './asistente';
+import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
 import { Estado, mensajeError } from './estado';
 import { Analisis, FACTORES, Ficha, num, Poligono, Prioridad, texto, TipoAmenaza, TipoZona } from './modelos';
 import { ResumenZona } from './resumen-zona';
 
 @Component({
   selector: 'app-panel-detalle',
-  imports: [ResumenZona],
+  imports: [ResumenZona, NgTemplateOutlet],
   template: `
     @let s = e.seleccion();
+    <ng-template #consulta>
+      @if (contexto(); as c) {
+        <button class="principal consultar" type="button" (click)="consultar.emit(c)">Pregúntale a Brisa</button>
+      }
+    </ng-template>
     @if (s?.tipo !== 'borrador') { <button class="cerrar" aria-label="Cerrar panel" (click)="e.seleccion.set(null)">×</button> }
     @if (error()) { <p class="error">{{ error() }}</p> }
-
-    @if (s?.tipo === 'borrador' && e.borrador(); as b) {
-      <h2>{{ b.editando ? 'Editar zona' : 'Nueva zona' }}</h2>
-      <p class="chico tenue">Arrastra los vértices en el mapa para ajustar el área. Los indicadores se recalculan solos.</p>
-      <form (submit)="$event.preventDefault(); guardar(nombre.value, tipo.value, amenaza.value, prioridad.value, descripcion.value)">
-        <label>Nombre<input #nombre required maxlength="120" [value]="b.editando?.properties?.nombre ?? b.nombre" /></label>
-        <label>Tipo de zona<select #tipo (change)="tipoZona.set($any(tipo.value))">
-          <option value="INTERVENCION" [selected]="tipoZona() === 'INTERVENCION'">Intervención: aplicar medidas</option>
-          <option value="SEGUIMIENTO" [selected]="tipoZona() === 'SEGUIMIENTO'">Seguimiento: observar o inspeccionar</option>
-          <option value="AMENAZA" [selected]="tipoZona() === 'AMENAZA'">Amenaza: área expuesta a un fenómeno</option></select></label>
-        <label>Amenaza<select #amenaza>
-          @if (tipoZona() !== 'AMENAZA') { <option value="">Sin especificar</option> }
-          @for (a of amenazas; track a) { <option [value]="a" [selected]="a === b.editando?.properties?.tipoAmenaza">{{ t(a) }}</option> }</select></label>
-        <label>Prioridad<select #prioridad><option value="">Sin definir</option>
-          @for (p of prioridades; track p) { <option [value]="p" [selected]="p === b.editando?.properties?.prioridad">{{ t(p) }}</option> }</select></label>
-        <label>Descripción<textarea #descripcion rows="2" maxlength="1000" [value]="b.editando?.properties?.descripcion ?? ''"></textarea></label>
-        @if (errorForm()) { <p class="error">{{ errorForm() }}</p> }
-        <div class="fila"><button class="principal" [disabled]="ocupado() || !!error()">{{ b.editando ? 'Guardar cambios' : 'Registrar zona' }}</button><button type="button" (click)="e.descartar()">Descartar</button></div>
-      </form>
-    }
 
     @if (s?.tipo === 'zona' && zona(); as z) {
       <h2>{{ z.properties.nombre }}</h2>
       <p class="chico tenue">Zona de {{ t(z.properties.tipo).toLowerCase() }}. {{ z.properties.fuente }}.</p>
       @if (z.properties.descripcion) { <p>{{ z.properties.descripcion }}</p> }
+      <ng-container [ngTemplateOutlet]="consulta" />
       <div class="fila">
-        <button (click)="editar()">Editar</button>
         @if (confirmando()) { <button class="peligro" (click)="archivar(z.id)">Sí, archivar</button><button (click)="confirmando.set(false)">No</button> }
         @else { <button (click)="confirmando.set(true)">Archivar</button> }
       </div>
@@ -53,6 +40,11 @@ import { ResumenZona } from './resumen-zona';
       @if (puesto(); as p) {
         <h2>{{ p.zona.zona.nombre }}</h2>
         <p class="chico tenue">{{ t(p.zona.zona.tipoAmenaza) }}, {{ p.zona.zona.localidad }}. Puesto {{ p.orden }} de {{ e.plan()!.zonas.length }} en el plan, índice {{ f(p.indice) }}.</p>
+        @if (riesgoZona(); as riesgo) {
+          <p><span class="etiqueta" [class]="riesgo">Riesgo promedio {{ t(riesgo).toLowerCase() }}</span></p>
+        } @else { <p class="chico tenue"><b>Sin datos de riesgo.</b> La falta de datos no confirma que esta zona sea segura.</p> }
+        @if (p.zona.resumen.queHacer; as accion) { <div><h3>Qué hacer</h3><p>{{ accion }}</p></div> }
+        <ng-container [ngTemplateOutlet]="consulta" />
         <app-resumen-zona [resumen]="p.zona.resumen" [areaHa]="p.zona.zona.areaHa" [ref]="refAmenaza()" />
       }
     }
@@ -61,6 +53,23 @@ import { ResumenZona } from './resumen-zona';
       <h2>{{ x.inmueble.id }}</h2>
       <p class="chico tenue">{{ x.inmueble.barrio }}, {{ x.inmueble.localidad }}</p>
       <div class="puntaje"><strong>{{ x.principal.puntaje }}</strong><div><span class="etiqueta" [class]="x.principal.nivel">{{ t(x.principal.nivel) }}</span><p class="chico">{{ t(x.principal.tipoAmenaza) }}, {{ x.principal.zona }}</p></div></div>
+      <div class="fila acciones-inmueble">
+        <ng-container [ngTemplateOutlet]="consulta" />
+        <button type="button" class="contacto" aria-haspopup="dialog" (click)="simulada.set(false); contacto.showModal()">Contacto del habitante</button>
+      </div>
+      <dialog #contacto class="dialogo-contacto" aria-labelledby="titulo-contacto" aria-describedby="descripcion-contacto">
+        <div class="contenido-contacto">
+          <p class="subtitulo">Modo de prueba</p>
+          <h3 id="titulo-contacto">Contacto del habitante</h3>
+          <p class="chico tenue">{{ x.inmueble.id }} · {{ x.inmueble.barrio }}</p>
+          <p id="descripcion-contacto">Puedes simular una solicitud de visita. El contacto y el envío de solicitudes están pendientes de implementación.</p>
+          @if (simulada()) { <p class="nota" role="status">Simulación completada. No se creó una visita ni se notificó al habitante.</p> }
+          <div class="fila">
+            <button type="button" autofocus (click)="contacto.close()">Cerrar</button>
+            @if (!simulada()) { <button type="button" class="principal" (click)="simulada.set(true)">Simular solicitud de visita</button> }
+          </div>
+        </div>
+      </dialog>
       @for (a of x.advertencias; track a) { <p class="nota">{{ a }}.</p> }
       <section>
         <h3>Qué subió el puntaje</h3>
@@ -97,6 +106,14 @@ import { ResumenZona } from './resumen-zona';
     @if (cargando()) { <p class="tenue" aria-live="polite">Calculando…</p> }`,
   styles: `
     :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 14px; overflow-y: auto; padding: 18px; background: var(--papel); border-left: 1px solid var(--linea) }
+    .consultar { justify-self: start }
+    .acciones-inmueble button, .contenido-contacto button { min-height: 44px }
+    .contacto { color: var(--accion); border-color: #a8bce2 }
+    .dialogo-contacto { width: min(420px, calc(100% - 28px)); max-height: calc(100dvh - 28px); padding: 0; border: 1px solid var(--linea); border-radius: 16px; color: var(--tinta); background: var(--papel); box-shadow: var(--sombra) }
+    .dialogo-contacto::backdrop { background: #17263555 }
+    .contenido-contacto { display: grid; gap: 10px; padding: clamp(16px, 4vw, 24px) }
+    .contenido-contacto h3 { font-size: 22px }
+    .contenido-contacto .subtitulo { margin: 0 }
     .cerrar { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-color: transparent }
     h2 { padding-right: 40px; overflow-wrap: anywhere }
     form, section { display: grid; gap: 10px }
@@ -104,7 +121,7 @@ import { ResumenZona } from './resumen-zona';
     form { padding-bottom: 16px; border-bottom: 1px solid var(--linea) }
     .peligro { background: #a50d26; border-color: #a50d26; color: #fff }
     .puntaje { display: flex; gap: 14px; align-items: center }
-    .puntaje strong { font-size: 60px; line-height: 1; letter-spacing: -0.03em }
+    .puntaje strong { flex: none; font-size: 60px; line-height: 1; letter-spacing: -0.03em }
     .factor { display: grid; gap: 4px }
     .cab { display: flex; gap: 8px; align-items: baseline }
     .cab .n { margin-left: auto }
@@ -124,6 +141,7 @@ export class PanelDetalle {
   readonly amenazas: TipoAmenaza[] = ['inundacion', 'deslizamiento', 'incendio_forestal'];
   readonly prioridades: Prioridad[] = ['ALTA', 'MEDIA', 'BAJA'];
 
+  readonly simulada = signal(false);
   readonly ficha = signal<Ficha | null>(null);
   readonly analisis = signal<Analisis | null>(null);
   readonly cargando = signal(false);
@@ -137,6 +155,20 @@ export class PanelDetalle {
   private idSel = computed(() => { const s = this.e.seleccion(); return s && 'id' in s ? s.id : null; });
   readonly zona = computed(() => this.e.zonas().find((z) => z.id === this.idSel()) ?? null);
   readonly puesto = computed(() => this.e.plan()?.zonas.find((z) => z.zona.zona.id === this.idSel()) ?? null);
+  readonly consultar = output<Contexto>();
+  readonly contexto = computed<Contexto | null>(() => {
+    const s = this.e.seleccion();
+    if (s?.tipo === 'zona') return { clave: 'zona:' + s.id, nombre: this.zona()?.properties.nombre ?? 'Zona registrada', referencia: { zonaId: s.id } };
+    if (s?.tipo === 'amenaza' && this.puesto()) return { clave: 'amenaza:' + s.id, nombre: this.puesto()!.zona.zona.nombre, referencia: { idZonaAmenaza: s.id } };
+    if (s?.tipo === 'inmueble') return { clave: 'inmueble:' + s.id, nombre: s.id, referencia: { idInmueble: s.id } };
+    return null;
+  });
+  readonly riesgoZona = computed(() => {
+    const resumen = this.puesto()?.zona.resumen;
+    if (!resumen || !resumen.inmuebles) return null;
+    const p = Math.round(resumen.riesgoPromedio);
+    return p >= 75 ? 'CRITICO' : p >= 50 ? 'ALTO' : p >= 25 ? 'MEDIO' : 'BAJO';
+  });
   readonly refZona = computed(() => (this.e.seleccion()?.tipo === 'zona' ? { zonaId: Number(this.idSel()) } : null));
   readonly refAmenaza = computed(() => ({ idZonaAmenaza: String(this.idSel()) }));
   readonly cruces = computed(() => {

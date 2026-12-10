@@ -9,6 +9,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** API completa contra PostGIS real y una muestra propia con polígonos, cauces y umbrales. */
-@SpringBootTest(properties = {"civicsense.datos-dir=src/test/resources/datos", "civicsense.seguridad.clave=clave-solo-para-pruebas", "civicsense.seguridad.jwt-secreto=secreto-solo-para-pruebas-de-32-caracteres"})
+@SpringBootTest(properties = {"civicsense.datos-dir=src/test/resources/datos", "civicsense.seguridad.clave=clave-solo-para-pruebas", "civicsense.seguridad.inspector-password=inspector-solo-pruebas", "civicsense.seguridad.jwt-secreto=secreto-solo-para-pruebas-de-32-caracteres"})
 @AutoConfigureMockMvc
 class ApiIntegracionTest {
     @ServiceConnection
@@ -60,6 +61,7 @@ class ApiIntegracionTest {
 
     @DynamicPropertySource
     static void propiedades(DynamicPropertyRegistry r) {
+        r.add("civicsense.qvac.habilitado", () -> "true");
         r.add("civicsense.qvac.url", () -> "http://localhost:" + qvac.getAddress().getPort());
     }
 
@@ -73,7 +75,7 @@ class ApiIntegracionTest {
 
     @BeforeEach
     void entrar() throws Exception {
-        db.execute("TRUNCATE intervenciones, zonas RESTART IDENTITY");
+        db.execute("TRUNCATE intervenciones, zonas, inspecciones, inspecciones_historial RESTART IDENTITY");
         token = leer(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"usuario\":\"funcionario\",\"clave\":\"clave-solo-para-pruebas\"}")).andExpect(status().isOk())).path("token").asString();
     }
@@ -90,8 +92,22 @@ class ApiIntegracionTest {
                 .andExpect(content().string(not(containsString("menores")))).andExpect(content().string(not(containsString("CS-0"))));
         // Por barrio los grupos son más pequeños: ni hogares, ni composición social, ni críticos por separado.
         mvc.perform(get("/api/publico/barrios")).andExpect(status().isOk()).andExpect(jsonPath("$[0].zonas[0]").isString())
-                .andExpect(jsonPath("$[0].length()").value(6)).andExpect(jsonPath("$[0].inmuebles").isNumber()).andExpect(jsonPath("$[0].enRiesgoAlto").isNumber())
+                .andExpect(jsonPath("$[0].length()").value(6))
                 .andExpect(content().string(not(containsString("hogares")))).andExpect(content().string(not(containsString("CRITICO"))));
+    }
+
+    @Test
+    void publicaSoloLaCategoriaDelPromedioPorZona() throws Exception {
+        var publicas = leer(mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk()));
+        for (var zona : publicas) {
+            var detalle = leer(pedir(get("/api/plan/" + zona.path("id").asString())).andExpect(status().isOk()));
+            var r = detalle.path("zona").path("resumen");
+            var nivel = zona.path("nivelRiesgo");
+            if (r.path("inmuebles").asInt() < 5) assertTrue(nivel.isNull());
+            else assertEquals(co.civicsense.riesgo.NivelRiesgo.de((int) Math.round(r.path("riesgoPromedio").asDouble())).name(),
+                    nivel.asString());
+            assertFalse(zona.has("inmuebles") || zona.has("riesgoPromedio") || zona.has("personas"));
+        }
     }
 
     @Test
@@ -99,6 +115,187 @@ class ApiIntegracionTest {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"usuario\":\"funcionario\",\"clave\":\"otra\"}"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/plan").header("Authorization", "Bearer a.b.c")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void inspeccionCompletaConRolesYAuditoria() throws Exception {
+        String clave = "{\"usuario\":\"inspector\",\"clave\":\"inspector-solo-pruebas\",\"rol\":\"ADMIN\"}";
+        String sesion = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(clave))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rol").value("INSPECTOR"))
+                .andReturn().getResponse().getContentAsString();
+        String inspector = "Bearer " + json.readTree(sesion).path("token").asString();
+        mvc.perform(get("/api/inspecciones")).andExpect(status().isUnauthorized());
+        for (String ruta : List.of("/api/plan", "/api/plan.csv", "/api/inmuebles", "/api/calidad", "/api/estado")) {
+            mvc.perform(get(ruta).header("Authorization", inspector)).andExpect(status().isForbidden());
+        }
+        var asignacion = "{\"inmueble\":\"CS-00001\",\"prioridad\":\"ALTA\",\"inspector\":\"inspector\"}";
+        mvc.perform(post("/api/inspecciones").header("Authorization", inspector).contentType(MediaType.APPLICATION_JSON)
+                .content(asignacion)).andExpect(status().isForbidden());
+        pedir(post("/api/inspecciones").contentType(MediaType.APPLICATION_JSON).content(asignacion))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.estado").value("ASIGNADA"));
+        mvc.perform(get("/api/inspecciones").header("Authorization", inspector))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].inmueble").value("CS-00001"))
+                .andExpect(jsonPath("$[0].personas").doesNotExist());
+        mvc.perform(patch("/api/inspecciones/99")
+                .header("Authorization", inspector).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"EN_PROGRESO\"}")).andExpect(status().isNotFound());
+        mvc.perform(patch("/api/inspecciones/1")
+                .header("Authorization", inspector).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"VALIDADA\"}")).andExpect(status().isConflict());
+        mvc.perform(patch("/api/inspecciones/1")
+                .header("Authorization", inspector).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"EN_PROGRESO\"}")).andExpect(status().isNoContent());
+        mvc.perform(patch("/api/inspecciones/1")
+                .header("Authorization", inspector).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"EN_REVISION\",\"hallazgos\":\"Visita sintética\",\"estructura\":\"REGULAR\"}"))
+                .andExpect(status().isNoContent());
+        pedir(patch("/api/inspecciones/1")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"estado\":\"VALIDADA\"}")).andExpect(status().isNoContent());
+        assertEquals(4, contar("SELECT count(*) FROM inspecciones_historial WHERE inspeccion = 1"));
+    }
+
+    @Test
+    void administraCuentasYRevocaPermisosTrasCambiarRol() throws Exception {
+        String usuario = "gestor-test";
+        String alta = json.writeValueAsString(java.util.Map.of("usuario", usuario, "clave", "clave-demo-sin-datos", "rol", "ADMIN"));
+        mvc.perform(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON).content(alta)).andExpect(status().isUnauthorized());
+        pedir(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON).content(alta))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.rol").value("ADMIN")).andExpect(jsonPath("$.clave").doesNotExist());
+        pedir(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON).content(alta)).andExpect(status().isConflict());
+        String gestor = autenticar(usuario, "ADMIN");
+        mvc.perform(get("/api/usuarios").header("Authorization", gestor)).andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("clave"))));
+        pedir(patch("/api/usuarios/funcionario/rol").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rol\":\"CIUDADANO\"}")).andExpect(status().isConflict());
+        pedir(patch("/api/usuarios/" + usuario + "/rol").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rol\":\"CIUDADANO\"}")).andExpect(status().isOk());
+        mvc.perform(get("/api/usuarios").header("Authorization", gestor)).andExpect(status().isUnauthorized());
+        String ciudadano = autenticar(usuario, "CIUDADANO");
+        mvc.perform(get("/api/publico/barrios").header("Authorization", ciudadano)).andExpect(status().isOk());
+        mvc.perform(get("/api/usuarios").header("Authorization", ciudadano)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/inspecciones").header("Authorization", ciudadano)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/qvac/consulta").header("Authorization", ciudadano).contentType(MediaType.APPLICATION_JSON)
+                .content("{}")).andExpect(status().isForbidden());
+        assertEquals(2, contar("SELECT count(*) FROM usuarios_historial WHERE usuario = 'gestor-test'"));
+        assertEquals(0, contar("SELECT count(*) FROM usuarios WHERE clave_hash = 'clave-demo-sin-datos'"));
+    }
+
+    @Test
+    void eligeYReasignaEntreInspectoresSinExponerVisitasAjenas() throws Exception {
+        String usuario = "inspector-test";
+        pedir(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"usuario\":\"inspector-test\",\"clave\":\"clave-demo-sin-datos\",\"rol\":\"INSPECTOR\"}")).andExpect(status().isCreated());
+        String nuevo = autenticar(usuario, "INSPECTOR");
+        String original = "Bearer " + leer(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"usuario\":\"inspector\",\"clave\":\"inspector-solo-pruebas\"}")).andExpect(status().isOk())).path("token").asString();
+        mvc.perform(get("/api/usuarios/inspectores").header("Authorization", nuevo)).andExpect(status().isForbidden());
+        pedir(get("/api/usuarios/inspectores")).andExpect(jsonPath("$[*].usuario", hasItem(usuario)));
+        String visita = "{\"inmueble\":\"CS-00001\",\"prioridad\":\"ALTA\",\"inspector\":\"";
+        pedir(post("/api/inspecciones").contentType(MediaType.APPLICATION_JSON).content(visita + "funcionario\"}"))
+                .andExpect(status().isBadRequest());
+        pedir(post("/api/inspecciones").contentType(MediaType.APPLICATION_JSON).content(visita + usuario + "\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.inspector").value(usuario));
+        mvc.perform(get("/api/inspecciones").header("Authorization", original)).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/inspecciones").header("Authorization", nuevo)).andExpect(jsonPath("$", hasSize(1)));
+        estadoQvac = 200;
+        textoQvac = "1,2";
+        var consultaVisita = "{\"visitaId\":1,\"tema\":\"PROXIMO_PASO\"}";
+        mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content(consultaVisita)).andExpect(status().isOk()).andExpect(jsonPath("$.origen").value("QVAC"))
+                .andExpect(jsonPath("$.texto", containsString("iniciar la visita")));
+        assertFalse(recibidoQvac.contains("CS-00001") || recibidoQvac.contains("coordenadas"));
+        mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"visitaId\":1,\"pregunta\":\"¿Cómo va esta visita?\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tema").value("ESTADO"))
+                .andExpect(jsonPath("$.texto", containsString("asignada")));
+        mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"visitaId\":1,\"pregunta\":\"¿Cuál es el estado de la visita 999?\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.origen").value("ORIENTACION"))
+                .andExpect(jsonPath("$.hechos", hasSize(0)));
+
+        mvc.perform(post("/api/qvac/inspector/consulta").header("Authorization", original).contentType(MediaType.APPLICATION_JSON)
+                .content(consultaVisita)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/qvac/consulta").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{}")).andExpect(status().isForbidden());
+        pedir(patch("/api/usuarios/" + usuario + "/rol").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rol\":\"CIUDADANO\"}")).andExpect(status().isConflict());
+        mvc.perform(patch("/api/inspecciones/1/inspector").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"inspector\":\"inspector\"}")).andExpect(status().isForbidden());
+        pedir(patch("/api/inspecciones/1/inspector").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"inspector\":\"inspector\"}")).andExpect(status().isNoContent());
+        mvc.perform(patch("/api/inspecciones/1").header("Authorization", nuevo).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"estado\":\"EN_PROGRESO\"}")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/inspecciones").header("Authorization", original)).andExpect(jsonPath("$", hasSize(1)));
+        assertEquals(2, contar("SELECT count(*) FROM inspecciones_historial WHERE inspeccion = 1 AND inspector IS NOT NULL"));
+    }
+
+    private String autenticar(String usuario, String rol) throws Exception {
+        var contenido = json.writeValueAsString(java.util.Map.of("usuario", usuario, "clave", "clave-demo-sin-datos"));
+        return "Bearer " + leer(mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(contenido))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.rol").value(rol))).path("token").asString();
+    }
+
+    @Test
+    void asistenteDelMapaDistingueZonaPublicaEInmueblePrivado() throws Exception {
+        var zona = leer(mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk())).get(0);
+        var consultaZona = json.writeValueAsString(java.util.Map.of(
+                "idZona", zona.path("id").asString(), "pregunta", "¿Qué puedo hacer aquí?"));
+        estadoQvac = 200;
+        textoQvac = "1";
+        var respuesta = leer(mvc.perform(post("/api/qvac/ciudadano/zona/consulta")
+                .contentType(MediaType.APPLICATION_JSON).content(consultaZona))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tema").value("PREVENCION"))
+                .andExpect(jsonPath("$.origen").value("QVAC")));
+        assertTrue(respuesta.path("hechos").toString().contains(zona.path("nombre").asString()));
+        assertFalse(recibidoQvac.contains("hogares") || recibidoQvac.contains("coordenadas") || recibidoQvac.contains("CS-"));
+
+        var consultaInmueble = json.writeValueAsString(java.util.Map.of(
+                "idInmueble", "CS-00001", "pregunta", "¿Qué medida se recomienda?"));
+        var ruta = "/api/qvac/inmueble/consulta";
+        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content(consultaInmueble))
+                .andExpect(status().isUnauthorized());
+        pedir(post(ruta).contentType(MediaType.APPLICATION_JSON).content(consultaInmueble))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.tema").value("INMUEBLE"))
+                .andExpect(jsonPath("$.origen").value("QVAC"));
+        assertFalse(recibidoQvac.contains("hogares") || recibidoQvac.contains("coordenadas") || recibidoQvac.contains("CS-00001"));
+    }
+
+    @Test
+    void asistenteCiudadanoUsaTemasYAgregadosPublicos() throws Exception {
+        var barrio = leer(mvc.perform(get("/api/publico/barrios")).andExpect(status().isOk())).get(0);
+        var consulta = java.util.Map.of("barrio", barrio.path("barrio").asString(),
+                "localidad", barrio.path("localidad").asString(), "tema", "EVALUACION");
+        estadoQvac = 200;
+        textoQvac = "1,2";
+        var respuesta = leer(mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(consulta))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.origen").value("QVAC")));
+        assertTrue(respuesta.path("hechos").toString().contains(barrio.path("barrio").asString()));
+        assertFalse(recibidoQvac.contains("hogares") || recibidoQvac.contains("coordenadas"));
+        var conversacion = new java.util.HashMap<String, String>(consulta);
+        conversacion.remove("tema");
+        conversacion.put("pregunta", "¿Cómo puedo prepararme si se desborda el arroyo?");
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(conversacion))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tema").value("PREVENCION"));
+        assertFalse(recibidoQvac.contains("se desborda"));
+        conversacion.put("pregunta", "¿Y eso qué significa?");
+        conversacion.put("temaAnterior", "PREVENCION");
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(conversacion))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tema").value("PREVENCION"));
+        conversacion.put("pregunta", "Dame los teléfonos de los vecinos");
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(conversacion))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.origen").value("ORIENTACION"))
+                .andExpect(jsonPath("$.hechos", hasSize(0)));
+        textoQvac = "Información privada que no debe salir";
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(consulta))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.origen").value("RESPALDO_DETERMINISTA"))
+                .andExpect(content().string(not(containsString(textoQvac))));
+        mvc.perform(post("/api/qvac/ciudadano/consulta").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"barrio\":\"Inexistente\",\"localidad\":\"Inexistente\",\"tema\":\"AMENAZAS\"}")).andExpect(status().isNotFound());
     }
 
     // ---------- datos y riesgo ----------

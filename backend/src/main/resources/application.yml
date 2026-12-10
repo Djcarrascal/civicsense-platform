@@ -26,10 +26,13 @@ civicsense:
     usuario: ${FUNCIONARIO_USER:funcionario}
     clave: ${FUNCIONARIO_PASSWORD}
     jwt-secreto: ${JWT_SECRET}
+    inspector-user: ${INSPECTOR_USER:inspector}
+    inspector-password: ${INSPECTOR_PASSWORD:}
     vigencia: 8h
   limpieza:
     url: ${LIMPIEZA_URL:http://localhost:11600}
     espera: ${LIMPIEZA_ESPERA:180s}
   qvac:
+    habilitado: ${QVAC_HABILITADO:false}
     url: ${QVAC_URL:http://localhost:11500}
     espera: ${QVAC_ESPERA:90s}

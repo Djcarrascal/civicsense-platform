@@ -1,32 +1,21 @@
 import { Component, computed, inject } from '@angular/core';
 import { Capa, Estado, Filtros, SIN_FILTROS } from './estado';
-import { leerPoligono, MAX_BYTES } from './geojson';
 import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
 
 @Component({
   selector: 'app-panel-capas',
   template: `
+      @if (e.prioridadZonas().length) {
       <section>
-        <h3>Registrar una zona</h3>
-        @if (e.dibujando()) {
-          <p class="chico">Haz clic en el mapa para marcar cada vértice. Cierra el polígono sobre el primer punto.</p>
-          <button (click)="e.dibujando.set(false)">Cancelar dibujo</button>
-        } @else {
-          <div class="fila">
-            <button class="principal" [disabled]="!!e.borrador()" (click)="e.seleccion.set(null); e.dibujando.set(true)">Dibujar polígono</button>
-            <button [disabled]="!!e.borrador()" (click)="archivo.click()">Importar GeoJSON</button>
-            <input #archivo type="file" hidden accept=".geojson,.json,application/geo+json" aria-label="Archivo GeoJSON" (change)="importar(archivo)" />
-          </div>
-        }
-        @if (e.prioridadZonas().length) {
+          <h3>Zonas registradas</h3>
           <ol class="zonas" aria-label="Zonas registradas por prioridad">
             @for (z of e.prioridadZonas(); track z.zona.id) {
               <li><button [class.activa]="activa('zona', z.zona.id)" (click)="e.elegir({ tipo: 'zona', id: z.zona.id })">
                 <b>{{ z.orden }}</b><span>{{ z.zona.nombre }}<small>{{ t(z.zona.tipo) }}, {{ f(z.zona.resumen.criticos) }} críticos</small></span></button></li>
             }
           </ol>
-        }
       </section>
+      }
       <section class="filtros">
         <div class="titulo"><h3>Filtrar inmuebles</h3>@if (hayFiltros()) { <button class="enlace chico" (click)="e.filtros.set(sin)">Limpiar</button> }</div>
         <p class="chico tenue" aria-live="polite">{{ f(e.visibles().length) }} de {{ f(e.inmuebles().length) }} en el mapa</p>
@@ -61,7 +50,8 @@ import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
       </section>`,
   styles: `
     :host { display: block; overflow-y: auto; background: var(--papel); border-right: 1px solid var(--linea) }
-    section { padding: 16px; border-bottom: 1px solid var(--linea); display: grid; gap: 10px }
+    section { padding: 18px 16px; border-bottom: 1px solid var(--linea); display: grid; gap: 11px }
+    section h3 { font-size: 16px; font-weight: 850; letter-spacing: -.02em }
     .titulo { display: flex; justify-content: space-between; align-items: baseline }
     .filtros p { margin-top: -8px }
     .niveles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
@@ -69,7 +59,7 @@ import { Nivel, NIVELES, num, texto, TipoAmenaza } from './modelos';
     .check input { width: 17px; height: 17px; margin: 0; accent-color: var(--accion) }
     .zonas { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
     .zonas button { display: flex; gap: 10px; width: 100%; text-align: left; font-weight: 500; border-color: transparent; padding: 6px 8px }
-    .zonas button.activa { background: #e3ebfb; border-color: var(--accion) }
+    .zonas button.activa { background: #f7e7d5; border-color: var(--accion) }
     .zonas b { min-width: 18px; text-align: right; font-variant-numeric: tabular-nums }
     .zonas small { display: block; color: var(--tenue); font-size: 13px; font-weight: 400 }`,
 })
@@ -99,19 +89,6 @@ export class PanelCapas {
   nivel(n: Nivel) { this.e.filtros.update((f) => ({ ...f, niveles: { ...f.niveles, [n]: !f.niveles[n] } })); }
   capa(c: Capa) { this.e.capas.update((x) => ({ ...x, [c]: !x[c] })); }
 
-  async importar(entrada: HTMLInputElement) {
-    const archivo = entrada.files?.[0];
-    entrada.value = '';
-    if (!archivo) return;
-    try {
-      if (archivo.size > MAX_BYTES) throw new Error('El archivo supera 1 MB');
-      const { geometria, nombre } = leerPoligono(await archivo.text());
-      await this.e.analizar(geometria); // valida en el servidor antes de mostrarlo
-      this.e.proponer({ geometria, nombre, fuente: `Importado de ${archivo.name}`.slice(0, 120), editando: null });
-    } catch (err) {
-      this.e.fallo(err);
-    }
-  }
 }
 
 const unicos = (v: string[]) => [...new Set(v)].sort((a, b) => a.localeCompare(b, 'es'));

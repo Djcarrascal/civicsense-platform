@@ -1,24 +1,67 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Carga } from './carga';
+import { Simulador } from './simulador';
+import { Inspecciones } from './inspecciones';
+import { GestionUsuarios } from './usuarios';
 import { Estado } from './estado';
-import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, Resumen, texto } from './modelos';
+import { AlertaLluvia, Calidad, EstadoIntervencion, millones, NIVELES, num, Prioritario, Resumen, texto } from './modelos';
 
 /** Vistas de tabla: se abren sobre la parte baja del mapa para no perderlo de vista. */
 @Component({
   selector: 'app-hoja',
-  imports: [Carga],
+  imports: [Carga, Inspecciones, Simulador, GestionUsuarios],
   template: `
     <button class="cerrar" aria-label="Cerrar vista" (click)="e.vista.set(null)">×</button>
     @switch (e.vista()) {
+      @case ('simulador') { <app-simulador /> }
+      @case ('usuarios') { <app-usuarios /> }
+      @case ('inspecciones') { <app-inspecciones [admin]="true" /> }
+      @case ('resumen') {
+        <h2>Resumen territorial</h2>
+        @if (e.plan(); as p) {
+          @let r = p.consolidado;
+          <dl class="indicadores">
+            <div><dt>Inmuebles evaluados</dt><dd>{{ f(r.inmuebles) }}</dd></div>
+            <div><dt>Personas evaluadas</dt><dd>{{ f(r.personas) }}</dd></div>
+            <div><dt>Zonas de amenaza</dt><dd>{{ f(p.zonas.length) }}</dd></div>
+            <div><dt>Críticos tras el plan</dt><dd>{{ r.meta.criticosAntes }} → {{ r.meta.criticosDespues }}</dd></div>
+          </dl>
+          <div class="paneles-resumen">
+            <section class="panel-resumen">
+              <h3>Distribución del riesgo</h3>
+              @for (n of niveles; track n) {
+                <div class="distribucion">
+                  <span>{{ t(n) }}</span>
+                  <div class="pista-riesgo" aria-hidden="true"><span [class]="n" [style.width.%]="100 * r.porNivel[n].inmuebles / (r.inmuebles || 1)"></span></div>
+                  <b>{{ f(r.porNivel[n].inmuebles) }}</b>
+                </div>
+              }
+            </section>
+            <section class="panel-resumen">
+              <h3>Primeras zonas por atender</h3>
+              <ol class="ranking">
+                @for (z of p.zonas.slice(0, 4); track z.zona.zona.id) {
+                  <li><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button>
+                    <span>{{ f(z.zona.resumen.criticos) }} críticos</span></li>
+                }
+              </ol>
+            </section>
+          </div>
+          <p>{{ f(r.porNivel.CRITICO.personas) }} personas en inmuebles críticos. Población vulnerable en este nivel:
+          {{ f(r.vulnerablesCritico.menores5) }} menores de cinco años, {{ f(r.vulnerablesCritico.adultosMayores) }} adultos mayores
+          y {{ f(r.vulnerablesCritico.discapacidad) }} personas con discapacidad. Las categorías pueden coincidir.</p>
+          <p class="tenue">La meta es una proyección bajo los supuestos del plan de prevención.</p>
+        }
+      }
       @case ('plan') {
         @if (e.plan(); as p) {
-          <h2>{{ p.zonas[0].zona.zona.nombre }} va primero: {{ f(p.zonas[0].zona.resumen.criticos) }} inmuebles críticos</h2>
+          <div class="cab"><h2>Plan de prevención</h2><button (click)="descargar('/api/plan.csv', 'plan_prevencion.csv')">Descargar plan (CSV)</button></div>
           <p>Si se ejecuta todo el plan, los inmuebles críticos pasarían de <b>{{ f(p.consolidado.meta.criticosAntes) }}</b> a <b>{{ f(p.consolidado.meta.criticosDespues) }}</b>, con {{ f(p.consolidado.meta.personasQueBajan) }} personas beneficiadas y un costo de referencia de {{ $(p.consolidado.costoTotalCop) }}. Es un escenario con supuestos, no una predicción.</p>
           <div class="desliza"><table>
             <thead><tr><th class="n">Orden</th><th>Zona</th><th>Amenaza</th><th>Medida principal</th><th>Qué hacer y por qué</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Riesgo prom.</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
             <tbody>@for (z of p.zonas; track z.zona.zona.id) {
               @let r = z.zona.resumen;
-              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button></td><td>{{ t(z.zona.zona.tipoAmenaza) }}</td><td><b>{{ t(r.medidaPrincipal) }}</b></td><td class="regla plan">{{ r.queHacer }}.<br><span class="chico tenue">{{ r.reglaPrincipal }}.</span></td>
+              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'amenaza', id: z.zona.zona.id })">{{ z.zona.zona.nombre }}</button><button class="en-mapa" type="button" (click)="e.mostrarEnMapa({ tipo: 'amenaza', id: z.zona.zona.id })">Mostrar en mapa</button></td><td>{{ t(z.zona.zona.tipoAmenaza) }}</td><td><b>{{ t(r.medidaPrincipal) }}</b></td><td class="regla plan">{{ r.queHacer }}.<br><span class="chico tenue">{{ r.reglaPrincipal }}.</span></td>
                 <td class="n">{{ r.meta.criticosAntes }} → {{ r.meta.criticosDespues }}</td><td class="n">{{ f(r.inmuebles) }}</td><td class="n">{{ f(r.personas) }}</td><td class="n">{{ f(r.riesgoPromedio) }}</td><td class="n">{{ $(r.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
             }</tbody></table></div>
           <p class="chico tenue">Índice de prioridad: {{ p.formulaPrioridad }}. Un inmueble expuesto a dos amenazas aparece en ambas zonas, pero cuenta una sola vez en el total.</p>
@@ -28,7 +71,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
           <div class="desliza"><table>
             <thead><tr><th class="n">Orden</th><th>Zona</th><th>Tipo</th><th>Medida principal</th><th class="n">Críticos</th><th class="n">Inmuebles</th><th class="n">Personas</th><th class="n">Costo ref.</th><th class="n">Índice</th></tr></thead>
             <tbody>@for (z of e.prioridadZonas(); track z.zona.id) {
-              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'zona', id: z.zona.id })">{{ z.zona.nombre }}</button></td><td>{{ t(z.zona.tipo) }}</td><td>{{ z.zona.resumen.medidaPrincipal ? t(z.zona.resumen.medidaPrincipal) : 'Sin inmuebles' }}</td><td class="n">{{ z.zona.resumen.criticos }}</td><td class="n">{{ f(z.zona.resumen.inmuebles) }}</td><td class="n">{{ f(z.zona.resumen.personas) }}</td><td class="n">{{ $(z.zona.resumen.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
+              <tr><td class="n"><b>{{ z.orden }}</b></td><td><button class="enlace" (click)="e.elegir({ tipo: 'zona', id: z.zona.id })">{{ z.zona.nombre }}</button><button class="en-mapa" type="button" (click)="e.mostrarEnMapa({ tipo: 'zona', id: z.zona.id })">Mostrar en mapa</button></td><td>{{ t(z.zona.tipo) }}</td><td>{{ z.zona.resumen.medidaPrincipal ? t(z.zona.resumen.medidaPrincipal) : 'Sin inmuebles' }}</td><td class="n">{{ z.zona.resumen.criticos }}</td><td class="n">{{ f(z.zona.resumen.inmuebles) }}</td><td class="n">{{ f(z.zona.resumen.personas) }}</td><td class="n">{{ $(z.zona.resumen.costoTotalCop) }}</td><td class="n">{{ f(z.indice) }}</td></tr>
             }</tbody></table></div>
           @if (union(); as u) { <p class="chico">En conjunto cubren <b>{{ f(u.inmuebles) }}</b> inmuebles únicos, {{ f(u.personas) }} personas y {{ f(u.criticos) }} críticos, sin contar dos veces los solapes.</p> }
         }
@@ -39,7 +82,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
         <div class="desliza"><table>
           <thead><tr><th class="n">Posición</th><th>Inmueble</th><th>Barrio</th><th>Riesgo</th><th>Amenaza</th><th>Factor que más pesa</th><th class="n">Personas</th><th class="n">Vulnerables</th><th>Medida</th><th>Información</th></tr></thead>
           <tbody>@for (i of lista().slice(0, tope()); track i.id) {
-            <tr><td class="n">{{ i.posicion }}</td><td><button class="enlace" (click)="e.elegir({ tipo: 'inmueble', id: i.id })">{{ i.id }}</button></td><td>{{ i.barrio }}</td><td><span class="etiqueta" [class]="i.nivel">{{ i.puntaje }} {{ t(i.nivel) }}</span></td><td>{{ t(i.tipoAmenaza) }}</td><td>{{ t(i.factorDominante) }}</td><td class="n">{{ i.personas }}</td><td class="n">{{ i.vulnerables }}</td><td>{{ t(i.medida) }}</td><td>{{ t(i.calidad) }}</td></tr>
+            <tr><td class="n">{{ i.posicion }}</td><td><button class="enlace" (click)="e.elegir({ tipo: 'inmueble', id: i.id })">{{ i.id }}</button><button class="en-mapa" type="button" (click)="e.mostrarEnMapa({ tipo: 'inmueble', id: i.id })">Mostrar en mapa</button></td><td>{{ i.barrio }}</td><td><span class="etiqueta" [class]="i.nivel">{{ i.puntaje }} {{ t(i.nivel) }}</span></td><td>{{ t(i.tipoAmenaza) }}</td><td>{{ t(i.factorDominante) }}</td><td class="n">{{ i.personas }}</td><td class="n">{{ i.vulnerables }}</td><td>{{ t(i.medida) }}</td><td>{{ t(i.calidad) }}</td></tr>
           } @empty { <tr><td colspan="10">Ningún inmueble cumple los filtros.</td></tr> }</tbody></table></div>
         @if (lista().length > tope()) { <button (click)="tope.set(tope() + 100)">Mostrar 100 más</button> }
       }
@@ -72,7 +115,22 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
       }
     }`,
   styles: `
-    :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 12px; overflow-y: auto; padding: 18px 20px; background: var(--papel); border-top: 1px solid var(--linea) }
+    .en-mapa { display: block; margin-top: 6px; color: var(--accion); white-space: nowrap }
+    .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 0 }
+    .indicadores div { padding: 18px; border: 1px solid var(--linea); border-radius: 14px; background: var(--papel) }
+    .indicadores dt { color: var(--tenue); font-weight: 700 }
+    .indicadores dd { font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 750; margin: 0 }
+    .paneles-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px }
+    .panel-resumen { display: grid; gap: 12px; align-content: start; background: var(--papel); padding: 18px; border-radius: 14px; border: 1px solid var(--linea) }
+    .panel-resumen h3 { font-size: 18px; margin: 0 }
+    .distribucion { display: grid; grid-template-columns: 55px minmax(0, 1fr) 42px; gap: 8px; align-items: center }
+    .distribucion b { text-align: right; font-variant-numeric: tabular-nums }
+    .pista-riesgo { height: 10px; background: #efe4d8; border-radius: 999px; overflow: hidden }
+    .pista-riesgo span { display: block; height: 100%; border-radius: inherit }
+    .ranking { display: grid; gap: 8px; padding-left: 20px; margin: 0 }
+    .ranking li { border-bottom: 1px solid var(--linea); padding-bottom: 6px }
+    .ranking li span { display: block; color: var(--tenue); font-size: 13px }
+    :host { position: relative; display: grid; grid-auto-rows: max-content; align-content: start; gap: 16px; overflow-y: auto; padding: clamp(18px, 3vw, 42px); background: var(--fondo) }
     .cerrar { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; padding: 0; font-size: 22px; line-height: 1; border-color: transparent }
     h2 { padding-right: 48px }
     h3 { margin-top: 10px }
@@ -87,6 +145,7 @@ import { AlertaLluvia, Calidad, EstadoIntervencion, millones, num, Prioritario, 
 })
 export class Hoja {
   readonly e = inject(Estado);
+  readonly niveles = NIVELES;
   readonly t = texto;
   readonly f = num;
   readonly $ = millones;
@@ -131,10 +190,10 @@ export class Hoja {
     try { await this.e.cambiarIntervencion(id, estado); } catch (err) { this.e.fallo(err); }
   }
 
-  async descargar() {
+  async descargar(ruta = '/api/prioridades/inmuebles.csv', archivo = 'resultados_riesgo.csv') {
     try {
-      const url = URL.createObjectURL(await this.e.blob('/api/prioridades/inmuebles.csv'));
-      Object.assign(document.createElement('a'), { href: url, download: 'resultados_riesgo.csv' }).click();
+      const url = URL.createObjectURL(await this.e.blob(ruta));
+      Object.assign(document.createElement('a'), { href: url, download: archivo }).click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch (err) { this.e.fallo(err); }
   }

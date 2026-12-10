@@ -77,6 +77,10 @@ El sample cotiza por metro lineal, hectárea o vivienda. Para costear cada inmue
 
 Las cantidades están en `COSTO_POR_INMUEBLE`, dentro de `data-pipeline/etl_pyspark.py`.
 
-## Asistente QVAC
+## Asistente territorial con QVAC
 
-El modelo recibe solo totales de la zona ya redactados, sin identificadores ni datos de hogares, y nunca calcula el puntaje. El backend descarta la respuesta si contiene una cifra ajena a esos datos, un puntaje o conteo de críticos distinto al oficial, o si niega el riesgo. En ese caso, o si el servicio no responde, entrega una respuesta por reglas e indica el motivo.
+Spring construye el contexto del asistente antes de invocar QVAC. ADMIN puede escribir preguntas sobre los agregados de una zona de amenaza o registrada. INSPECTOR selecciona una visita cuya propiedad se comprueba en PostgreSQL con el usuario autenticado. CIUDADANO consulta el DTO público de barrio, que conserva la supresión de conteos pequeños.
+
+En Inspector y Ciudadanía, Spring interpreta preguntas escritas dentro de los temas autorizados y admite aclaraciones sobre el último tema del mismo contexto. A QVAC le llegan la pregunta del tema y las frases verificadas disponibles. El backend devuelve el texto exacto de las frases seleccionadas. Las consultas de visita usan estado, prioridad, barrio y próximo paso según corresponda. Las preguntas fuera del alcance reciben orientación sin llamar al modelo. La consulta ciudadana simultánea al modelo está limitada a una en curso. El resto recibe el respaldo por reglas.
+
+El historial visual se mantiene en memoria mientras la vista está abierta. En ADMIN se validan cifras y afirmaciones de puntaje y criticidad antes de mostrar el texto generado. La validación cualitativa tiene alcance limitado y las medidas siguen sujetas a revisión técnica.

@@ -3,14 +3,14 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import type { FeatureCollection, Point } from 'geojson';
 import { firstValueFrom, Observable } from 'rxjs';
 import {
-  Amenazas, Analisis, BarrioPublico, DatosZona, Escenarios, EstadoIa, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PreviaCarga, PropEvento,
-  PuestoZona, Resumen, RespuestaIa, TipoAmenaza, Zona, ZonaPublica,
+  Amenazas, Analisis, BarrioPublico, DatosZona, Escenarios, EstadoIntervencion, Ficha, Inmueble, Intervencion, Nivel, Plan, Poligono, PreviaCarga, PropEvento,
+  PuestoZona, Resumen, TipoAmenaza, Zona, ZonaPublica,
 } from './modelos';
 import { DatosSesion, Sesion } from './sesion';
 
 export type Seleccion = { tipo: 'inmueble'; id: string } | { tipo: 'amenaza'; id: string } | { tipo: 'zona'; id: number } | { tipo: 'borrador' };
 export interface Borrador { geometria: Poligono; nombre: string; fuente: string | null; editando: Zona | null }
-export type Vista = 'plan' | 'inmuebles' | 'intervenciones' | 'calidad' | 'carga';
+export type Vista = 'usuarios' | 'simulador' | 'resumen' | 'inspecciones' | 'plan' | 'inmuebles' | 'intervenciones' | 'calidad' | 'carga';
 export interface Filtros { texto: string; localidad: string; barrio: string; zona: string; amenaza: TipoAmenaza | ''; niveles: Record<Nivel, boolean> }
 export type Capa = 'inmuebles' | 'amenazas' | 'zonas' | 'eventos';
 
@@ -39,11 +39,11 @@ export class Estado {
   readonly zonas = signal<Zona[]>([]);
   readonly prioridadZonas = signal<PuestoZona[]>([]);
   readonly intervenciones = signal<Intervencion[]>([]);
-  readonly ia = signal<EstadoIa | null>(null);
 
   readonly filtros = signal<Filtros>(SIN_FILTROS);
   readonly visibles = computed(() => filtrar(this.inmuebles(), this.filtros()));
   readonly capas = signal<Record<Capa, boolean>>({ inmuebles: true, amenazas: true, zonas: true, eventos: false });
+  readonly saltoMapa = signal(0);
   readonly vista = signal<Vista | null>(null);
   readonly seleccion = signal<Seleccion | null>(null);
   readonly borrador = signal<Borrador | null>(null);
@@ -58,7 +58,10 @@ export class Estado {
     void this.cargarPublico();
     effect(() => {
       const s = this.sesion.actual();
-      untracked(() => void (s ? this.cargarFuncionario() : this.limpiar()));
+      untracked(() => {
+        this.limpiar();
+        if (s?.rol === "ADMIN") void this.cargarFuncionario();
+      });
     });
   }
 
@@ -66,26 +69,29 @@ export class Estado {
   async cargarPublico() {
     this.cargando.set(true);
     try {
-      const [estado, amenazas, publicas, barrios] = await Promise.all([
-        this.get<{ origenDatos: string }>('/api/estado'), this.get<Amenazas>('/api/amenazas'), this.get<ZonaPublica[]>('/api/publico/zonas'),
-        this.get<BarrioPublico[]>('/api/publico/barrios')]);
-      this.origenDatos.set(estado.origenDatos);
+      const [amenazas, publicas, barrios] = await Promise.all([
+        this.get<Amenazas>('/api/amenazas'), this.get<ZonaPublica[]>('/api/publico/zonas'),
+        firstValueFrom(this.http.get<BarrioPublico[]>('/api/publico/barrios', { observe: 'response' }))]);
       this.amenazas.set(amenazas);
       this.publicas.set(publicas);
-      this.barrios.set(barrios);
+      this.barrios.set(barrios.body ?? []);
+      this.origenDatos.set(barrios.headers.get('X-Data-Source'));
     } catch (e) {
       this.fallo(e);
     } finally {
-      if (!this.sesion.actual()) this.cargando.set(false);
+      if (this.sesion.actual()?.rol !== 'ADMIN') this.cargando.set(false);
     }
   }
 
   private async cargarFuncionario() {
+    const sesion = this.sesion.actual();
     this.cargando.set(true);
     try {
-      const [inmuebles, plan, eventos] = await Promise.all([
+      const [inmuebles, plan, eventos, estado] = await Promise.all([
         this.get<{ features: Inmueble[] }>('/api/inmuebles'), this.get<Plan>('/api/plan'),
-        this.get<FeatureCollection<Point, PropEvento>>('/api/eventos'), this.refrescarZonas(), this.refrescarIntervenciones()]);
+        this.get<FeatureCollection<Point, PropEvento>>('/api/eventos'), this.get<{ origenDatos: string }>('/api/estado'), this.refrescarZonas(), this.refrescarIntervenciones()]);
+      if (this.sesion.actual() !== sesion) return;
+      this.origenDatos.set(estado.origenDatos);
       this.inmuebles.set(inmuebles.features);
       this.plan.set(plan);
       this.eventos.set(eventos);
@@ -94,32 +100,30 @@ export class Estado {
     } finally {
       this.cargando.set(false);
     }
-    void this.refrescarIa();
   }
 
   private limpiar() {
     for (const s of [this.inmuebles, this.zonas, this.prioridadZonas, this.intervenciones]) (s as { set(v: never[]): void }).set([]);
     this.plan.set(null);
     this.eventos.set(null);
-    this.ia.set(null);
     this.borrador.set(null);
     this.dibujando.set(false);
     this.vista.set(null);
     this.seleccion.set(null);
   }
 
-  async refrescarIa() {
-    this.ia.set(await this.get<EstadoIa>('/api/qvac/estado').catch(() => null));
-  }
-
   private async refrescarZonas() {
+    const sesion = this.sesion.actual();
     const [z, p] = await Promise.all([this.get<{ features: Zona[] }>('/api/zonas'), this.get<PuestoZona[]>('/api/zonas/prioridades')]);
+    if (this.sesion.actual() !== sesion) return;
     this.zonas.set(z.features);
     this.prioridadZonas.set(p);
   }
 
   private async refrescarIntervenciones() {
-    this.intervenciones.set(await this.get<Intervencion[]>('/api/intervenciones'));
+    const sesion = this.sesion.actual();
+    const intervenciones = await this.get<Intervencion[]>('/api/intervenciones');
+    if (this.sesion.actual() === sesion) this.intervenciones.set(intervenciones);
   }
 
   // ---------- acciones ----------
@@ -144,6 +148,15 @@ export class Estado {
   elegir(s: Seleccion | null) {
     if (this.dibujando() || this.borrador()) return; // no perder un dibujo por un clic en el mapa
     this.seleccion.set(s);
+  }
+
+  mostrarEnMapa(s: Exclude<Seleccion, { tipo: 'borrador' }>) {
+    if (this.dibujando() || this.borrador()) return;
+    const capa = s.tipo === 'inmueble' ? 'inmuebles' : s.tipo === 'zona' ? 'zonas' : 'amenazas';
+    this.capas.update(capas => ({ ...capas, [capa]: true }));
+    this.vista.set(null);
+    this.elegir(s);
+    this.saltoMapa.update(n => n + 1);
   }
 
   async guardarZona(d: DatosZona) {
@@ -204,9 +217,6 @@ export class Estado {
   consolidar(ids: number[]) { return firstValueFrom(this.http.post<Resumen>('/api/zonas/consolidado', { ids })); }
   escenarios(z: { zonaId?: number; idZonaAmenaza?: string }) {
     return this.get<Escenarios>(z.zonaId ? `/api/zonas/${z.zonaId}/escenarios` : `/api/plan/${z.idZonaAmenaza}/escenarios`);
-  }
-  preguntar(z: { zonaId?: number; idZonaAmenaza?: string }, pregunta: string) {
-    return firstValueFrom(this.http.post<RespuestaIa>('/api/qvac/consulta', { ...z, pregunta }));
   }
   get<T>(url: string) { return firstValueFrom(this.http.get<T>(url)); }
   blob(url: string) { return firstValueFrom(this.http.get(url, { responseType: 'blob' }) as Observable<Blob>); }

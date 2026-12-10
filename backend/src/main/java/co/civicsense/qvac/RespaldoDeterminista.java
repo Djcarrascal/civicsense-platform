@@ -12,6 +12,14 @@ final class RespaldoDeterminista {
     static String responder(HechosZona h, String pregunta) {
         String q = Normalizer.normalize(pregunta, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
         var r = h.r();
+        if (q.matches(".*(cambiaria|escenario|impacto|ejecuta).*")) {
+            return "Si se ejecutara la propuesta, los inmuebles críticos pasarían de " + r.meta().criticosAntes()
+                    + " a " + r.meta().criticosDespues() + ". Es un escenario sujeto a los supuestos del plan.";
+        }
+        if (q.contains("prioridad") || q.contains("prioritaria")) {
+            return "En el ordenamiento de " + h.nombre() + " consta «" + h.prioridad() + "». La zona tiene " + r.criticos()
+                    + " inmuebles en riesgo crítico y un puntaje promedio de " + HechosZona.n(r.riesgoPromedio()) + " sobre 100.";
+        }
         if (q.matches(".*(falta|adicional|informacion|datos|confiab).*")) {
             return "Antes de decidir hace falta completar información: " + r.informacion().sinVisita() + " inmuebles no tienen visita técnica, "
                     + r.informacion().datosFaltantes() + " no registran material o estado estructural y " + r.informacion().construccionesNuevas()

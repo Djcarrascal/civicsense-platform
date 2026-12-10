@@ -12,9 +12,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -22,10 +28,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/**
- * Dos accesos: consulta pública (solo agregados por zona) y funcionario (todo lo demás, con JWT).
- * La regla es cerrada por defecto: un endpoint nuevo exige autenticación salvo que se abra aquí.
- */
 @Configuration
 class ConfiguracionSeguridad {
     @Bean
@@ -36,9 +38,15 @@ class ConfiguracionSeguridad {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/publico/**", "/api/amenazas", "/api/estado").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/publico/barrios", "/api/publico/zonas", "/api/amenazas").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/qvac/estado").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/qvac/ciudadano/consulta", "/api/qvac/ciudadano/zona/consulta").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/qvac/inspector/consulta").hasAuthority("SCOPE_INSPECTOR")
+                        .requestMatchers(HttpMethod.GET, "/api/estado").hasAuthority("SCOPE_ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/inspecciones").hasAnyAuthority("SCOPE_ADMIN", "SCOPE_INSPECTOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/inspecciones/*").hasAnyAuthority("SCOPE_ADMIN", "SCOPE_INSPECTOR")
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/actuator/health/**", "/error").permitAll()
-                        .anyRequest().hasAuthority("SCOPE_funcionario"))
+                        .anyRequest().hasAuthority("SCOPE_ADMIN"))
                 .oauth2ResourceServer(o -> o.jwt(j -> {}))
                 .build();
     }
@@ -56,13 +64,24 @@ class ConfiguracionSeguridad {
     }
 
     @Bean
+    PasswordEncoder claves() { return Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8(); }
+
+    @Bean
     JwtEncoder codificador(PropiedadesSeguridad p) {
         return new NimbusJwtEncoder(new ImmutableSecret<>(clave(p)));
     }
 
     @Bean
-    JwtDecoder decodificador(PropiedadesSeguridad p) {
-        return NimbusJwtDecoder.withSecretKey(clave(p)).macAlgorithm(MacAlgorithm.HS256).build();
+    JwtDecoder decodificador(PropiedadesSeguridad p, Usuarios usuarios) {
+        var decoder = NimbusJwtDecoder.withSecretKey(clave(p)).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer("civicsense"), jwt -> {
+            Object version = jwt.getClaim("cuenta_version");
+            String rol = jwt.getClaimAsString("scope");
+            if (version instanceof Number n && jwt.getSubject() != null && rol != null
+                    && usuarios.vigente(jwt.getSubject(), rol, n.longValue())) return OAuth2TokenValidatorResult.success();
+            return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Vuelve a iniciar sesión", null));
+        }));
+        return decoder;
     }
 
     private static SecretKey clave(PropiedadesSeguridad p) {

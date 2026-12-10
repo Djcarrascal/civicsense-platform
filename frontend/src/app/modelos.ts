@@ -27,15 +27,15 @@ export interface Resumen {
 }
 export interface CruceAmenaza { idZona: string; nombre: string; tipoAmenaza: TipoAmenaza; nivelAmenaza: string; areaHa: number }
 export interface Analisis { areaHa: number; amenazas: CruceAmenaza[]; resumen: Resumen }
-export interface Escenario { nombre: string; inmueblesIntervenidos: number; criticosAntes: number; criticosDespues: number; promedioAntes: number; promedioDespues: number; reduccionPromedio: number; costoCop: number }
+export interface Escenario { nombre: string; inmueblesIntervenidos: number; criticosAntes: number; criticosDespues: number; promedioAntes: number; promedioDespues: number; reduccionPromedio: number; costoCop: number; inmueblesQueBajan: number; personasQueBajan: number }
 export interface Escenarios { supuestos: string[]; escenarios: Escenario[] }
 export interface ZonaAmenaza { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; umbralLluviaMmH: number | null; areaHa: number }
 export interface PuestoPlan { orden: number; indice: number; zona: { zona: ZonaAmenaza; resumen: Resumen } }
 export interface Plan { formulaPrioridad: string; supuestos: string[]; consolidado: Resumen; zonas: PuestoPlan[] }
 export interface PuestoZona { orden: number; indice: number; zona: { id: number; nombre: string; tipo: TipoZona; prioridad: Prioridad | null; resumen: Resumen } }
-export interface ZonaPublica { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; orden: number; inmuebles: number; personas: number; porNivel: Record<Nivel, number>; medidaPrincipal: Medida | null }
+export interface ZonaPublica { id: string; nombre: string; tipoAmenaza: TipoAmenaza; localidad: string; orden: number; medidaPrincipal: Medida | null; nivelRiesgo: Nivel | null }
 
-export interface BarrioPublico { barrio: string; localidad: string; inmuebles: number; personas: number; enRiesgoAlto: number; zonas: string[] }
+export interface BarrioPublico { barrio: string; localidad: string; inmuebles: number | null; personas: number | null; enRiesgoAlto: number | null; zonas: string[] }
 
 export interface Evaluacion {
   idZona: string; zona: string; tipoAmenaza: TipoAmenaza; nivelAmenaza: string; puntaje: number; nivel: Nivel; metodologia: string;
@@ -48,7 +48,7 @@ export interface Ficha {
 }
 export interface Prioritario { posicion: number; id: string; barrio: string; localidad: string; puntaje: number; nivel: Nivel; tipoAmenaza: TipoAmenaza; idZona: string; personas: number; vulnerables: number; factorDominante: Factor; medida: Medida; calidad: string }
 export interface Intervencion { id: number; zonaId: number | null; idZonaAmenaza: string | null; medida: Medida; justificacion: string; prioridad: Prioridad; costoEstimadoCop: number | null; estado: EstadoIntervencion; creadoPor: string; creadoEn: string }
-export interface RespuestaIa { origen: 'QVAC' | 'RESPALDO_DETERMINISTA'; texto: string; modelo: string | null; motivo: string | null; hechos: string[] }
+export interface RespuestaIa { origen: 'QVAC' | 'RESPALDO_DETERMINISTA' | 'ORIENTACION'; texto: string; modelo: string | null; motivo: string | null; hechos: string[]; tema?: string | null }
 export interface EstadoIa { disponible: boolean; modelo: string | null; detalle: string }
 export interface AlertaLluvia { idZona: string; zona: string; umbralMmH: number; estacion: string; maximoMmH: number; momento: string; horasSobreUmbral: number; supera: boolean }
 export interface Calidad { generado_utc: string; origen_datos: string; tablas: Record<string, { filas_antes: number; filas_despues: number; duplicados_eliminados: number }>; limpieza_inmuebles: Record<string, number>; validaciones: Record<string, boolean>; advertencias?: string[] }
@@ -61,8 +61,8 @@ export type PropEvento = { fecha: string; tipoAmenaza: TipoAmenaza; idZona: stri
 
 export const NIVELES: readonly Nivel[] = ['CRITICO', 'ALTO', 'MEDIO', 'BAJO'];
 export const FACTORES: readonly Factor[] = ['AMENAZA', 'VULNERABILIDAD_FISICA', 'VULNERABILIDAD_SOCIAL', 'EXPOSICION'];
-export const COLOR_NIVEL: Record<Nivel, string> = { CRITICO: '#c8102e', ALTO: '#f07d12', MEDIO: '#f2c80f', BAJO: '#2e9e5b' };
-export const COLOR_AMENAZA: Record<TipoAmenaza, string> = { inundacion: '#1f5fbf', deslizamiento: '#7a4a21', incendio_forestal: '#a02c86' };
+export const COLOR_NIVEL: Record<Nivel, string> = { CRITICO: '#a62946', ALTO: '#da6830', MEDIO: '#e5ae33', BAJO: '#2f805d' };
+export const COLOR_AMENAZA: Record<TipoAmenaza, string> = { inundacion: '#217b9f', deslizamiento: '#8b5437', incendio_forestal: '#933c76' };
 export const TEXTO: Record<string, string> = {
   CRITICO: 'Crítico', ALTO: 'Alto', MEDIO: 'Medio', BAJO: 'Bajo',
   inundacion: 'Inundación', deslizamiento: 'Deslizamiento', incendio_forestal: 'Incendio de cobertura vegetal',

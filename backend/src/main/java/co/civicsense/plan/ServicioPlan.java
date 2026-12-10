@@ -24,7 +24,7 @@ public class ServicioPlan {
      * Totales de un barrio para la ciudadanía. Alto y crítico van juntos a propósito: un barrio puede tener
      * un solo inmueble crítico y publicarlo aparte ayudaría a señalarlo.
      */
-    public record BarrioPublico(String barrio, String localidad, int inmuebles, int personas, int enRiesgoAlto, List<String> zonas) {}
+    public record BarrioPublico(String barrio, String localidad, Integer inmuebles, Integer personas, Integer enRiesgoAlto, List<String> zonas) {}
 
     private final RepositorioTerritorio repo;
     private final AnalizadorTerritorial analizador;
@@ -42,13 +42,24 @@ public class ServicioPlan {
                 Priorizador.ordenar(zonas, ZonaPlan::resumen, z -> z.zona().id()));
     }
 
+    public static NivelRiesgo nivelPublico(Resumen resumen) {
+        return resumen.inmuebles() < 5 ? null : NivelRiesgo.de((int) Math.round(resumen.riesgoPromedio()));
+    }
+
     public List<BarrioPublico> barrios() {
         record Clave(String barrio, String localidad) {}
         return repo.buscar(Filtro.NINGUNO).stream().collect(Collectors.groupingBy(i -> new Clave(i.barrio(), i.localidad()))).entrySet().stream()
-                .map(b -> new BarrioPublico(b.getKey().barrio(), b.getKey().localidad(), b.getValue().size(),
-                        b.getValue().stream().mapToInt(InmuebleRiesgo::personas).sum(),
-                        (int) b.getValue().stream().filter(i -> i.principal().nivel().compareTo(NivelRiesgo.ALTO) >= 0).count(),
-                        b.getValue().stream().flatMap(i -> i.evaluaciones().stream()).map(Evaluacion::idZona).distinct().sorted().toList()))
+                .map(b -> {
+                    var inmuebles = b.getValue();
+                    int total = inmuebles.size();
+                    int altos = (int) inmuebles.stream().filter(i -> i.principal().nivel().compareTo(NivelRiesgo.ALTO) >= 0).count();
+                    boolean publicable = total >= 5;
+                    boolean gruposGrandes = (altos == 0 || altos >= 5) && (altos == total || total - altos >= 5);
+                    return new BarrioPublico(b.getKey().barrio(), b.getKey().localidad(), publicable ? total : null,
+                            publicable ? inmuebles.stream().mapToInt(InmuebleRiesgo::personas).sum() : null,
+                            publicable && gruposGrandes ? altos : null,
+                            inmuebles.stream().flatMap(i -> i.evaluaciones().stream()).map(Evaluacion::idZona).distinct().sorted().toList());
+                })
                 .sorted(Comparator.comparing(BarrioPublico::localidad).thenComparing(BarrioPublico::barrio)).toList();
     }
 

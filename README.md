@@ -6,7 +6,7 @@ Plataforma web para planear la prevención del riesgo en Barranquilla. Reúne en
 
 ## Ejecutar
 
-Requisitos: Docker con Compose y, en Mac con Apple Silicon, Node 24.9 o superior para la IA nativa.
+Requisitos para Ubuntu y otros sistemas: Docker con Compose y OpenSSL.
 
 ```bash
 ./scripts/preparar.sh
@@ -16,23 +16,35 @@ Requisitos: Docker con Compose y, en Mac con Apple Silicon, Node 24.9 o superior
 docker compose up -d --build --wait
 ```
 
-Abre http://localhost:4200. El usuario es `funcionario` y la contraseña está en `FUNCIONARIO_PASSWORD`, dentro de `.env`.
+Abre [CivicSense](http://localhost:4200). `preparar.sh` crea las contraseñas de demostración en `.env`, y añade la del inspector si ya tenías un entorno de la versión anterior.
 
-### Inteligencia artificial (QVAC)
+| Acceso | Usuario | Contraseña |
+|---|---|---|
+| ADMIN | `funcionario` | `FUNCIONARIO_PASSWORD` |
+| INSPECTOR | `inspector` | `INSPECTOR_PASSWORD` |
+| CIUDADANO | Acceso público o cuenta creada por ADMIN | — |
 
-El mapa y el plan funcionan sin ella. La primera vez descarga el modelo (cerca de 1 GB). La imagen del contenedor ocupa 4,6 GB.
+Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre carga al activar la vista. Puedes inclinar y rotar la cámara, enfocar elementos, cambiar capas y volver al mapa de Leaflet. Los volúmenes simbolizan los niveles de amenaza del conjunto de datos. Si WebGL2 no está disponible, falla la inicialización o se pierde el contexto gráfico, CivicSense vuelve a Leaflet y conserva los filtros.
 
-- **Mac con Apple Silicon** (usa la GPU; `preparar.sh` ya deja `QVAC_URL` apuntando aquí):
+**Por riesgo** colorea cada zona según el promedio redondeado de los puntajes de sus inmuebles evaluados. **Por amenaza** distingue inundación, deslizamiento e incendio. La leyenda permite filtrar polígonos y **Explorar zonas** abre el contexto de la selección. En el mapa público se muestra únicamente la categoría agregada de zonas con al menos cinco inmuebles evaluados. Las demás aparecen sin clasificación pública.
 
-  ```bash
-  cd ai-service && npm ci && npm start
-  ```
+En **Mapa base**, elige **Calles** o **Satélite**. La vista satelital usa imágenes de Esri. El encuadre de navegación se concentra en Barranquilla con un margen alrededor de la ciudad. Las capas de riesgo se dibujan encima de la base seleccionada. Las teselas de fondo requieren conexión a Internet.
 
-- **Linux, en contenedor** (con `QVAC_URL=http://qvac:11500` en `.env`):
+### Brisa, asistente territorial con QVAC
 
-  ```bash
-  docker compose --profile ia up -d --build
-  ```
+- **ADMIN:** abre el botón flotante **Brisa**, elige una zona y pregunta por sus prioridades, medidas o escenarios.
+- **INSPECTOR:** abre el botón flotante **Brisa**, elige una asignación propia y consulta su estado o el siguiente paso.
+- **CIUDADANO:** abre el botón flotante **Brisa** y elige un barrio si todavía no has abierto uno. Puedes consultar amenazas, prevención y resultados públicos sin iniciar sesión.
+
+Desde el mapa, toca un polígono para ver su riesgo promedio, su amenaza y un consejo de prevención. **Pregúntale a Brisa** abre una consulta sobre la zona, el inmueble o la visita seleccionada, según tu acceso. En administración, **Mostrar en mapa** te lleva al elemento elegido en **Plan de prevención** e **Inmuebles prioritarios**.
+
+Los tres portales admiten preguntas escritas y ofrecen sugerencias para empezar. Inspector y Ciudadanía pueden pedir una aclaración sobre el último tema de la visita o del barrio seleccionado. Cada respuesta identifica su origen y permite ver los datos utilizados. En esos dos portales, CivicSense interpreta la pregunta y QVAC selecciona frases verificadas del contexto autorizado.
+
+```bash
+docker compose --profile ia up -d --build --wait
+```
+
+El perfil `ia` carga un modelo local con el SDK de QVAC. Este modo usa el modelo guardado en el volumen `modelos` y funciona sin clave de API. La primera carga puede descargar el modelo. Cuando el motor está detenido, cargando, o su respuesta falla la verificación, CivicSense muestra una respuesta por reglas identificada como tal. Para detener solo el motor, usa `docker compose --profile ia stop qvac`. Para deshabilitar también los endpoints del asistente, configura `QVAC_HABILITADO=false` en `.env` y recrea el backend.
 
 ## Cómo está hecho
 
@@ -40,16 +52,23 @@ El mapa y el plan funcionan sin ella. La primera vez descarga el modelo (cerca d
 |---|---|
 | `data-pipeline/` | ETL en PySpark con 10 validaciones y reporte de calidad, el servicio que lo ejecuta desde la web y el generador de la muestra de pruebas |
 | `backend/` | Java 21, Spring Boot 4.1, PostgreSQL con PostGIS, Flyway, JWT |
-| `ai-service/` | Servicio Node con `@qvac/sdk`, inferencia local |
-| `frontend/` | Angular 22, Leaflet y Geoman |
+| `ai-service/` | Inferencia local con el SDK de QVAC, disponible con el perfil `ia` |
+| `frontend/` | Angular 22, Leaflet 2D y MapLibre 3D |
 | `docs/` | [Metodología del riesgo y del plan](docs/metodologia.md), [integración institucional](docs/integracion.md) y [guion del pitch](docs/pitch.md) |
 
 Documentación de la API, con el backend activo: http://localhost:8090/swagger-ui.html
 
 ### Accesos
 
-- **Consulta pública:** vista ciudadana para el teléfono. Cada persona busca su barrio y ve sus amenazas, qué se propone y cómo prepararse. Solo muestra totales por barrio y por zona.
-- **Funcionario:** inmuebles, fichas, zonas, plan, intervenciones y asistente. Todo endpoint nuevo queda cerrado salvo que se abra de forma explícita.
+- **ADMIN:** mapa, resumen, inmuebles, plan, simulación por zona, asistente, intervenciones, inspecciones y cargas. Exporta clasificación y plan por CSV.
+- **INSPECTOR:** asignaciones propias, ubicación aproximada, hallazgos y remisión a revisión.
+- **CIUDADANO:** geometrías generales de amenaza, consulta agregada por barrio y guía preventiva imprimible. Se ocultan conteos de barrios o subgrupos demasiado pequeños.
+
+En **Usuarios**, ADMIN crea cuentas y asigna los roles ADMIN, INSPECTOR o CIUDADANO. Las contraseñas nuevas requieren al menos 12 caracteres y se guardan como hashes PBKDF2 en PostgreSQL. Las variables de entorno de demostración crean las cuentas iniciales si todavía no existen. Cambiarlas después del primer arranque no actualiza cuentas existentes. Las sesiones emitidas antes de migrar a cuentas persistentes requieren iniciar sesión nuevamente.
+
+En **Inspecciones**, ADMIN elige un inmueble, la prioridad y un inspector. Puede reasignar una visita asignada o en progreso. El inspector ve sus visitas y remite los hallazgos, y ADMIN valida. La asignación y los cambios de estado quedan registrados. Un cambio de rol invalida las sesiones existentes de esa cuenta. Para cambiar el rol de un inspector con visitas abiertas, primero completa o reasigna esas visitas.
+
+En **Trabajo de campo → Mapa de visitas**, el inspector toca un marcador para abrir la ficha de su asignación. Los filtros por estado también se aplican al mapa. Si varias visitas comparten una ubicación aproximada, el marcador permite elegir una. Las asignaciones sin ubicación quedan disponibles en la lista. **Actualizar visitas** consulta los cambios de asignación.
 
 ## Pruebas
 
@@ -58,7 +77,7 @@ cd backend && mvn test
 ```
 
 ```bash
-cd frontend && npx ng test --watch=false
+cd frontend && npm ci && npx ng test --watch=false
 ```
 
 ```bash
@@ -91,23 +110,49 @@ cd data-pipeline && .venv/bin/python etl_pyspark.py --entrada data/raw --salida 
 
 Al reiniciar, el backend detecta que los archivos cambiaron, los recarga y recalcula el riesgo. Las zonas e intervenciones registradas no se tocan. El ETL acepta las columnas del sample oficial; las equivalencias están en `ALIAS`, dentro de `etl_pyspark.py`.
 
+## Demostración en la hackatón
+
+**Antes de salir**, abre una terminal en la carpeta del proyecto en Ubuntu. Con conexión a Internet, prepara las cuentas, construye las imágenes y deja que QVAC descargue su modelo local:
+
+```bash
+./scripts/preparar.sh
+docker compose --profile ia up -d --build --wait
+curl -fsS http://localhost:4200/api/qvac/estado
+```
+
+Espera a que la respuesta muestre `"disponible":true`. Guarda las credenciales de demostración de `.env` para usarlas en privado. Los usuarios predeterminados son `funcionario` e `inspector`, con las contraseñas en `FUNCIONARIO_PASSWORD` e `INSPECTOR_PASSWORD`. Conserva el volumen Docker `modelos` para reutilizar la descarga y la base local para conservar las cuentas y visitas. Evita `docker compose down -v`.
+
+**En el evento**, arranca desde la misma carpeta y en el mismo equipo, usando las imágenes ya preparadas:
+
+```bash
+docker compose --profile ia up -d --no-build --pull never --wait
+docker compose --profile ia ps
+curl -fsS http://localhost:4200/api/qvac/estado
+```
+
+Si el modelo sigue cargando o el estado no está disponible, revisa `docker compose --profile ia logs --tail=80 qvac` y repite la comprobación. Cuando Brisa etiqueta su respuesta como **QVAC local**, estás mostrando inferencia local. **Respuesta por reglas** significa que se usó el mecanismo de respaldo. El fondo de Calles o Satélite puede faltar sin Internet. Los polígonos, las fichas y Brisa local siguen disponibles con los contenedores y el modelo ya preparados.
+
+### Guion breve
+
+1. Abre [La Esperanza](http://localhost:4200/#barrio/La%20Esperanza). Toca un polígono y muestra el nivel, la amenaza y qué hacer. Toca un área sin datos y muestra el aviso.
+2. Desde la ficha, abre **Pregúntale a Brisa** y elige **¿Cómo puedo prepararme?**. Muestra la etiqueta **QVAC local** y **Ver datos utilizados**.
+3. Entra como administrador. Desde **Inmuebles prioritarios**, pulsa **Mostrar en mapa** en un inmueble y enseña el puntaje y sus factores. **Contacto del habitante** permite simular una solicitud, con datos de demostración y sin enviar nada.
+4. En **Inspecciones**, asigna ese inmueble al inspector. Inicia sesión como inspector, abre la visita desde su mapa y pregúntale a Brisa **¿En qué estado está la visita?**.
+
 ## Recorrido de demostración
 
-1. Consulta pública: buscar un barrio en la portada, por ejemplo «Las Garzas». No aparece ningún inmueble.
-2. Ingreso de funcionario: inmuebles por nivel de riesgo.
-3. Dibujar un polígono y ver sus indicadores antes de guardarlo.
-4. Registrar la zona y comparar mitigar frente a reubicar.
-5. Preguntar a QVAC por qué es prioritaria y abrir «Datos usados».
-6. Registrar la intervención propuesta.
-7. Abrir el plan de prevención: orden, medida, regla y meta por zona.
-8. Abrir un inmueble y ver qué subió su puntaje.
-9. En «Actualizar datos», subir los archivos de `data-pipeline/data/raw` y ver qué corrige la limpieza antes de confirmar.
+1. Busca «Las Garzas» en la consulta pública y abre la guía preventiva.
+2. Ingresa como administrador y abre «Resumen general». Compara los críticos actuales con la meta proyectada.
+3. En el mapa, filtra los inmuebles, abre una ficha y revisa las contribuciones al puntaje.
+4. Abre «Plan de prevención», descarga el CSV y compara mitigación y reubicación para la primera zona en «Simulador de impacto».
+5. Asigna un inmueble en «Inspecciones». Ingresa como inspector, inicia la visita, registra hallazgos y envíalos a revisión.
+6. Vuelve como administrador, valida la visita y revisa el reporte de calidad.
 
 ## Límites conocidos
 
 - Los puntos, umbrales y efectos de las medidas son criterio del equipo; no están calibrados ni validados por expertos.
-- Hay un solo usuario funcionario, configurado por entorno, y no hay límite de intentos de ingreso. Antes de publicarla en internet hay que conectar el proveedor de identidad de la entidad y limitar esos intentos.
+- El despliegue local usa cuentas de demostración y usuarios creados por ADMIN. La integración con identidad institucional y el límite de intentos de ingreso quedan pendientes.
 - La primera construcción descarga PySpark (cerca de 430 MB) para el servicio de limpieza.
 - Las tablas subidas deben usar los nombres de columna del sample o sus equivalencias; no hay una pantalla para emparejar columnas con otros nombres.
 - El mapa base usa las teselas públicas de OpenStreetMap, que no son para producción.
-- La validación de respuestas de QVAC comprueba cifras y afirmaciones sobre el puntaje y los críticos, no toda afirmación cualitativa.
+- El trabajo de campo ofrece ubicación aproximada y hallazgos escritos. No recoge evidencias ni altera el motor de riesgo.

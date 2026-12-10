@@ -19,5 +19,6 @@ public record Resumen(int inmuebles, int hogares, int personas, Map<NivelRiesgo,
     public record Meta(int criticosAntes, int criticosDespues, int criticosQueBajan, int personasQueBajan,
                        double promedioAntes, double promedioDespues) {}
     public record Escenario(String nombre, int inmueblesIntervenidos, int criticosAntes, int criticosDespues,
-                            double promedioAntes, double promedioDespues, double reduccionPromedio, long costoCop) {}
+                            double promedioAntes, double promedioDespues, double reduccionPromedio, long costoCop,
+                            int inmueblesQueBajan, int personasQueBajan) {}
 }

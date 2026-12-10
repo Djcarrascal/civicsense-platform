@@ -107,7 +107,7 @@ class CargasTest {
 
         pedir(post("/api/cargas/" + id + "/aplicar")).andExpect(status().isNoContent());
         assertEquals(100, inmuebles());
-        mvc.perform(get("/api/estado")).andExpect(jsonPath("$.origenDatos").value("oficial")).andExpect(header().string("X-Data-Source", "oficial"));
+        pedir(get("/api/estado")).andExpect(jsonPath("$.origenDatos").value("oficial")).andExpect(header().string("X-Data-Source", "oficial"));
         pedir(get("/api/plan")).andExpect(status().isOk()).andExpect(jsonPath("$.consolidado.inmuebles").value(100));
         mvc.perform(get("/api/publico/zonas")).andExpect(status().isOk());
         assertEquals(1, contar("SELECT count(*) FROM intervenciones"), "lo registrado por personas se conserva");
@@ -176,7 +176,7 @@ class CargasTest {
     private static MockMultipartFile archivo() { return new MockMultipartFile("archivos", "C:\\datos\\mi base.csv", "text/csv", "id_inmueble\n1\n".getBytes(StandardCharsets.UTF_8)); }
     private ResultActions subir(String origen) throws Exception { return pedir(multipart("/api/cargas").file(archivo()).param("origen", origen)); }
     private long id(ResultActions r) throws Exception { return json.readTree(r.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8)).path("id").asLong(); }
-    private int inmuebles() throws Exception { return json.readTree(mvc.perform(get("/api/estado")).andReturn().getResponse().getContentAsString()).path("inmuebles").asInt(); }
+    private int inmuebles() throws Exception { return json.readTree(pedir(get("/api/estado")).andReturn().getResponse().getContentAsString()).path("inmuebles").asInt(); }
     private int contar(String sql) { return db.queryForObject(sql, Integer.class); }
 
     private ResultActions pedir(org.springframework.test.web.servlet.RequestBuilder r) throws Exception {

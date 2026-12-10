@@ -1,12 +1,11 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Asistente } from './asistente';
 import { Distribucion } from './comparte';
 import { Estado, mensajeError } from './estado';
 import { Escenarios, FACTORES, Medida, millones, Nivel, NIVELES, num, Prioridad, Resumen, texto } from './modelos';
 
 @Component({
   selector: 'app-resumen-zona',
-  imports: [Asistente, Distribucion],
+  imports: [Distribucion],
   template: `
     @let r = resumen();
     @if (!r.inmuebles) {
@@ -84,7 +83,6 @@ import { Escenarios, FACTORES, Medida, millones, Nivel, NIVELES, num, Prioridad,
             </form>
           } @else { <button class="principal" (click)="abrir()">Registrar intervención</button> }
         </section>
-        <section><app-asistente [zona]="z" /></section>
       }
     }`,
   styles: `
