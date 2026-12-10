@@ -1,0 +1,112 @@
+package co.civicsense.qvac;
+
+import co.civicsense.comun.ErrorNegocio;
+import co.civicsense.plan.ServicioPlan;
+import co.civicsense.territorio.RepositorioTerritorio;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+
+@Service
+class HechosPorRol {
+    enum TemaVisita { ESTADO, PROXIMO_PASO }
+    enum TemaBarrio { AMENAZAS, PREVENCION, EVALUACION }
+    record Visita(String estado, String prioridad, String barrio) {}
+    record ConsultaHechos(String pregunta, List<String> hechos) {}
+
+    private final JdbcClient db;
+    private final ServicioPlan plan;
+    private final RepositorioTerritorio territorio;
+
+    HechosPorRol(JdbcClient db, ServicioPlan plan, RepositorioTerritorio territorio) {
+        this.db = db;
+        this.plan = plan;
+        this.territorio = territorio;
+    }
+
+    ConsultaHechos visita(String inspector, long id, TemaVisita tema) {
+        var visita = db.sql("""
+                SELECT x.estado, x.prioridad, i.barrio
+                FROM inspecciones x LEFT JOIN inmuebles i ON i.id_inmueble = x.inmueble
+                WHERE x.id = :id AND x.inspector = :inspector
+                """).param("id", id).param("inspector", inspector).query(Visita.class).optional()
+                .orElseThrow(() -> ErrorNegocio.noEncontrado("La inspección"));
+        String estado = switch (visita.estado()) {
+            case "ASIGNADA" -> "asignada";
+            case "EN_PROGRESO" -> "en progreso";
+            case "EN_REVISION" -> "en revisión";
+            case "VALIDADA" -> "validada";
+            default -> throw new IllegalStateException("Estado de visita desconocido");
+        };
+        String paso = switch (visita.estado()) {
+            case "ASIGNADA" -> "Puedes iniciar la visita desde Trabajo de campo.";
+            case "EN_PROGRESO" -> "Registra el estado estructural y los hallazgos, y envía la visita a revisión.";
+            case "EN_REVISION" -> "La visita está pendiente de validación por un administrador.";
+            default -> "La visita ya fue validada.";
+        };
+        var hechos = new ArrayList<String>();
+        hechos.add(tema == TemaVisita.ESTADO ? "La visita está " + estado + "." : paso);
+        hechos.add("La prioridad asignada es " + visita.prioridad().toLowerCase(java.util.Locale.ROOT) + ".");
+        if (visita.barrio() != null) hechos.add("La ubicación corresponde al barrio " + limpiar(visita.barrio()) + ".");
+        return new ConsultaHechos(tema == TemaVisita.ESTADO ? "¿En qué estado está la visita?" : "¿Cuál es el próximo paso?", hechos);
+    }
+
+    ConsultaHechos barrio(String nombre, String localidad, TemaBarrio tema) {
+        var barrio = plan.barrios().stream().filter(b -> b.barrio().equals(nombre) && b.localidad().equals(localidad))
+                .findFirst().orElseThrow(() -> ErrorNegocio.noEncontrado("El barrio"));
+        var tipos = territorio.zonasAmenaza().stream().filter(z -> barrio.zonas().contains(z.id()))
+                .map(RepositorioTerritorio.ZonaAmenaza::tipoAmenaza).distinct().toList();
+        var hechos = new ArrayList<String>();
+        var pregunta = switch (tema) {
+            case AMENAZAS -> "¿Qué amenazas se identificaron en mi barrio?";
+            case PREVENCION -> "¿Qué puedo hacer para prevenir riesgos?";
+            case EVALUACION -> "¿Qué dice la evaluación pública del barrio?";
+        };
+        switch (tema) {
+            case AMENAZAS -> {
+                for (var tipo : tipos) hechos.add("En las zonas evaluadas del barrio se identificó amenaza de " + nombreAmenaza(tipo) + ".");
+                if (hechos.isEmpty()) hechos.add("No hay un tipo de amenaza publicado para las zonas evaluadas de este barrio.");
+            }
+            case PREVENCION -> {
+                for (var tipo : tipos) hechos.add(prevencion(tipo));
+                if (hechos.isEmpty()) hechos.add("Consulta las orientaciones de prevención del portal ciudadano.");
+            }
+            case EVALUACION -> {
+                if (barrio.inmuebles() != null && barrio.personas() != null) {
+                    hechos.add("Se evaluaron " + barrio.inmuebles() + " inmuebles en zonas de amenaza, donde viven " + barrio.personas() + " personas.");
+                }
+                if (barrio.enRiesgoAlto() != null) {
+                    hechos.add(barrio.enRiesgoAlto() == 0 ? "Ningún inmueble evaluado está en riesgo alto o crítico."
+                            : barrio.enRiesgoAlto() + " inmuebles evaluados están en riesgo alto o crítico.");
+                }
+                if (hechos.isEmpty()) hechos.add("Los conteos de este barrio están reservados para proteger a los grupos pequeños.");
+            }
+        }
+        hechos.add("Barrio " + limpiar(barrio.barrio()) + ", localidad " + limpiar(barrio.localidad()) + ".");
+        return new ConsultaHechos(pregunta, hechos);
+    }
+
+    private static String limpiar(String s) {
+        String limpio = s.replaceAll("\\s+", " ").strip();
+        return limpio.substring(0, Math.min(180, limpio.length()));
+    }
+
+    private static String nombreAmenaza(String tipo) {
+        return switch (tipo) {
+            case "inundacion" -> "inundación";
+            case "deslizamiento" -> "deslizamiento";
+            case "incendio_forestal" -> "incendio de vegetación";
+            default -> "tipo no especificado";
+        };
+    }
+
+    private static String prevencion(String tipo) {
+        return switch (tipo) {
+            case "inundacion" -> "Evita cruzar arroyos crecidos y acuerda con tu familia un lugar seguro.";
+            case "deslizamiento" -> "Evita cortar la ladera y avisa a las autoridades si aparecen grietas nuevas.";
+            case "incendio_forestal" -> "Evita quemar basura o hacer fogatas cerca de vegetación seca.";
+            default -> "Consulta las orientaciones de las autoridades de gestión del riesgo.";
+        };
+    }
+}

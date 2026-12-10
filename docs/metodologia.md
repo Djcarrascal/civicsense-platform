@@ -79,6 +79,8 @@ Las cantidades están en `COSTO_POR_INMUEBLE`, dentro de `data-pipeline/etl_pysp
 
 ## Asistente territorial con QVAC
 
-El asistente requiere el rol ADMIN. Spring construye los hechos de una zona con los servicios de planeación y los envía al proceso local de QVAC junto con la pregunta. Los hechos contienen agregados por zona, sin identificadores de inmuebles ni registros de hogares. La interfaz muestra los hechos utilizados y etiqueta las respuestas generadas por el modelo y las respuestas por reglas.
+Spring construye el contexto del asistente antes de invocar QVAC. ADMIN puede escribir preguntas sobre los agregados de una zona de amenaza o registrada. INSPECTOR selecciona una visita cuya propiedad se comprueba en PostgreSQL con el usuario autenticado. CIUDADANO consulta el DTO público de barrio, que conserva la supresión de conteos pequeños.
 
-Cada pregunta se resuelve contra la zona seleccionada. El historial visual se mantiene en memoria mientras la vista está abierta. El modelo explica los resultados del sistema. El backend valida cifras y afirmaciones sobre puntaje y criticidad antes de mostrar una respuesta generada. La validación de afirmaciones cualitativas tiene alcance limitado, por lo que las medidas siguen sujetas a revisión técnica.
+En Inspector y Ciudadanía, los temas guiados delimitan la consulta. QVAC selecciona frases verificadas y el backend renderiza el texto exacto de esas frases. Las consultas de visita usan estado, prioridad, barrio y próximo paso según corresponda. La consulta ciudadana simultánea al modelo está limitada a una en curso. El resto recibe el respaldo por reglas.
+
+El historial visual se mantiene en memoria mientras la vista está abierta. En ADMIN se validan cifras y afirmaciones de puntaje y criticidad antes de mostrar el texto generado. La validación cualitativa tiene alcance limitado y las medidas siguen sujetas a revisión técnica.

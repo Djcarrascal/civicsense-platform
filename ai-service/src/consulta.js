@@ -12,12 +12,18 @@ Reglas:
 
 /** Valida la petición y arma el historial. Lanza TypeError si no cumple el contrato. */
 export function historial(cuerpo) {
-  const { hechos, pregunta } = cuerpo ?? {};
+  const { hechos, pregunta, seleccionar } = cuerpo ?? {};
   if (!Array.isArray(hechos) || hechos.length === 0 || hechos.length > 60 || !hechos.every((h) => typeof h === 'string' && h.length <= 600)) {
     throw new TypeError('hechos debe ser una lista de textos');
   }
   if (typeof pregunta !== 'string' || !pregunta.trim() || pregunta.length > 400) {
     throw new TypeError('pregunta debe tener entre 1 y 400 caracteres');
+  }
+  if (seleccionar === true) {
+    return [
+      { role: 'system', content: 'Elige las frases numeradas que responden mejor a la consulta. Devuelve únicamente de uno a tres números válidos separados por comas. Por ejemplo: 1,2. No devuelvas texto ni añadas datos.' },
+      { role: 'user', content: `Consulta: ${pregunta}\nFrases disponibles:\n${hechos.map((h, i) => `${i + 1}. ${h}`).join('\n')}\nDevuelve solo los números. /no_think` },
+    ];
   }
   return [
     { role: 'system', content: INSTRUCCIONES },

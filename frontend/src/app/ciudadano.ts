@@ -1,5 +1,6 @@
 import { Component, computed, DestroyRef, effect, ElementRef, inject, output, signal, untracked, viewChild } from '@angular/core';
 import { AMENAZA, buscarBarrios, deCadaDiez, queSePropone } from './ciudadania';
+import { Asistente } from './asistente';
 import { Estado } from './estado';
 import { Mapa } from './mapa';
 import { num, TipoAmenaza } from './modelos';
@@ -10,7 +11,7 @@ const PREFIJO = '#barrio/';
 /** Vista pública, pensada para el teléfono: solo totales por barrio y por zona. */
 @Component({
   selector: 'app-ciudadano',
-  imports: [Mapa],
+  imports: [Mapa, Asistente],
   template: `
     <header>
       <a class="marca" href="#" (click)="$event.preventDefault(); ir(null)"><span class="sello" aria-hidden="true"></span><span>CivicSense<small>Barranquilla</small></span></a>
@@ -81,6 +82,15 @@ const PREFIJO = '#barrio/';
             <h2>{{ amenaza[z.tipoAmenaza].nombre }}</h2>
             <p>{{ amenaza[z.tipoAmenaza].frase }} Elige tu barrio para saber más:</p>
             <div class="fila">@for (b of barriosDe(z.id); track b.barrio) { <button class="principal" (click)="ir(b.barrio)">{{ b.barrio }}</button> }</div>
+          </section>
+        }
+
+        @if (barrio(); as contexto) {
+          <section class="bloque bloque-asistente">
+            <button type="button" class="boton-asistente" [attr.aria-expanded]="verAsistente()" (click)="verAsistente.update(v => !v)">
+              {{ verAsistente() ? 'Ocultar asistente QVAC' : 'Preguntar a QVAC por mi barrio' }}
+            </button>
+            @if (verAsistente()) { <app-asistente modo="ciudadano" [barrio]="contexto" /> }
           </section>
         }
 
@@ -168,6 +178,8 @@ const PREFIJO = '#barrio/';
     .volver { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accion); font-weight: 800; text-decoration: underline; text-underline-offset: 4px }
     .bloque { display: grid; gap: 12px; padding: clamp(16px, 2.4vw, 26px) }
     .bloque h3 { font-size: 17px; font-weight: 800 }
+    .bloque-asistente { padding: clamp(12px, 2vw, 18px) }
+    .boton-asistente { min-height: 44px; text-align: left; color: var(--accion); background: #e1f1e7; border-color: #a9c9b8 }
     .abajo { display: grid; gap: 14px; align-content: start }
     .abajo > .bloque, footer, .mapa { background: #fcfdf9; border: 1px solid var(--linea); border-radius: 16px }
     .arriba > .bloque { background: #f9fcf7; border-top: 1px solid var(--linea) }
@@ -217,6 +229,7 @@ export class Ciudadano {
   imprimir() { window.print(); }
   readonly e = inject(Estado);
   readonly ingresar = output();
+  readonly verAsistente = signal(false);
   readonly amenaza = AMENAZA;
   readonly queSePropone = queSePropone;
   readonly f = num;

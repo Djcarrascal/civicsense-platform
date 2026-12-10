@@ -43,7 +43,7 @@ La simulación de lluvia incluida compara la serie sintética con los umbrales, 
 - **Minimización:** no se almacenan nombres, documentos ni teléfonos. Si un archivo los trae, se descartan al leerlo y el original no se guarda.
 - **Separación:** `hogares` es una tabla aparte y la API solo entrega totales por inmueble o zona.
 - **Roles:** ciudadanía consulta orientaciones por zona y totales por barrio con supresión de grupos pequeños. ADMIN consulta los inmuebles y el plan. INSPECTOR recibe una ficha limitada a sus asignaciones. Los accesos están cerrados por defecto.
-- **IA local:** el asistente de ADMIN usa QVAC en la instalación local y recibe agregados autorizados de una zona. Los portales de inspector y ciudadanía mantienen sus APIs independientes.
+- **IA local:** ADMIN consulta agregados de zona. Los endpoints de Inspector y Ciudadanía seleccionan frases autorizadas para la visita propia o el barrio público. El motor se ejecuta en la instalación local.
 - **Pendiente antes de producción:** identidad institucional, registro de consultas por usuario, cifrado en tránsito y en reposo, política de retención y autorización de los titulares.
 
 Los inmuebles con un solo hogar permiten inferir datos de esa familia. Por eso la ficha de inmueble exige autenticación y no se publica.

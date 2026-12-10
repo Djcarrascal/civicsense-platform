@@ -28,7 +28,11 @@ Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre 
 
 ### Asistente territorial con QVAC
 
-En **Territorio → Asistente**, ADMIN selecciona una zona y consulta sus prioridades, medidas o escenarios. Cada respuesta muestra su origen y los agregados en los que se basa.
+- **ADMIN:** en **Territorio → Asistente**, elige una zona y pregunta por sus prioridades, medidas o escenarios.
+- **INSPECTOR:** en **Trabajo de campo → Consultar mis visitas con QVAC**, elige una asignación propia y consulta su estado o el siguiente paso.
+- **CIUDADANO:** busca tu barrio y abre **Preguntar a QVAC por mi barrio**. Puedes consultar amenazas, prevención y resultados públicos sin iniciar sesión.
+
+Cada respuesta identifica su origen y permite ver los datos utilizados. En Inspector y Ciudadanía, QVAC selecciona frases verificadas a partir de temas guiados. ADMIN admite preguntas escritas.
 
 ```bash
 docker compose --profile ia up -d --build --wait

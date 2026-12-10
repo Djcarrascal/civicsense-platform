@@ -2,6 +2,7 @@ import { Component, computed, ElementRef, inject, input, OnInit, signal, viewChi
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Estado, mensajeError } from './estado';
+import { Asistente } from './asistente';
 import { MapaVisitas, PuntoVisita } from './mapa-visitas';
 
 type EstadoVisita = 'ASIGNADA' | 'EN_PROGRESO' | 'EN_REVISION' | 'VALIDADA';
@@ -21,7 +22,7 @@ interface Visita {
 
 @Component({
   selector: 'app-inspecciones',
-  imports: [MapaVisitas],
+  imports: [Asistente, MapaVisitas],
   template: `
     <section aria-labelledby="titulo-visitas">
       <h2 id="titulo-visitas">{{ admin() ? 'Inspecciones de campo' : 'Mis visitas asignadas' }}</h2>
@@ -34,6 +35,12 @@ interface Visita {
             </button>
           }
         </div>
+      }
+      @if (!admin() && visitas().length) {
+        <button class="asistente-visitas" type="button" [attr.aria-expanded]="verAsistente()" (click)="verAsistente.update(v => !v)">
+          {{ verAsistente() ? 'Ocultar asistente QVAC' : 'Consultar mis visitas con QVAC' }}
+        </button>
+        @if (verAsistente()) { <app-asistente modo="inspector" [visitas]="visitas()" /> }
       }
       @if (admin()) {
         <form class="asignar" (submit)="$event.preventDefault(); asignar(inmueble.value, prioridad.value, inspector.value)">
@@ -146,6 +153,7 @@ interface Visita {
     .estados strong { font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums }
     .estados span { font-size: 13px }
     .vacio { padding: 26px; text-align: center; border: 1px dashed #a6bdb5; border-radius: 14px; color: var(--tenue); background: #f9fcf9 }
+    .asistente-visitas { min-height: 44px; color: var(--accion); background: #e1f1e7; border-color: #a9c9b8 }
     .panel-mapa { width: 100%; gap: 0; margin: 0; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; background: var(--papel) }
     .cab-mapa { padding: 13px 16px; justify-content: space-between }
     .cab-mapa h3 { font-size: 18px }
@@ -176,6 +184,7 @@ export class Inspecciones implements OnInit {
   });
   readonly inspectores = signal<{ usuario: string }[]>([]);
   readonly filtro = signal('');
+  readonly verAsistente = signal(false);
   readonly visibles = computed(() => this.visitas().filter(v => !this.filtro() || v.estado === this.filtro()));
   readonly puntos = computed<PuntoVisita[]>(() => this.visibles().flatMap(v =>
     v.latitud === null || v.longitud === null ? [] : [{

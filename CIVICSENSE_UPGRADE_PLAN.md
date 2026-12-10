@@ -52,6 +52,12 @@
 - La interfaz conserva el historial visual de la zona mientras está abierta e identifica cada respuesta por su origen. El perfil `ia` activa QVAC. Las consultas por reglas están disponibles cuando el motor no responde o su salida falla la validación.
 - En Ubuntu se verificó una respuesta real del modelo `QWEN3_1_7B_INST_Q4` desde Chromium móvil. La prueba abrió los datos utilizados, cambió de zona y comprobó que Inspector y el acceso anónimo no pueden consultar el asistente.
 
+### Ampliación a Inspector y Ciudadanía
+
+El endpoint administrativo conserva su autorización. El endpoint de Inspector comprueba la propiedad de la visita antes de consultar el modelo. El endpoint público utiliza la vista de barrio que suprime conteos pequeños. Para esos dos roles, el modelo selecciona frases verificadas y la interfaz muestra el resultado junto con los datos de origen.
+
+Los tres diseños se probaron en Chromium con tacto a 360 y 390 px. QVAC respondió en cada rol y la prueba de aislamiento rechazó una visita ajena.
+
 ## Rediseño visual de los portales
 
 Administración tiene navegación lateral y vistas completas para el mapa, los indicadores y la gestión. El portal de inspecciones muestra filtros por estado y cantidades de visitas. Ciudadanía reúne el buscador, un mapa sin datos individuales y la guía de prevención.
