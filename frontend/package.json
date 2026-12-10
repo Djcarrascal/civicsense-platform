@@ -19,6 +19,7 @@
     "@fontsource-variable/nunito-sans": "^5.3.1",
     "@geoman-io/leaflet-geoman-free": "^2.20.8",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "6.21.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

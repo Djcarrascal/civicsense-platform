@@ -24,7 +24,7 @@
 - ADMIN reutiliza el usuario de demostración preexistente. INSPECTOR usa una cuenta de demostración separada. La sesión incluye un rol firmado, el backend valida el emisor y cada transición de inspección se audita. Un inspector consulta sus asignaciones y recibe coordenadas redondeadas a tres decimales.
 - Las visitas conservan sus hallazgos al cambiar el dataset. Se hace una unión opcional con la base vigente para los datos territoriales. La revisión de una visita no recalcula el riesgo.
 - Se conservan las zonas registradas y sus intervenciones. El mapa permite consultarlas y el módulo de datos mantiene el ingreso autorizado de GeoJSON.
-- Leaflet sigue siendo el motor 2D. La capa 3D se considera después del flujo de campo y de la validación responsive.
+- Leaflet sigue siendo el motor 2D y el respaldo de MapLibre. ADMIN puede activar la vista 3D bajo demanda. Ambos motores consumen los mismos datos y filtros. Las extrusiones representan categorías de amenaza sin escala física.
 - El simulador administra una comparación por zona. Cuenta inmuebles únicos y muestra personas que habitan en inmuebles que bajan de nivel. El mapa de concentración agrupa los inmuebles filtrados por celdas de 0,0025 grados.
 
 ## Verificación
@@ -32,10 +32,10 @@
 - Línea base de Java: 61 pruebas aprobadas. Versión evolucionada: 62 pruebas Java aprobadas con PostGIS en Testcontainers.
 - Angular con Node 24: 12 pruebas aprobadas. Docker Compose construyó la aplicación y dejó operativos frontend, backend, PostGIS y limpieza.
 - Chromium sin interfaz verificó consulta ciudadana, ingreso de ambos roles, indicadores, concentración y simulación en 360, 390, 768, 1024, 1366 y 1920 px. La comprobación midió desbordamiento horizontal y errores JavaScript de esos recorridos.
+- El mapa 3D se verificó en Chromium a 1366 y 390 px. Se comprobó la carga diferida del worker local, la selección de un inmueble, la conservación de filtros al volver a 2D y el fallback con WebGL deshabilitado y con pérdida de contexto durante el uso.
 
 ## Alcance pendiente
 
-- Validar una visualización 3D independiente y su fallback 2D. Leaflet sirve el mapa actual.
 - Agregar múltiples cuentas administrables, asignación entre varios inspectores, mapa integrado de visitas y evidencias. El recorrido actual usa un inspector configurado y ubicación aproximada.
 - Incorporar aprobación formal de planes, historial de intervenciones y publicación de alertas de demostración. Calidad de datos conserva la comparación histórica de lluvia frente a umbrales.
 - Completar las capas temáticas, exportaciones adicionales y una revisión WCAG con tecnologías de asistencia.

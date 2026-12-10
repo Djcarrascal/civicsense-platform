@@ -24,6 +24,8 @@ Abre [CivicSense](http://localhost:4200). `preparar.sh` crea las contraseñas de
 | INSPECTOR | `inspector` | `INSPECTOR_PASSWORD` |
 | CIUDADANO | Acceso público | — |
 
+Al ingresar como ADMIN, abre **Mapa territorial** y pulsa **Mapa 3D**. MapLibre carga al activar la vista. Puedes inclinar y rotar la cámara, enfocar elementos, cambiar capas y volver al mapa de Leaflet. Los volúmenes simbolizan los niveles de amenaza del conjunto de datos. Si WebGL2 no está disponible, falla la inicialización o se pierde el contexto gráfico, CivicSense vuelve a Leaflet y conserva los filtros.
+
 Si antes ejecutabas el perfil local de QVAC, actualiza el entorno con `docker compose up -d --build --wait --remove-orphans`.
 
 La integración futura con QVAC se describe en [metodología](docs/metodologia.md). El despliegue actual no ejecuta modelos.
@@ -35,7 +37,7 @@ La integración futura con QVAC se describe en [metodología](docs/metodologia.m
 | `data-pipeline/` | ETL en PySpark con 10 validaciones y reporte de calidad, el servicio que lo ejecuta desde la web y el generador de la muestra de pruebas |
 | `backend/` | Java 21, Spring Boot 4.1, PostgreSQL con PostGIS, Flyway, JWT |
 | `ai-service/` | Implementación histórica de IA, fuera del despliegue de esta fase |
-| `frontend/` | Angular 22 y Leaflet |
+| `frontend/` | Angular 22, Leaflet 2D y MapLibre 3D |
 | `docs/` | [Metodología del riesgo y del plan](docs/metodologia.md), [integración institucional](docs/integracion.md) y [guion del pitch](docs/pitch.md) |
 
 Documentación de la API, con el backend activo: http://localhost:8090/swagger-ui.html

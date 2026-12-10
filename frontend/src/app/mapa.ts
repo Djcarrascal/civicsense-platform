@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, effect, ElementRef, inject, input, OnDestroy, signal, viewChild } from '@angular/core';
 import L from 'leaflet';
 import { Estado, SIN_FILTROS } from './estado';
+import type { Mapa3d } from './mapa-3d';
 import { COLOR_AMENAZA, COLOR_NIVEL, NIVELES, num, PropAmenaza, texto, Zona } from './modelos';
 
 const CENTRO: L.LatLngTuple = [10.972, -74.815];
@@ -10,18 +11,26 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
 @Component({
   selector: 'app-mapa',
   template: `
-    <div #lienzo class="lienzo" role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
+    <div #lienzo class="lienzo" [class.oculto]="modo3d()" [attr.inert]="modo3d() ? '' : null"
+      role="application" aria-label="Mapa de riesgo de Barranquilla"></div>
     @if (!ciudadano()) {
+      <div #lienzo3d class="lienzo" [class.oculto]="!modo3d()" [attr.inert]="modo3d() ? null : ''"></div>
       <div class="controles">
+        <button [attr.aria-pressed]="modo3d()" (click)="alternar3d()">
+          {{ modo3d() || cargando3d() ? 'Mapa 2D' : 'Mapa 3D' }}
+        </button>
         <button (click)="restablecer()">Restablecer vista</button>
         <button [attr.aria-pressed]="concentracion()" (click)="concentracion.set(!concentracion())">Concentración</button>
       </div>
+      @if (cargando3d()) { <p class="estado-3d" role="status">Cargando mapa 3D…</p> }
+      @if (error3d()) { <p class="estado-3d" role="status">Mapa 3D no disponible. Estás en el mapa 2D.</p> }
+      @if (modo3d()) { <p class="nota-3d">Volumen simbólico de amenaza. Altura sin escala física.</p> }
     }
     <div class="leyenda" [class.publica]="ciudadano()" aria-label="Leyenda">
       @if (!ciudadano()) {
         @if (concentracion()) {
           <strong>Concentración de inmuebles</strong>
-          <p>Mayor opacidad indica más inmuebles por celda.</p>
+          <p>{{ modo3d() ? 'Los colores más intensos indican mayor densidad.' : 'Mayor opacidad indica más inmuebles por celda.' }}</p>
         } @else {
         <strong>Riesgo del inmueble</strong>
         <ul>
@@ -38,19 +47,26 @@ const RADIO = { CRITICO: 7.5, ALTO: 5.5, MEDIO: 4.5, BAJO: 4 };
         <li><i style="border-color:#a02c86"></i>Incendio</li>
       </ul>
     </div>
-    @if (sinMapaBase()) { <p class="sin-base">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
+    @if (modo3d() ? sinBase3d() : sinMapaBase()) { <p class="sin-base" role="status">No se pudo cargar el mapa base. Las capas de riesgo siguen disponibles.</p> }`,
   styles: `
     :host { position: relative; display: block; min-height: 0 }
     .lienzo { position: absolute; inset: 0; background: #e9ecef; z-index: 0 }
-    .controles { position: absolute; top: 12px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px }
+    .oculto { visibility: hidden }
+    .controles { position: absolute; top: 12px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; pointer-events: none }
+    .controles button { pointer-events: auto }
     .controles button[aria-pressed='true'] { background: var(--accion); color: var(--papel) }
+    .estado-3d, .nota-3d { position: absolute; left: 12px; z-index: 1; max-width: calc(100% - 68px); padding: 6px 9px; background: var(--papel); border-radius: 6px; font-size: 13px }
+    .estado-3d { top: 100px }
+    .nota-3d { bottom: 24px }
+    :host:fullscreen { background: var(--papel) }
+    .nota-3d ~ .leyenda { bottom: 66px }
     .leyenda { position: absolute; left: 12px; bottom: 12px; z-index: 1; background: var(--papel); border: 1px solid var(--linea); border-radius: 6px; padding: 10px 12px; font-size: 13px }
     ul { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 3px }
     ul:last-child { margin-bottom: 0 }
     li { display: flex; align-items: center; gap: 7px }
     small { color: var(--tenue); margin-left: auto; padding-left: 10px }
     i { width: 18px; height: 11px; border: 2px solid; border-radius: 2px }
-    .sin-base { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1; margin: 0; padding: 8px 12px; background: var(--tinta); color: #fff; border-radius: 6px; font-size: 14px }
+    .sin-base { position: absolute; left: 12px; top: 148px; max-width: calc(100% - 68px); z-index: 1; margin: 0; padding: 8px 12px; background: var(--tinta); color: #fff; border-radius: 6px; font-size: 14px; pointer-events: none }
     @media (max-width: 700px) { .leyenda:not(.publica) { display: none } }
     .publica { bottom: auto; top: 10px; left: 10px; max-width: calc(100% - 70px); padding: 7px 10px; font-size: 13px; font-weight: 600 }
     .publica li { gap: 5px }
@@ -66,8 +82,15 @@ export class Mapa implements AfterViewInit, OnDestroy {
   readonly rango = { CRITICO: '75–100', ALTO: '50–74', MEDIO: '25–49', BAJO: '0–24' };
   readonly sinMapaBase = signal(false);
   readonly concentracion = signal(false);
+  readonly modo3d = signal(false);
+  readonly cargando3d = signal(false);
+  readonly error3d = signal(false);
+  readonly sinBase3d = signal(false);
   private lienzo = viewChild.required<ElementRef<HTMLDivElement>>('lienzo');
+  private lienzo3d = viewChild<ElementRef<HTMLDivElement>>('lienzo3d');
   private mapa = signal<L.Map | null>(null);
+  private mapa3d?: Mapa3d;
+  private intento3d = 0;
   /** Puntos más pequeños al alejarse, para que no tapen las zonas. */
   private escala = signal(0.6);
   private tamano?: ResizeObserver;
@@ -87,6 +110,28 @@ export class Mapa implements AfterViewInit, OnDestroy {
       for (const k of ['amenazas', 'zonas', 'inmuebles', 'eventos'] as const) {
         if (this.ciudadano() ? k === 'amenazas' : c[k]) this.capas[k].addTo(m); else this.capas[k].remove();
       }
+    });
+    effect(() => {
+      if (!this.modo3d()) return;
+      this.mapa3d?.actualizar({
+        amenazas: this.e.amenazas(),
+        inmuebles: { type: 'FeatureCollection', features: this.e.visibles() },
+        zonas: { type: 'FeatureCollection', features: this.e.zonas() },
+        eventos: this.e.eventos(),
+      });
+    });
+    effect(() => {
+      if (this.modo3d()) this.mapa3d?.mostrar(this.e.capas(), this.concentracion());
+    });
+    effect(() => {
+      if (!this.modo3d()) return;
+      const s = this.e.seleccion();
+      const geo = s?.tipo === 'inmueble' ? this.e.inmuebles().find((f) => String(f.id) === s.id)
+        : s?.tipo === 'zona' ? this.e.zonas().find((f) => f.id === s.id)
+        : s?.tipo === 'amenaza' ? this.e.amenazas()?.features.find((f) =>
+          f.properties.idZona === s.id && f.properties.elemento === 'poligono' && f.properties.nivelAmenaza !== 'alta')
+        : undefined;
+      if (geo) this.mapa3d?.enfocar(geo.geometry);
     });
   }
 
@@ -110,8 +155,56 @@ export class Mapa implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.intento3d++;
+    this.mapa3d?.destruir();
     this.tamano?.disconnect();
     this.mapa()?.remove();
+  }
+
+  async alternar3d() {
+    if (this.modo3d() || this.cargando3d()) {
+      this.cerrar3d();
+      return;
+    }
+    const lienzo = this.lienzo3d()?.nativeElement;
+    const mapa = this.mapa();
+    if (!lienzo || !mapa || this.ciudadano()) return;
+    const intento = ++this.intento3d;
+    this.error3d.set(false);
+    this.sinBase3d.set(false);
+    this.cargando3d.set(true);
+    const error = () => {
+      if (this.intento3d === intento) this.cerrar3d(true);
+    };
+    try {
+      const { Mapa3d } = await import('./mapa-3d');
+      if (this.intento3d !== intento) return;
+      const { lng, lat } = mapa.getCenter();
+      this.mapa3d = new Mapa3d(lienzo, { centro: [lng, lat], zoom: mapa.getZoom() - 1 }, {
+        listo: () => {
+          if (this.intento3d !== intento) return;
+          this.cargando3d.set(false);
+          this.modo3d.set(true);
+        },
+        error,
+        base: (visible) => this.sinBase3d.set(!visible),
+        elegir: (s) => this.e.elegir(s),
+      });
+    } catch {
+      error();
+    }
+  }
+
+  private cerrar3d(error = false) {
+    this.intento3d++;
+    const encuadre = this.modo3d() ? this.mapa3d?.encuadre() : undefined;
+    this.mapa3d?.destruir();
+    this.mapa3d = undefined;
+    this.lienzo3d()?.nativeElement.replaceChildren();
+    this.modo3d.set(false);
+    this.cargando3d.set(false);
+    this.error3d.set(error);
+    if (encuadre) this.mapa()?.setView([encuadre.centro[1], encuadre.centro[0]], encuadre.zoom, { animate: false });
   }
 
   private pintarAmenazas() {
@@ -187,6 +280,7 @@ export class Mapa implements AfterViewInit, OnDestroy {
     this.e.filtros.set(SIN_FILTROS);
     this.e.elegir(null);
     this.mapa()?.setView(CENTRO, 13, { animate: false });
+    this.mapa3d?.restablecer([CENTRO[1], CENTRO[0]]);
   }
 
   private pintarEventos() {
